@@ -1,0 +1,41 @@
+# แจ้งกลุ่ม LINE เมื่อ publish GitHub Release (เวอร์ชันใหม่) ไม่ทำงานกับ push ปกติ
+# ต้องตั้ง secrets: LINE_CHANNEL_ACCESS_TOKEN, LINE_GROUP_ID (ถ้ายังไม่ตั้ง job จะข้าม ไม่ fail)
+name: แจ้งเวอร์ชันใหม่ทาง LINE
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "ทดสอบโดยไม่ส่งจริง (พิมพ์ข้อความลง log)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: line-release-notify-${{ github.event.release.tag_name || github.run_id }}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: ส่งข้อความเข้ากลุ่ม
+        env:
+          LINE_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_GROUP_ID: ${{ secrets.LINE_GROUP_ID }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          TAG: ${{ github.event.release.tag_name || '(ทดสอบส่งมือ)' }}
+          NAME: ${{ github.event.release.name }}
+          BODY: ${{ github.event.release.body || 'ข้อความทดสอบบอทแจ้งเตือน ไม่ใช่เวอร์ชันใหม่' }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          APP_URL: https://igus3110.github.io/rula-reba-app/
+        run: bash .github/scripts/line-notify.sh
