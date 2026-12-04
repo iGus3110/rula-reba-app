@@ -135,7 +135,19 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
 <style>
 .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .fig{position:relative;aspect-ratio:6/5;max-height:70vh;margin:0 auto}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+@media(max-width:600px){.fig{max-height:55vh}}
+/* #014 กล้องสด: แถบคำเตือนบรรทัดเดียวบนภาพ ปุ่มบันทึกตรึงด้านล่างจอ จองพื้นที่ส่วนที่เปลี่ยนขนาด */
+.qbar{position:absolute;left:8px;right:8px;top:8px;z-index:2;height:34px;min-height:0;padding:0 12px;border:0;border-radius:999px;background:rgba(20,22,28,.78);color:#fff;font-size:14px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qbar.q-error{box-shadow:inset 5px 0 0 var(--bad)}.qbar.q-warn{box-shadow:inset 5px 0 0 var(--hi)}
+body.camon:not(.qcall) #qc{display:none}
+.camBtns{display:flex;gap:8px;flex:1 1 100%}.camBtns button{min-height:48px;min-width:48px}
+body.camon .holds{min-height:4.7em}body.camon .holdalert{min-height:3.1em}
+@media(max-width:960px){
+  body.camon .camBtns{position:fixed;left:0;right:0;bottom:var(--miniH,0px);z-index:7;padding:8px max(4vw,14px);background:var(--bg);border-top:1px solid var(--line)}
+  body.camon .camBtns button{flex:1}
+  body.camon main{padding-bottom:calc(var(--miniH,0px) + 76px)}
+}
 .drop{outline:3px dashed var(--acc);outline-offset:-10px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line);align-items:center}
 .status{padding:0 12px 12px;font-size:14px;color:var(--mut);min-height:1.5em;margin:0}.status b{color:var(--ink)}
@@ -182,8 +194,31 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
   <h2>ภาพท่าทางและมุมของร่างกาย</h2>
   <div class="views" id="views" aria-label="ภาพในการประเมินนี้"></div>
   <div class="stage">
-    <div class="fig" id="fig"><canvas id="cv" width="720" height="600" aria-label="หุ่น ภาพถ่าย หรือเฟรมวิดีโอพร้อมมุมข้อต่อ"></canvas></div>
+    <div class="fig" id="fig"><canvas id="cv" width="720" height="600" aria-label="หุ่น ภาพถ่าย หรือเฟรมวิดีโอพร้อมมุมข้อต่อ"></canvas><button type="button" class="qbar" id="qbar" hidden aria-expanded="false"></button></div>
     <div class="cam" id="pickRow" hidden></div>
+    <div class="tools">
+      <button class="pri" id="pick">+ เพิ่มรูป / วิดีโอ</button>
+      <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+      <button id="camOpen">เปิดกล้องสด</button>
+      <select id="vType" aria-label="มุมกล้องของภาพนี้" hidden style="width:auto"><option value="L">ด้านข้าง · ประเมินข้างซ้าย</option><option value="R">ด้านข้าง · ประเมินข้างขวา</option><option value="F">ด้านหน้า / ด้านหลัง</option><option value="L3">มุมใดก็ได้ · 3D ทดลอง · ข้างซ้าย</option><option value="R3">มุมใดก็ได้ · 3D ทดลอง · ข้างขวา</option></select>
+      <button id="detectBtn" hidden>หาข้อต่อในภาพนี้</button>
+      <button id="clipBtn" hidden>วิเคราะห์คลิป (ช่วงที่เลือก)</button>
+      <button id="manual" disabled>วางจุดเอง</button>
+      <button id="flip">หันหน้า: ขวา</button>
+      <button id="clear" hidden>ลบภาพนี้</button>
+      <button id="repick" hidden>เปลี่ยนคนที่ประเมิน</button>
+      <label class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">ความแม่นยำ AI
+        <select id="modelSel" style="width:auto" autocomplete="off"><option value="lite">เร็ว (lite)</option><option value="full">มาตรฐาน (full)</option><option value="heavy">แม่นยำสูง (heavy)</option></select></label>
+    </div>
+    <p class="status" id="status">ยังไม่มีภาพ: หุ่นแสดงท่าจากมุมที่กรอก · ใส่ได้หลายภาพพร้อมกัน: ด้านข้างซ้าย ด้านข้างขวา ด้านหน้า · ถ่ายตั้งฉาก ระยะ 2–3 ม. กล้องระดับเอว เห็นทั้งตัว · วิดีโอ: แอปหาช่วงที่ท่าแย่ที่สุดให้</p>
+    <div class="cam" id="cam" hidden>
+      <select id="camFace" aria-label="เลือกกล้อง" style="width:auto"><option value="environment">กล้องหลัง</option><option value="user">กล้องหน้า</option></select>
+      <div class="camBtns"><button class="pri" id="recBtn">● เริ่มบันทึก</button><button id="camClose">ปิดกล้อง</button></div>
+      <b id="camInfo"></b>
+      <div class="holds" id="holds"></div>
+      <div class="holdalert" id="holdAlert" role="alert"></div>
+      <p class="small mut">เกณฑ์ของแอป (ไม่ได้อยู่ในต้นฉบับ): คะแนนสดบนจอแสดงคะแนนที่พบบ่อยที่สุดใน 1 วินาทีล่าสุดเพื่อให้ตัวเลขนิ่ง ตัวจับเวลาค้างท่าใช้มุมเดียวกับที่แสดง และเริ่มนับใหม่ถ้าภาพขาดช่วงเกิน 1 วินาที · แถบคำเตือนบนภาพแสดงข้อที่ร้ายแรงที่สุด เปลี่ยนข้อความได้ไม่เกิน 1 ครั้งต่อวินาที แตะเพื่อดูทั้งหมด · ผลหลังบันทึกใช้ค่าดิบของเฟรมที่แย่ที่สุด ไม่ใช้ค่าเฉลี่ย · บันทึกได้ครั้งละไม่เกิน 10 นาที เก็บประมาณ 5 เฟรมต่อวินาที</p>
+    </div>
     <div class="qc"><div id="qc"></div><details><summary>เกณฑ์ตรวจคุณภาพของแอป</summary><p class="small mut" data-qcnote></p></details></div>
     <div class="vid" id="vid">
       <div id="vidCtl">
@@ -201,31 +236,7 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
         <div class="expo" id="expo"></div>
       </div>
     </div>
-    <div class="tools">
-      <button class="pri" id="pick">+ เพิ่มรูป / วิดีโอ</button>
-      <input type="file" id="file" accept="image/*,video/*" multiple hidden>
-      <button id="camOpen">เปิดกล้องสด</button>
-      <select id="vType" aria-label="มุมกล้องของภาพนี้" hidden style="width:auto"><option value="L">ด้านข้าง · ประเมินข้างซ้าย</option><option value="R">ด้านข้าง · ประเมินข้างขวา</option><option value="F">ด้านหน้า / ด้านหลัง</option><option value="L3">มุมใดก็ได้ · 3D ทดลอง · ข้างซ้าย</option><option value="R3">มุมใดก็ได้ · 3D ทดลอง · ข้างขวา</option></select>
-      <button id="detectBtn" hidden>หาข้อต่อในภาพนี้</button>
-      <button id="clipBtn" hidden>วิเคราะห์คลิป (ช่วงที่เลือก)</button>
-      <button id="manual" disabled>วางจุดเอง</button>
-      <button id="flip">หันหน้า: ขวา</button>
-      <button id="clear" hidden>ลบภาพนี้</button>
-      <button id="repick" hidden>เปลี่ยนคนที่ประเมิน</button>
-      <label class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">ความแม่นยำ AI
-        <select id="modelSel" style="width:auto" autocomplete="off"><option value="lite">เร็ว (lite)</option><option value="full">มาตรฐาน (full)</option><option value="heavy">แม่นยำสูง (heavy)</option></select></label>
-    </div>
-    <div class="cam" id="cam" hidden>
-      <select id="camFace" aria-label="เลือกกล้อง" style="width:auto"><option value="environment">กล้องหลัง</option><option value="user">กล้องหน้า</option></select>
-      <button class="pri" id="recBtn">● เริ่มบันทึก</button>
-      <button id="camClose">ปิดกล้อง</button>
-      <b id="camInfo"></b>
-      <div class="holds" id="holds"></div>
-      <div class="holdalert" id="holdAlert" role="alert"></div>
-      <p class="small mut">เกณฑ์ของแอป (ไม่ได้อยู่ในต้นฉบับ): มุมและคะแนนสดบนจอใช้ค่าเฉลี่ย 5 เฟรมล่าสุดเพื่อให้ตัวเลขนิ่ง ตัวจับเวลาค้างท่าใช้ค่าเฉลี่ยเดียวกัน และเริ่มนับใหม่ถ้าภาพขาดช่วงเกิน 1 วินาที · ผลหลังบันทึกใช้ค่าดิบของเฟรมที่แย่ที่สุด ไม่ใช้ค่าเฉลี่ย · บันทึกได้ครั้งละไม่เกิน 10 นาที เก็บประมาณ 5 เฟรมต่อวินาที</p>
-    </div>
     <div class="front" id="front" hidden></div>
-    <p class="status" id="status">ยังไม่มีภาพ: หุ่นแสดงท่าจากมุมที่กรอก · ใส่ได้หลายภาพพร้อมกัน: ด้านข้างซ้าย ด้านข้างขวา ด้านหน้า · ถ่ายตั้งฉาก ระยะ 2–3 ม. กล้องระดับเอว เห็นทั้งตัว · วิดีโอ: แอปหาช่วงที่ท่าแย่ที่สุดให้</p>
   </div>
   <h3 style="margin-top:22px">มุม (องศา) <span class="small mut" id="angFor"></span></h3>
   <p class="small mut" style="margin:-4px 0 4px">ค่าบวก = ก้ม/ยกไปข้างหน้า, ค่าลบ = เงย/แอ่น/ไปข้างหลัง วัดเทียบกับส่วนของร่างกายที่อยู่ติดกันตามหลัก RULA/REBA ค่าภายใน ±5° ถือเป็นท่าตรง</p>
@@ -416,6 +427,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 body.step3 #lCaution{display:none}
 .mini{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;align-items:center;gap:12px;padding:10px max(4vw,14px);background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
 .mini .n{font-size:30px;font-weight:700;color:var(--lv)}
+.mini>span:nth-child(2){min-width:0}#mLvl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* #014 ความสูงคงที่ ปุ่มกล้องที่ตรึงไว้เหนือแถบนี้ไม่ขยับ */
 @media(max-width:960px){body:not(.wide) .mini{display:flex}}
 </style>
 <aside id="live" aria-live="polite">
@@ -633,7 +645,7 @@ function route() {
   document.body.classList.toggle('step3', h === 'factors');
   if (h === 'result') { $('rImg').src = snapshot(); $('saveMsg').textContent = ''; }
   if (h === 'history') renderHistory();
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); if (cam) setMiniH();
 }
 addEventListener('hashchange', route);
 
@@ -678,7 +690,21 @@ const QC = { track:1,
   shortSeg: 0.25,   // ท่อนแขน/ขาสั้นกว่าสัดส่วนนี้ของลำตัว = จุดอยู่ใกล้กันผิดปกติ
   jump: 60,         // มุมเปลี่ยนเกินนี้ระหว่างเฟรมติดกัน (องศา)
   missPct: 20,      // % เฟรมที่วัดไม่ได้
-  gapSec: 2         // ช่วงที่วัดไม่ได้ต่อเนื่องนานกว่านี้ (วินาที) ให้เตือน
+  gapSec: 2,        // ช่วงที่วัดไม่ได้ต่อเนื่องนานกว่านี้ (วินาที) ให้เตือน
+  // ด่านกรองว่าเป็นคนจริง (#012) ใช้ทุกโหมด
+  poseConf: 0.7,    // minPoseDetectionConfidence และ minPosePresenceConfidence ของโมเดล
+  needVis: 0.65,    // visibility ขั้นต่ำของข้อต่อที่ใช้ให้คะแนน ไม่ถึง = ไม่แสดงคะแนน
+  bodyMin: 0.25,    // โครงร่างต้องสูงอย่างน้อยสัดส่วนนี้ของภาพ
+  torsoShoulder: 0.8, // ความยาวลำตัว (กลางไหล่→กลางสะโพก) ต้องยาวกว่าความกว้างไหล่ × ค่านี้ (ใช้พิกัด 3 มิติถ้ามี)
+  flat: 0.35,       // ความสูง/ความกว้างของโครงร่างต่ำกว่านี้ = จุดเรียงแบนเป็นแนวนอน ไม่ใช่คน
+  liveOkN: 5,       // กล้องสด: ต้องผ่านด่านติดกันกี่เฟรมก่อนแสดงคะแนน
+  liveModeSec: 1,   // กล้องสด: แสดงคะแนนที่พบบ่อยที่สุดในช่วงกี่วินาทีล่าสุด
+  liveHoldSec: 0.5, // กล้องสด: หลุดน้อยกว่านี้ (วินาที) คงผลเดิม
+  // #013 สัดส่วนท่อนแขน/ขาเทียบความยาวลำตัว (กลางไหล่→กลางสะโพก) นอกช่วงนี้ = จุดอาจมาจากคนละคน (ค่าต่ำสุดใช้เฉพาะพิกัด 3 มิติ)
+  segMin: 0.25, segMax: 1.6,
+  // #013-#014 การแสดงคำเตือน
+  qcShow: 2,        // แสดงคำเตือนกี่ข้อแรก ที่เหลือพับไว้
+  barSec: 1         // กล้องสด: แถบคำเตือนเปลี่ยนข้อความได้ไม่เกิน 1 ครั้งต่อกี่วินาที
 };
 const JOINTS = {ear:[7,8], shoulder:[11,12], elbow:[13,14], wrist:[15,16], hip:[23,24], knee:[25,26], ankle:[27,28]};
 const FRONT_IDX = [7,8,11,12,13,14,23,24];
@@ -687,8 +713,38 @@ const lmIndex = (type, k) => type === 'F' ? FRONT_IDX[PNF.indexOf(k)] : JOINTS[k
 const vis = (L, i) => L[i].visibility ?? 0;
 const qcItem = (level, text, fix, global) => ({level, text, fix, global: !!global});
 function qcMissing(lm, type, m, fixed) {
-  return needKeys(type, m).filter(k => !(fixed && fixed.has(k)) && vis(lm, lmIndex(type, k)) < QC.minVis)
+  return needKeys(type, m).filter(k => !(fixed && fixed.has(k)) && vis(lm, lmIndex(type, k)) < QC.needVis)
     .map(k => type === 'F' ? PTF[PNF.indexOf(k)] : PT[PN.indexOf(k)]);
+}
+// มุมที่กล้องเห็นตัวคน จากความกว้างไหล่เทียบความยาวลำตัว
+function seenAs(lm, W, H) {
+  const dist = (a, b) => Math.hypot((a.x - b.x) * W, (a.y - b.y) * H), mid = (a, b) => ({x: (lm[a].x + lm[b].x) / 2, y: (lm[a].y + lm[b].y) / 2});
+  const ratio = dist(lm[11], lm[12]) / (dist(mid(11, 12), mid(23, 24)) || 1);
+  return ratio <= QC.sideMax ? 'side' : ratio >= QC.frontMin ? 'front' : 'oblique';
+}
+const SEGS = [['shoulder', 'elbow', 'ต้นแขน'], ['elbow', 'wrist', 'แขนท่อนล่าง'], ['hip', 'knee', 'ต้นขา', 'reba'], ['knee', 'ankle', 'ขาท่อนล่าง', 'reba']];
+// #013 ปัญหาของจุดข้อต่อที่ทำให้มุมไม่น่าเชื่อถือ (ไม่ให้คะแนน): ข้อต่อไม่ชัด, ไม่สมสัดส่วน (อาจมาจากคนละคน), ตัวเล็ก, มุมกล้องไม่ตรงกับที่เลือก
+function lmBlock(lm, wlm, type, m, W, H, fixed) {
+  const miss = qcMissing(lm, type, m, fixed);
+  if (miss.length) return {t: `มองเห็น${miss.join(', ')}ไม่ชัด`, f: 'ปรับมุมกล้องหรือถ่ายใหม่ไม่ให้ตัวหรือสิ่งของบังข้อต่อ', k: 'miss'};
+  const P = wlm || lm, sx = wlm ? 1 : W, sy = wlm ? 1 : H, d = (a, b) => Math.hypot((P[a].x - P[b].x) * sx, (P[a].y - P[b].y) * sy, wlm ? P[a].z - P[b].z : 0);
+  const torso = Math.hypot(((P[11].x + P[12].x) - (P[23].x + P[24].x)) / 2 * sx, ((P[11].y + P[12].y) - (P[23].y + P[24].y)) / 2 * sy, wlm ? ((P[11].z + P[12].z) - (P[23].z + P[24].z)) / 2 : 0) || 1;
+  const sides = type === 'F' ? ['L', 'R'] : [type[0]], lo = wlm ? QC.segMin : 0;
+  const odd = SEGS.filter(s => !s[3] || s[3] === m).filter(([a, b]) => sides.some(sd => {
+    if (fixed && (fixed.has(a) || fixed.has(b))) return false;
+    const r = d(JOINTS[a][sd === 'R' ? 1 : 0], JOINTS[b][sd === 'R' ? 1 : 0]) / torso; return r > QC.segMax || r < lo;
+  })).map(s => s[2]);
+  if (odd.length) return {t: `จุดข้อต่อไม่สมสัดส่วน (${odd.join(', ')}) อาจมาจากคนละคนหรือสิ่งของ`, f: 'ให้เห็นคนที่ประเมินชัด ๆ ไม่มีคนหรือพนักเก้าอี้บัง หรือกด "วางจุดเอง"'};
+  const ys = lm.filter(p => (p.visibility ?? 0) >= QC.minVis).map(p => Math.max(0, Math.min(1, p.y)));
+  if (ys.length && Math.max(...ys) - Math.min(...ys) < QC.minHeight) return {t: `ตัวคนสูงน้อยกว่า ${Math.round(QC.minHeight * 100)}% ของภาพ จุดข้อต่ออาจคลาดเคลื่อน`, f: 'ขยับกล้องเข้าใกล้ (ประมาณ 2–3 ม.) ครอปภาพ หรือกด "วางจุดเอง"'};
+  const seen = seenAs(lm, W, H);
+  if ((type === 'L' || type === 'R') && seen === 'front') return {t: `เลือก "${TYPE[type]}" แต่ตรวจพบว่าเป็นด้านหน้า/หลัง`, f: 'ตั้งกล้องด้านข้างให้ตั้งฉากกับตัวคน หรือเปลี่ยนช่องมุมกล้องใต้ภาพเป็น "ด้านหน้า / ด้านหลัง"'};
+  if ((type === 'L' || type === 'R') && seen === 'side') {
+    const avg = ids => ids.reduce((s, i) => s + vis(lm, i), 0) / ids.length, left = avg([11,13,15,23,25,27]), right = avg([12,14,16,24,26,28]);
+    if ((type === 'L' ? right - left : left - right) > QC.sideVisDiff) return {t: `เลือก "${TYPE[type]}" แต่อีกข้างหันเข้ากล้องมากกว่า`, f: 'ตรวจช่องมุมกล้องใต้ภาพว่าเลือกข้างถูกต้อง'};
+  }
+  if (type === 'F' && seen !== 'front') return {t: `เลือก "ด้านหน้า" แต่ตรวจพบว่าเป็น${seen === 'side' ? 'ด้านข้าง' : 'มุมเฉียง'}`, f: 'ถ่ายจากด้านหน้าตรง ๆ หรือเปลี่ยนช่องมุมกล้อง'};
+  return null;
 }
 // ข้อผิดพลาดที่ทำให้ให้คะแนนไม่ได้
 function qcErrors(v, m) {
@@ -699,10 +755,14 @@ function qcErrors(v, m) {
     if (v.manual) return ready(v) ? [] : err('ยังวางจุดข้อต่อไม่ครบ', 'แตะวางจุดให้ครบตามลำดับบนภาพ');
     if (v.video && v.selFrame < 0 && v.frames.length) return err('เฟรมนี้ยังไม่ได้วิเคราะห์', 'แตะแถบคะแนนเพื่อเลือกเฟรมที่วิเคราะห์แล้ว');
     if (v.aiError) return err(v.aiError, 'เปิดการเร่งด้วยฮาร์ดแวร์ของเบราว์เซอร์ หรือโหลดหน้าใหม่ หรือกด "วางจุดเอง"');
-    return err('ไม่พบคนในภาพ (ไม่มีจุดข้อต่อ)', v.live || v.rec ? 'ให้เห็นทั้งตัว แสงสว่างพอ' : 'ถ่ายใหม่ให้เห็นทั้งตัว หรือกด "วางจุดเอง"');
+    const live = v.live || v.rec;
+    if (v.noWhy === 'small') return err('ไม่พบคน: เห็นตัวไม่ครบหรือเล็กเกินไป', 'ถอยออกให้เห็นตั้งแต่หัวถึงสะโพก ถ้าคนอยู่ไกลมากให้ขยับเข้าใกล้');
+    if (v.noWhy === 'shape') return err('ไม่พบคน: สิ่งที่ตรวจเจอไม่ใช่รูปร่างคน (อาจเป็นสิ่งของ)', 'ให้คนอยู่ในภาพ และเห็นตั้งแต่หัวถึงสะโพก');
+    return err('ไม่พบคนในภาพ (ไม่มีจุดข้อต่อ)', live ? 'ให้เห็นทั้งตัว แสงสว่างพอ' : 'ถ่ายใหม่ให้เห็นทั้งตัว หรือกด "วางจุดเอง"');
   }
-  const miss = qcMissing(v.lm, v.type, m, v.fixed);
-  if (miss.length) return err(`มองเห็นข้อต่อไม่ชัด: ${miss.join(', ')}`, v.live || v.rec ? 'ปรับมุมกล้องไม่ให้ตัวหรือสิ่งของบังข้อต่อ' : 'ลากจุดนั้นไปตำแหน่งที่ถูกต้องเพื่อยืนยัน หรือถ่ายใหม่ไม่ให้มีอะไรบัง');
+  if (v.live && v.warming) return err('กำลังตรวจสอบว่าเป็นคน ...', 'ถือกล้องนิ่ง ให้เห็นตั้งแต่หัวถึงสะโพก');
+  const b = lmBlock(v.lm, v.wlm, v.type, m, v.img ? v.img.width : 1, v.img ? v.img.height : 1, v.fixed);
+  if (b) return err(b.t, b.k === 'miss' && !(v.live || v.rec) ? 'ลากจุดนั้นไปตำแหน่งที่ถูกต้องเพื่อยืนยัน หรือถ่ายใหม่ไม่ให้มีอะไรบัง' : b.f);
   if (isSide(v) && !v.ang) return err('คำนวณมุมของภาพนี้ไม่ได้', 'กด "หาข้อต่อในภาพนี้" ใหม่');
   return [];
 }
@@ -722,8 +782,10 @@ function qcGaps(v, bad) {
   }
   return out;
 }
+// เฟรมคลิป/บันทึกสด: ใช้ด่านเดียวกับภาพนิ่ง (lmBlock)
+const frameBlock = (v, f, m) => lmBlock(f.lm, f.wlm, v.type, m, v.rec ? v.rec.w : v.img ? v.img.width : 1, v.rec ? v.rec.h : v.img ? v.img.height : 1);
 const frameAngles = (v, f) => {
-  if (!f.lm || (is3(v) && !f.wlm) || qcMissing(f.lm, v.type, method).length) return null;
+  if (!f.lm || (is3(v) && !f.wlm) || frameBlock(v, f, method)) return null;
   if (is3(v)) return calc3D(f.wlm, v.type[0]).ang;
   const tmp = {img: v.img, type: v.type}; lmToView(tmp, f.lm); return calcAngles(tmp.pts, tmp.facing);
 };
@@ -755,24 +817,12 @@ function checkQuality(view, m, o) {
   const v = view;
   if (v && v.lm && v.img) {
     const lm = v.lm, W = v.img.width, H = v.img.height;
-    const dist = (a, b) => Math.hypot((a.x - b.x) * W, (a.y - b.y) * H), mid = (a, b) => ({x: (lm[a].x + lm[b].x) / 2, y: (lm[a].y + lm[b].y) / 2});
-    const torso = dist(mid(11, 12), mid(23, 24)) || 1, ratio = dist(lm[11], lm[12]) / torso;
-    const seen = ratio <= QC.sideMax ? 'side' : ratio >= QC.frontMin ? 'front' : 'oblique';
-    const retake = 'ตั้งกล้องด้านข้างให้ตั้งฉากกับตัวคน แล้วถ่ายใหม่';
-    if (v.type === 'L' || v.type === 'R') {
-      if (seen !== 'side') warn(`มุมกล้องเฉียง มุมที่วัดได้อาจต่ำกว่าจริง${seen === 'front' ? ' (ภาพดูเป็นด้านหน้า/หลัง)' : ''}`, retake);
-      if (seen === 'front') warn(`เลือก "${TYPE[v.type]}" แต่ตรวจพบว่าเป็นด้านหน้า/หลัง`, 'เปลี่ยนช่องมุมกล้องใต้ภาพเป็น "ด้านหน้า / ด้านหลัง"');
-      else if (seen === 'side') {
-        const avg = ids => ids.reduce((s, i) => s + vis(lm, i), 0) / ids.length, left = avg([11,13,15,23,25,27]), right = avg([12,14,16,24,26,28]);
-        if ((v.type === 'L' ? right - left : left - right) > QC.sideVisDiff) warn(`เลือก "${TYPE[v.type]}" แต่อีกข้างหันเข้ากล้องมากกว่า`, 'ตรวจช่องมุมกล้องใต้ภาพว่าเลือกข้างถูกต้อง');
-      }
-    } else if (v.type === 'F' && seen !== 'front') warn(`เลือก "ด้านหน้า" แต่ตรวจพบว่าเป็น${seen === 'side' ? 'ด้านข้าง' : 'มุมเฉียง'}`, 'ถ่ายจากด้านหน้าตรง ๆ หรือเปลี่ยนช่องมุมกล้อง');
+    // ด้านหน้าแทนด้านข้าง เลือกข้างผิด ตัวเล็ก เป็น error ใน lmBlock (#013) ที่นี่เหลือมุมเฉียงอย่างเดียว ไม่ซ้ำกัน
+    if ((v.type === 'L' || v.type === 'R') && seenAs(lm, W, H) === 'oblique') warn('มุมกล้องเฉียง มุมที่วัดได้อาจต่ำกว่าจริง', 'ตั้งกล้องด้านข้างให้ตั้งฉากกับตัวคน แล้วถ่ายใหม่');
     if (v.pts) {
       const out = needKeys(v.type, m).filter(k => { const p = v.pts[k]; return p && (p.x / W < QC.edge || p.x / W > 1 - QC.edge || p.y / H < QC.edge || p.y / H > 1 - QC.edge); });
       if (out.length) warn(`ข้อต่ออยู่นอกกรอบหรือชิดขอบภาพ: ${out.map(k => v.type === 'F' ? PTF[PNF.indexOf(k)] : PT[PN.indexOf(k)]).join(', ')}`, 'ถอยกล้องหรือจัดให้เห็นทั้งตัว เว้นขอบรอบตัว');
     }
-    const ys = lm.filter(p => (p.visibility ?? 0) >= QC.minVis).map(p => Math.max(0, Math.min(1, p.y)));
-    if (ys.length && Math.max(...ys) - Math.min(...ys) < QC.minHeight) warn(`ตัวคนสูงน้อยกว่า ${Math.round(QC.minHeight * 100)}% ของภาพ จุดข้อต่ออาจคลาดเคลื่อน`, 'ขยับกล้องเข้าใกล้ (ประมาณ 2–3 ม.) หรือครอปภาพ');
     if (isSide(v)) {
       const R = v.type[0] === 'R';
       if ((R ? [18, 20] : [17, 19]).some(i => vis(lm, i) < QC.minVis)) warn('มุมข้อมือไม่น่าเชื่อถือ ตรวจด้วยตา', 'ดูข้อมือในภาพจริง แล้วแก้ค่ามุมข้อมือหรือลากจุดโคนนิ้ว');
@@ -799,8 +849,12 @@ function checkQuality(view, m, o) {
   return L.sort((a, b) => rank[a.level] - rank[b.level]);
 }
 const QC_ICON = {error: ['✕', 'ผิดพลาด'], warn: ['⚠', 'ข้อควรระวัง'], info: ['i', 'ข้อมูล']};
-const qcHtml = list => list.length ? '<ul class="qcl">' + list.map(q => `<li class="q-${q.level}"><i role="img" aria-label="${QC_ICON[q.level][1]}">${QC_ICON[q.level][0]}</i><div><b>${q.where ? esc(q.where) + ': ' : ''}${esc(q.text)}</b><span>วิธีแก้: ${esc(q.fix)}</span>${q.go ? `<button type="button" class="qgo" data-go="${+q.go.f}" data-view="${+q.go.v}">ไปเฟรมกลางช่วง</button>` : ''}</div></li>`).join('') + '</ul>' : '<p class="small" style="margin:0">✓ ไม่พบปัญหาคุณภาพข้อมูลจากการตรวจอัตโนมัติ</p>';
-const qcNote = () => `เกณฑ์ตรวจคุณภาพเป็นเกณฑ์ของแอป ไม่ใช่ของ RULA/REBA: ข้อต่อต้องมี visibility ≥ ${QC.minVis} · ขอบภาพ ${QC.edge * 100}% · ตัวคนสูง ≥ ${QC.minHeight * 100}% ของภาพ · ไหล่/ลำตัว ≤ ${QC.sideMax} = ด้านข้าง, ≥ ${QC.frontMin} = ด้านหน้า · เลือกข้างผิดเมื่อ visibility ต่างกัน > ${QC.sideVisDiff} · ศอก/เข่างอ > ${QC.fold}° ร่วมกับท่อนสั้นกว่า ${QC.shortSeg} เท่าของลำตัว · มุมกระโดด > ${QC.jump}° · เฟรมวัดไม่ได้ > ${QC.missPct}% หรือวัดไม่ได้ต่อเนื่อง > ${QC.gapSec} วินาที · ติดตามคนเดิมเมื่อขยับไม่เกิน ${QC.track} เท่าของลำตัวต่อช่วงเฟรม`;
+const qcLi = q => `<li class="q-${q.level}"><i role="img" aria-label="${QC_ICON[q.level][1]}">${QC_ICON[q.level][0]}</i><div><b>${q.where ? esc(q.where) + ': ' : ''}${esc(q.text)}</b><span>วิธีแก้: ${esc(q.fix)}</span>${q.go ? `<button type="button" class="qgo" data-go="${+q.go.f}" data-view="${+q.go.v}">ไปเฟรมกลางช่วง</button>` : ''}</div></li>`;
+// fold: แสดง QC.qcShow ข้อแรก (เรียงร้ายแรงก่อน) ที่เหลือพับไว้ (#013)
+let qcOpen = false;
+const qcHtml = (list, fold) => list.length ? '<ul class="qcl">' + list.slice(0, fold ? QC.qcShow : undefined).map(qcLi).join('') + '</ul>' +
+  (fold && list.length > QC.qcShow ? `<details class="qcmore"${qcOpen ? ' open' : ''}><summary>ดูอีก ${list.length - QC.qcShow} ข้อ</summary><ul class="qcl">${list.slice(QC.qcShow).map(qcLi).join('')}</ul></details>` : '') : '<p class="small" style="margin:0">✓ ไม่พบปัญหาคุณภาพข้อมูลจากการตรวจอัตโนมัติ</p>';
+const qcNote = () => `เกณฑ์ตรวจคุณภาพเป็นเกณฑ์ของแอป ไม่ใช่ของ RULA/REBA: ด่านกรองว่าเป็นคน: ความมั่นใจของโมเดล ≥ ${QC.poseConf}, โครงร่างสูง ≥ ${QC.bodyMin * 100}% ของภาพ, สูง/กว้าง ≥ ${QC.flat}, ลำตัวยาวกว่าความกว้างไหล่ × ${QC.torsoShoulder} · ข้อต่อที่ใช้ให้คะแนนต้องมี visibility ≥ ${QC.needVis} (จุดอื่นใช้ ${QC.minVis}) · กล้องสด: ผ่านติดกัน ${QC.liveOkN} เฟรมก่อนแสดงคะแนน แสดงคะแนนที่พบบ่อยที่สุดใน ${QC.liveModeSec} วินาที หลุดไม่ถึง ${QC.liveHoldSec} วินาทีคงผลเดิม · ไม่แสดงคะแนนเมื่อ: ตัวคนสูง < ${QC.minHeight * 100}% ของภาพ, มุมกล้องไม่ตรงกับที่เลือก (ไหล่/ลำตัว ≤ ${QC.sideMax} = ด้านข้าง, ≥ ${QC.frontMin} = ด้านหน้า, เลือกข้างผิดเมื่อ visibility ต่างกัน > ${QC.sideVisDiff}), ท่อนแขน/ขายาวเกิน ${QC.segMax} เท่าของลำตัว (หรือสั้นกว่า ${QC.segMin} เท่าเมื่อมีพิกัด 3 มิติ) · ขอบภาพ ${QC.edge * 100}% · ศอก/เข่างอ > ${QC.fold}° ร่วมกับท่อนสั้นกว่า ${QC.shortSeg} เท่าของลำตัว · มุมกระโดด > ${QC.jump}° · เฟรมวัดไม่ได้ > ${QC.missPct}% หรือวัดไม่ได้ต่อเนื่อง > ${QC.gapSec} วินาที · ติดตามคนเดิมเมื่อขยับไม่เกิน ${QC.track} เท่าของลำตัวต่อช่วงเฟรม`;
 // รวมของทุกภาพ ใช้ในหน้าผล รายงาน และประวัติ
 function allQuality() {
   if (!views.length) return histQ || checkQuality(null, method, optsFor());
@@ -821,13 +875,33 @@ function evalState() {
 }
 function renderQuality(st) {
   const v = V(), put = (id, html) => { if ($(id).dataset.h !== html) { $(id).innerHTML = html; $(id).dataset.h = html; } };
-  put('qc', qcHtml(checkQuality(v, method, optsFor(v || undefined))));
+  const rank = {error: 0, warn: 1, info: 2}, seen = new Set();
+  const list = checkQuality(v, method, optsFor(v || undefined)).filter(q => !seen.has(q.text) && seen.add(q.text)).sort((a, b) => rank[a.level] - rank[b.level]);
+  put('qc', qcHtml(list, true));
+  if (cam) qbarSet(list[0]);
   const all = allQuality(), caution = all.some(q => q.level === 'warn') ? '⚠ ผลนี้มีข้อควรระวัง' : '';
   put('rQc', qcHtml(all));
   $('rCaution').textContent = $('lCaution').textContent = st.errs.length ? '' : caution;
   const noCoup = !st.errs.length && all.some(q => q.text === COUP_WARN);
   document.querySelectorAll('.ctag').forEach(el => el.hidden = !noCoup);
 }
+// #014 แถบคำเตือนบนภาพกล้องสด: ข้อที่ร้ายแรงที่สุด เปลี่ยนได้ไม่เกิน 1 ครั้งต่อ QC.barSec วินาที (ข้อความค้างอย่างน้อยเท่านั้น)
+const qbar = {at: 0, key: '', next: null, timer: 0};
+function qbarSet(q) {
+  qbar.next = q ? {key: q.level + q.text, cls: 'q-' + q.level, text: QC_ICON[q.level][0] + ' ' + q.text} : {key: 'ok', cls: '', text: '✓ ไม่พบปัญหาคุณภาพข้อมูล'};
+  if (qbar.next.key === qbar.key) return;
+  const wait = qbar.at + QC.barSec * 1000 - performance.now();
+  if (wait > 0) { if (!qbar.timer) qbar.timer = setTimeout(() => { qbar.timer = 0; if (cam && qbar.next.key !== qbar.key) qbarShow(); }, wait); return; }
+  qbarShow();
+}
+function qbarShow() {
+  const b = $('qbar'), n = qbar.next; b.hidden = false; b.className = 'qbar ' + n.cls; b.textContent = n.text;
+  qbar.key = n.key; qbar.at = performance.now();
+}
+function qbarOff() { clearTimeout(qbar.timer); Object.assign(qbar, {at: 0, key: '', next: null, timer: 0}); $('qbar').hidden = true; document.body.classList.remove('camon', 'qcall'); $('qbar').setAttribute('aria-expanded', 'false'); }
+$('qbar').onclick = () => { const on = document.body.classList.toggle('qcall'); $('qbar').setAttribute('aria-expanded', on); if (on) $('qc').scrollIntoView({block: 'nearest'}); };
+const setMiniH = () => document.body.style.setProperty('--miniH', $('mini').offsetHeight + 'px');
+addEventListener('resize', setMiniH);
 function showBlocked(st) {
   const why = st.errs.map(e => e.text).join(' · '), title = 'ประเมินไม่ได้';
   ['res','live','mini'].forEach(id => $(id).style.setProperty('--lv', 'var(--mut)'));
@@ -843,6 +917,8 @@ function showBlocked(st) {
   $('recs').innerHTML = `<li style="--c:var(--mut)"><b>ยังให้ข้อเสนอแนะไม่ได้</b>${esc(why)}</li>`;
 }
 
+// จำว่าผู้ใช้เปิด "ดูอีก N ข้อ" ไว้ ไม่ให้พับเองตอนรายการอัปเดต
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('qcmore')) qcOpen = e.target.open; }, true);
 // ปุ่มในรายการตรวจคุณภาพ: ไปที่เฟรมกลางช่วงที่วัดไม่ได้
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-go]'); if (!b || busy) return;
@@ -1104,7 +1180,7 @@ async function getLandmarker(mode) {
   const files = await loadVision(), bytes = await loadModel(modelKey);
   setStatus('กำลังเตรียมโมเดล ...');
   const make = d => window.Vision.PoseLandmarker.createFromOptions(files, {baseOptions: {modelAssetBuffer: bytes.slice(), delegate: d}, runningMode: mode, numPoses: MAX_POSES,
-    minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5});
+    minPoseDetectionConfidence: QC.poseConf, minPosePresenceConfidence: QC.poseConf, minTrackingConfidence: .5});
   if (delegate !== 'CPU') {
     try { if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no webgl2'); const l = await make('GPU'); delegate = 'GPU'; return landmarkers[id] = l; }
     catch (e) { console.warn('GPU delegate ใช้ไม่ได้ ใช้ CPU แทน', e); delegate = 'CPU'; }
@@ -1115,10 +1191,25 @@ function closeLandmarkers(only) { for (const k in landmarkers) if (!only || k.en
 let poseQueue = Promise.resolve(); // ส่งเข้าโมเดลทีละเฟรมเสมอ
 const queued = fn => { const job = poseQueue.then(fn); poseQueue = job.catch(() => {}); return job; };
 const loadPose = (mode = 'IMAGE') => queued(() => getLandmarker(mode));
-// ตัดกรอบที่ซ้อนกันเกือบทั้งหมด (คนเดียวกันถูกจับสองครั้ง) แล้วเรียงซ้ายไปขวา
-function toPeople(res) {
+// ด่านกรองว่าเป็นรูปร่างคน (เกณฑ์ใน QC เป็นของแอป): คืน '' = ผ่าน, 'small' = เล็ก/เห็นไม่ครบ, 'shape' = ไม่ใช่รูปร่างคน
+function notPerson(p, W, H) {
+  const L = p.lm, q = L.filter(a => (a.visibility ?? 0) >= QC.minVis);
+  if (q.length < 6) return 'small';
+  const xs = q.map(a => a.x * W), ys = q.map(a => a.y * H), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+  if (h < QC.flat * w) return 'shape';
+  if (h < QC.bodyMin * H) return 'small';
+  const P = p.wlm || L, k = p.wlm ? 1 : 0, sx = k ? 1 : W, sy = k ? 1 : H; // 3 มิติ (เมตร) ไม่หดตามมุมกล้อง
+  const d = (a, b) => Math.hypot((a.x - b.x) * sx, (a.y - b.y) * sy, k ? (a.z - b.z) : 0), mid = (a, b) => ({x: (P[a].x + P[b].x) / 2, y: (P[a].y + P[b].y) / 2, z: (P[a].z + P[b].z) / 2});
+  return d(mid(11, 12), mid(23, 24)) > d(P[11], P[12]) * QC.torsoShoulder ? '' : 'shape';
+}
+let poseReject = ''; // เหตุผลที่ตัดทิ้งของการตรวจครั้งล่าสุด
+// ตัดสิ่งที่ไม่ใช่คน และกรอบที่ซ้อนกันเกือบทั้งหมด (คนเดียวกันถูกจับสองครั้ง) แล้วเรียงซ้ายไปขวา
+function toPeople(res, W, H) {
   const plain = a => a.map(p => ({x: p.x, y: p.y, z: p.z, visibility: p.visibility}));
-  const list = (res.landmarks || []).map((lm, i) => ({lm: plain(lm), wlm: res.worldLandmarks && res.worldLandmarks[i] ? plain(res.worldLandmarks[i]) : null}));
+  const why = [];
+  const list = (res.landmarks || []).map((lm, i) => ({lm: plain(lm), wlm: res.worldLandmarks && res.worldLandmarks[i] ? plain(res.worldLandmarks[i]) : null}))
+    .filter(p => { const r = notPerson(p, W, H); if (r) why.push(r); return !r; });
+  poseReject = list.length ? '' : why.includes('small') ? 'small' : why[0] || '';
   const box = p => { const xs = p.lm.map(q => q.x), ys = p.lm.map(q => q.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
   const iou = (a, b) => { const A = box(a), B = box(b), w = Math.max(0, Math.min(A[2], B[2]) - Math.max(A[0], B[0])), h = Math.max(0, Math.min(A[3], B[3]) - Math.max(A[1], B[1])), i = w * h; return i / ((A[2]-A[0])*(A[3]-A[1]) + (B[2]-B[0])*(B[3]-B[1]) - i || 1); };
   const kept = []; list.forEach(p => { if (!kept.some(k => iou(k, p) > .7)) kept.push(p); });
@@ -1127,7 +1218,7 @@ function toPeople(res) {
 function detectNow(src, mode) {
   return getLandmarker(mode).then(l => {
     const res = mode === 'VIDEO' ? l.detectForVideo(src, tsLast = Math.max(tsLast + 1, Math.round(performance.now()))) : l.detect(src);
-    const people = toPeople(res);
+    const people = toPeople(res, src.videoWidth || src.width, src.videoHeight || src.height);
     return people.length ? {lm: people[0].lm, wlm: people[0].wlm, people} : null;
   });
 }
@@ -1299,8 +1390,8 @@ async function detectView(v, quiet) {
   try {
     await loadPose(); if (!quiet) setStatus('กำลังหาข้อต่อ ...'); else setStatus(`กำลังหาข้อต่อ ภาพ ${views.indexOf(v) + 1} ...`);
     v.people = null; v.pick = false; v.multi = false; v.anchor = null; v.raw = null; v.rawAll = null; v.pickSrc = null;
-    v.aiError = '';
-    const R = await runPose(v.img); if (!R) throw new Error('none');
+    v.aiError = ''; v.noWhy = '';
+    const R = await runPose(v.img); if (!R) { v.noWhy = poseReject; throw new Error('none'); }
     stamp(v);
     if (R.people.length > 1) askPerson(v, R.people);
     else usePerson(v, R);
@@ -1402,7 +1493,7 @@ $('setE').onclick = () => { const v = V(); if (v && v.video) { $('rE').value = (
 async function gotoFrame(v, i) { const fr = v.frames[i]; if (!fr) return; if (v.rec) { v.auto = false; applyFrame(v, i); refreshActive(); return; } v.selFrame = i; $('scrub').value = fr.t; await seekView(v, fr.t); v.lm = fr.lm; v.wlm = fr.wlm; v.manual = false; v.fixed = null; v.model = v.clipModel || null; if (fr.lm) { lmToView(v, v.lm); computeView(v); } else { v.pts = null; v.ang = null; v.front = null; v.f3 = null; } refreshActive(); }
 function scoreFrames(v) {
   v.frames.forEach(f => {
-    if (!f.lm || (is3(v) && !f.wlm) || qcMissing(f.lm, v.type, method).length) { f.sc = -1; f.lv = -1; f.a = null; return; }
+    if (!f.lm || (is3(v) && !f.wlm) || frameBlock(v, f, method)) { f.sc = -1; f.lv = -1; f.a = null; return; }
     const tmp = {img: v.img, type: v.type}; lmToView(tmp, f.lm);
     if (is3(v)) { const r3 = calc3D(f.wlm, v.type[0]); f.a = r3.ang; tmp.f3 = r3.f3; } else f.a = calcAngles(tmp.pts, tmp.facing);
     const r = score(f.a, optsFor(tmp)); f.sc = r.score; f.lv = r.level;
@@ -1486,8 +1577,8 @@ function renderClipSum() {
 $('tl').onclick = e => { const el = e.target.closest('[data-i]'), v = V(); if (el && v && !busy) gotoFrame(v, +el.dataset.i); };
 
 // ---------- กล้องสด (realtime)
-// SMOOTH_N, REC_STEP, GAP, REC_MAX เป็นค่าที่แอปกำหนดเอง ไม่ได้อยู่ในต้นฉบับ RULA/REBA
-const SMOOTH_N = 5, REC_STEP = 0.2, GAP = 1, REC_MAX = 600;
+// REC_STEP, GAP, REC_MAX เป็นค่าที่แอปกำหนดเอง ไม่ได้อยู่ในต้นฉบับ RULA/REBA
+const REC_STEP = 0.2, GAP = 1, REC_MAX = 600;
 function camError(e) {
   const n = e && e.name;
   const why = n === 'Insecure' ? 'หน้าเว็บไม่ได้เปิดผ่าน https หรือ localhost เบราว์เซอร์จึงไม่ให้ใช้กล้อง (เปิดด้วยเลข IP แบบ http ใช้กล้องไม่ได้)'
@@ -1523,7 +1614,7 @@ async function openCamera() {
   lockUI(true); $('camOpen').disabled = $('save').disabled = $('copy').disabled = true;
   const c = cam = {el: document.createElement('video'), canvas: document.createElement('canvas'), stream: null, view: null, rec: null, buf: [], holds: {}, holdAt: 0, slowAt: 0, fps: 0};
   c.el.muted = true; c.el.playsInline = true;
-  $('cam').hidden = false; $('camInfo').textContent = ''; $('holds').innerHTML = ''; $('holdAlert').textContent = '';
+  $('cam').hidden = false; document.body.classList.add('camon'); setMiniH(); $('camInfo').textContent = ''; $('holds').innerHTML = ''; $('holdAlert').textContent = '';
   $('camFace').disabled = $('recBtn').disabled = true;
   setStatus('กำลังขอเปิดกล้อง ...');
   try { if (!await attachStream(c, $('camFace').value)) return; }
@@ -1542,7 +1633,7 @@ async function openCamera() {
 // ปิด stream และคืนสถานะหน้าจอ (ยังไม่ยุ่งกับรายการภาพ)
 function teardown(c) {
   cam = null; stopTracks(c); c.el.srcObject = null;
-  $('cam').hidden = true; $('holds').innerHTML = ''; $('holdAlert').textContent = '';
+  $('cam').hidden = true; qbarOff(); $('holds').innerHTML = ''; $('holdAlert').textContent = '';
   $('live').setAttribute('aria-live', 'polite');
   lockUI(false); $('camOpen').disabled = $('save').disabled = $('copy').disabled = false;
 }
@@ -1589,14 +1680,29 @@ function liveFrame(c, R, now) {
     const hit = trackPerson(people, c.target, (now - c.seen) / 1000, v.img); p = hit && hit.p;
   } else if (people.length > 1) askPerson(v, people);
   else p = people[0] || null;
+  v.noWhy = R ? '' : poseReject; v.warming = false;
   if (p) { c.target = personAt(p.lm, v.img); c.seen = now; v.lm = p.lm; v.wlm = p.wlm; lmToView(v, v.lm); computeView(v); stamp(v); }
-  if (c.rec) recordFrame(c, now); // ใช้ค่าดิบ ก่อนทำค่าเฉลี่ย
-  const usable = v.ang && !qcErrors(v, method).length;
-  if (usable) { // ค่าเฉลี่ยเคลื่อนที่ ใช้แสดงผลเท่านั้น
-    c.buf.push(v.ang); if (c.buf.length > SMOOTH_N) c.buf.shift();
-    v.ang = Object.fromEntries(Object.keys(v.ang).map(k => [k, Math.round(c.buf.reduce((s, a) => s + a[k], 0) / c.buf.length)]));
+  if (c.rec) recordFrame(c, now); // ใช้ค่าดิบ ก่อนกรองการแสดงผล
+  // การแสดงผลเท่านั้น (ไม่กระทบการบันทึก): ผ่านด่านติดกัน QC.liveOkN เฟรมก่อนขึ้นคะแนน, หลุดสั้นกว่า QC.liveHoldSec คงผลเดิม
+  const ok = !!(v.ang && !qcErrors(v, method).length);
+  c.okRun = ok ? (c.okRun || 0) + 1 : 0;
+  if (ok) { c.okAt = now; c.good = p; }
+  else if (c.shown && c.good && now - c.okAt < QC.liveHoldSec * 1000) { blank(v); v.noWhy = ''; v.lm = c.good.lm; v.wlm = c.good.wlm; lmToView(v, v.lm); computeView(v); }
+  else c.shown = false;
+  if (ok && c.okRun >= QC.liveOkN) c.shown = true;
+  if (ok && !c.shown) v.warming = true;
+  const usable = c.shown && !!v.ang;
+  if (ok) { // คะแนนที่พบบ่อยที่สุดใน QC.liveModeSec วินาทีล่าสุด แสดงมุมของเฟรมล่าสุดที่ได้คะแนนนั้น
+    c.hist = (c.hist || []).filter(h => now - h.t <= QC.liveModeSec * 1000);
+    c.hist.push({t: now, a: {...v.ang}, sc: score(v.ang, optsFor(v)).score});
+  }
+  if (usable && c.hist && c.hist.length) {
+    const n = {}; c.hist.forEach(h => n[h.sc] = (n[h.sc] || 0) + 1);
+    const top = Math.max(...Object.values(n)), sc = c.hist.filter(h => n[h.sc] === top).pop().sc;
+    v.ang = {...c.hist.filter(h => h.sc === sc).pop().a};
     ang = {...v.ang}; facing = v.facing || 1; syncAngles();
-  } else c.buf = [];
+  }
+  if (!ok && !c.shown) c.hist = [];
   if (!v.thumb && v.lm) makeThumb(v);
   update();
   updateHolds(c, usable ? v.ang : null, now);
@@ -1631,7 +1737,7 @@ function recordFrame(c, now) {
   rec.end = t;
   if (v.ang) {
     const o = optsFor(v);
-    for (const m of ['rula', 'reba']) { if (qcMissing(v.lm, v.type, m).length) continue; const sc = score(v.ang, o, m).score; if (sc > rec.best[m].sc) { rec.best[m] = {sc, f}; tops.push(m); } }
+    for (const m of ['rula', 'reba']) { if (frameBlock(v, f, m)) continue; const sc = score(v.ang, o, m).score; if (sc > rec.best[m].sc) { rec.best[m] = {sc, f}; tops.push(m); } }
   }
   if (!tops.length && rec.last >= 0 && t - rec.last < REC_STEP) return;
   v.frames.push(f); rec.last = t;
@@ -1674,7 +1780,7 @@ $('camClose').onclick = closeCamera;
 $('recBtn').onclick = () => { if (cam && cam.rec) finishRecording(); else startRecording(); };
 $('camFace').onchange = async () => {
   const c = cam; if (!c || !c.view) return;
-  stopTracks(c); c.buf = []; c.holds = {}; c.target = null; c.chosen = false;
+  stopTracks(c); c.buf = []; c.hist = []; c.shown = false; c.okRun = 0; c.good = null; c.holds = {}; c.target = null; c.chosen = false;
   try { await attachStream(c, $('camFace').value); }
   catch (e) { if (cam === c) { closeCamera(); setStatus(camError(e)); } }
 };
@@ -1698,12 +1804,23 @@ cv.addEventListener('pointerdown', e => {
     else update();
     return;
   }
-  if (!v.pts) return; const tol = 26 * cv.width / cv.getBoundingClientRect().width;
-  drag = keys.find(k => v.pts[k] && Math.hypot(v.pts[k].x - m.x, v.pts[k].y - m.y) < tol) || null;
+  drag = jointAt(e);
   if (drag) { cv.setPointerCapture(e.pointerId); e.preventDefault(); }
 });
+// จุดข้อต่อที่อยู่ใต้นิ้ว/เมาส์ (ไม่เกิน 24 px บนจอ)
+function jointAt(e) {
+  const v = V(); if (!v || !v.pts || is3(v) || v.rec || v.pick) return null;
+  const m = at(e), tol = 24 * cv.width / cv.getBoundingClientRect().width;
+  return keysOf(v).find(k => v.pts[k] && Math.hypot(v.pts[k].x - m.x, v.pts[k].y - m.y) <= tol) || null;
+}
+// ปัดบนภาพ = เลื่อนหน้า (touch-action: pan-y) ยกเว้นตอนวางจุดเอง หรือนิ้วแตะโดนจุดข้อต่อ
+cv.addEventListener('touchstart', e => {
+  const v = V(), t = e.touches[0]; if (!v || !t || e.touches.length > 1 || (busy && !v.live)) return;
+  if ((placing >= 0 && !is3(v) && !v.rec && !v.pick) || jointAt(t)) e.preventDefault();
+}, {passive: false});
 cv.addEventListener('pointermove', e => { const v = V(); if (drag && v) { v.pts[drag] = at(e); (v.fixed = v.fixed || new Set()).add(drag); computeView(v); refreshActive(); } });
 cv.addEventListener('pointerup', () => drag = null);
+cv.addEventListener('pointercancel', () => drag = null);
 
 // ---------- report, save, history
 function reportText(r, inf) {

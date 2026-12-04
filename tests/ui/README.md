@@ -9,7 +9,7 @@
 
 ```
 powershell -ExecutionPolicy Bypass -File tests/ui/run.ps1
-powershell -ExecutionPolicy Bypass -File tests/ui/run.ps1 clip-gaps load
+powershell -ExecutionPolicy Bypass -File tests/ui/run.ps1 -Only clip-gaps,load
 ```
 
 ตัวรันเปิดเซิร์ฟเวอร์ชั่วคราวที่ `127.0.0.1:5599` เอง และใช้โปรไฟล์เบราว์เซอร์ชั่วคราว ไม่แตะประวัติของผู้ใช้
@@ -29,5 +29,9 @@ powershell -ExecutionPolicy Bypass -File tests/ui/run.ps1 clip-gaps load
 | `clip-gaps` | เตือนการจับของ ช่วงวัดไม่ได้ในคลิป |
 | `clip-model` | บันทึกโมเดลเมื่อวางจุดเอง/ตรวจเฟรมซ้ำ |
 | `report-image` | ความละเอียดภาพ GPU/CPU ในรายงาน ประวัติ CSV |
+| `gate` | ด่านกรองว่าเป็นคน (แบน เล็ก ไหล่กว้าง visibility) และกล้องสดไม่กระพริบ (มีบรรทัด FAIL) |
+| `mobile` | จอ 390×844 แบบสัมผัส: ปัดบนภาพแล้วหน้าเลื่อน ลากจุดข้อต่อด้วยนิ้ว ปุ่มหยุดบันทึกไม่ขยับ แถบคำเตือนเปลี่ยนไม่เกิน 1 ครั้ง/วิ (มีบรรทัด FAIL) |
+
+ชุดทดสอบที่บรรทัดแรกมี `@mobile` รันที่จอ 390×844 แบบสัมผัส ถ้าชุดทดสอบคืน `{cdp: [[method, params], ...]}` ตัวรันจะส่งคำสั่ง CDP นั้น (เช่น `Input.dispatchTouchEvent`) แล้วเรียก `window.__next()` ต่อ
 
 การคำนวณคะแนนทดสอบแยกที่ `tests/score.test.js`

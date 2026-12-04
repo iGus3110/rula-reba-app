@@ -41,6 +41,14 @@
 - เปิดจาก GitHub Pages ต้องมีอินเทอร์เน็ตตอนโหลดหน้า (ยังไม่มี service worker)
 - ไลบรารี MediaPipe Tasks พยายามส่งสถิติการใช้งานไป Google แอปบล็อกไว้ด้วย Content-Security-Policy ใน `index.html`
 
+## การปล่อยเวอร์ชันใหม่ (สำหรับผู้พัฒนา)
+
+1. อัปเดตโค้ดบน branch `main` ของ repo นี้ (GitHub Pages จะอัปเดตเว็บเอง)
+2. สร้าง Release พร้อมบันทึกสั้น ๆ ภาษาไทย เช่น `gh release create v0.2 --title "v0.2" --notes "แก้ ... / เพิ่ม ..."` (2–3 บรรทัดแรกของ notes จะถูกส่งเข้ากลุ่ม LINE)
+3. เมื่อ Release ถูก publish, workflow `.github/workflows/line-release-notify.yml` ส่งข้อความแจ้งเข้ากลุ่ม LINE ผ่าน LINE Messaging API (push ปกติไม่แจ้ง)
+
+ตั้งค่าครั้งแรก: ใส่ `LINE_CHANNEL_ACCESS_TOKEN` และ `LINE_GROUP_ID` ใน Settings → Secrets and variables → Actions ถ้ายังไม่ตั้ง workflow จะข้ามโดยไม่ error · ทดสอบได้ที่แท็บ Actions → "แจ้งเวอร์ชันใหม่ทาง LINE" → Run workflow (`dry_run` = พิมพ์ข้อความลง log ไม่ส่งจริง)
+
 ## โครงสร้างไฟล์
 
 | ไฟล์ | หน้าที่ |

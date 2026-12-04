@@ -27,10 +27,20 @@ try {
   $utf = New-Object Text.UTF8Encoding($false)
   [void](Send-Cdp 'Page.enable' @{}); [void](Send-Cdp 'Page.bringToFront' @{}); [void](Send-Cdp 'Emulation.setFocusEmulationEnabled' @{enabled=$true})
   [void](Send-Cdp 'Page.addScriptToEvaluateOnNewDocument' @{source = [IO.File]::ReadAllText("$here\inject.js", $utf)})
+  $code = [IO.File]::ReadAllText($Steps, $utf)
+  # บรรทัดแรกมี @mobile = จอ iPhone 390x844 แบบสัมผัส
+  if (($code -split "`n")[0] -match '@mobile') {
+    [void](Send-Cdp 'Emulation.setDeviceMetricsOverride' @{width = 390; height = 844; deviceScaleFactor = 2; mobile = $true})
+    [void](Send-Cdp 'Emulation.setTouchEmulationEnabled' @{enabled = $true; maxTouchPoints = 5})
+  }
   [void](Send-Cdp 'Page.navigate' @{url = "http://127.0.0.1:$AppPort/#photo"})
   Start-Sleep -Seconds 3
-  $code = [IO.File]::ReadAllText($Steps, $utf)
   $res = $json.DeserializeObject((Send-Cdp 'Runtime.evaluate' @{expression = $code; awaitPromise = $true; returnByValue = $true}))
+  # ชุดทดสอบคืน {cdp: [[method, params], ...]} = ส่งคำสั่ง CDP (เช่น ปัดจอ) แล้วเรียก window.__next() ต่อ
+  for ($k = 0; $k -lt 50 -and $res.result.result.value -is [Collections.IDictionary] -and $res.result.result.value.cdp; $k++) {
+    foreach ($c in $res.result.result.value.cdp) { [void](Send-Cdp $c[0] $c[1]) }
+    $res = $json.DeserializeObject((Send-Cdp 'Runtime.evaluate' @{expression = 'window.__next()'; awaitPromise = $true; returnByValue = $true}))
+  }
   if ($res.result.exceptionDetails) { "EXCEPTION: " + $res.result.exceptionDetails.exception.description }
   $out = [string]$res.result.result.value
   [IO.File]::WriteAllText("$OutDir/$Name.txt", $out, $utf)

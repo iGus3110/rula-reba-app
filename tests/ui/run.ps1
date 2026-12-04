@@ -1,6 +1,7 @@
-﻿# รันชุดทดสอบหน้าเว็บทั้งหมด หรือเฉพาะชื่อที่ระบุ: powershell -ExecutionPolicy Bypass -File tests/ui/run.ps1 [ชื่อ ...]
+﻿# รันชุดทดสอบหน้าเว็บทั้งหมด หรือเฉพาะชื่อที่ระบุ: powershell -ExecutionPolicy Bypass -File tests/ui/run.ps1 [-Only ชื่อ,ชื่อ]
 param([Parameter(ValueFromRemainingArguments)][string[]]$Only, [int]$AppPort = 5599)
 $ErrorActionPreference = 'Stop'
+$Only = @($Only | ForEach-Object { $_ -split ',' } | Where-Object { $_ }) # -File ส่ง a,b มาเป็นข้อความเดียว
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = [IO.Path]::GetFullPath("$PSScriptRoot/../..")
 $out = "$PSScriptRoot/out"; New-Item -ItemType Directory -Force $out | Out-Null
