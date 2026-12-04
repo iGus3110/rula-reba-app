@@ -1,0 +1,12 @@
+Copyright (c) 2026 Teerasak Tawiwin. All rights reserved.
+
+The source code of this application (index.html, score.js, tests/, docs/)
+may be viewed and the hosted web app may be used free of charge. No permission
+is granted to copy, modify, distribute, or sublicense the source code without
+prior written permission from the copyright holder.
+
+This license does not apply to third-party components in the mediapipe/
+folder, which remain under their own licenses (see THIRD_PARTY_NOTICES.md).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. It is a
+screening aid and does not replace assessment by a qualified professional.

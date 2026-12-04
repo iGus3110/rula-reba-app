@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<!-- ห้ามหน้าแอปเชื่อมต่อออกนอกเครื่อง: ไลบรารี MediaPipe Tasks มีการส่งสถิติการใช้งานไป Google บรรทัดนี้บล็อกไว้ -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประเมินท่าทาง RULA REBA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: คลินิก แม่นยำ แบบใบประเมินการยศาสตร์ที่ จป. ใช้จริง
+   IDEA: แอปประเมินเป็นขั้นตอน เหมือนเดินตามใบ worksheet ทีละช่อง
+   PICTURE: ภาพถ่าย/วิดีโอ/หุ่นด้านข้างพร้อมเส้นโครงกระดูก ระบายสีตามคะแนน
+   COLOUR and TYPE: ขาว หมึกเข้ม น้ำเงินปรัสเซียน + สีระดับความเสี่ยง; IBM Plex Sans Thai
+   LAYOUT: แถบขั้นตอนด้านบน, แผงทำงานซ้าย, การ์ดคะแนนสดด้านขวา (มือถือเป็นแถบล่าง) */
+:root{--s1:light-dark(#0b4f8a,#86bcff);--s2:light-dark(#c1121f,#ff7a84);--s3:light-dark(#0f8a6a,#4fd1a8);--s4:light-dark(#8a5a00,#f0bd3a);color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5a6170,#9aa1b0);--line:light-dark(#e2e5eb,#262b35);--card:light-dark(#f5f6f8,#161a21);--acc:light-dark(#0b4f8a,#86bcff);--ok:light-dark(#1d8a4c,#4cc985);--warn:light-dark(#b98200,#f0bd3a);--hi:light-dark(#d1590f,#ff8a47);--bad:light-dark(#c1121f,#ff5964)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}h2{font-size:22px;margin-bottom:12px}h3{font-size:17px;margin-bottom:8px}
+.mut{color:var(--mut)}.small{font-size:13px}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--acc)}.pri{background:var(--acc)!important;color:var(--bg)!important;border-color:var(--acc)!important;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=number],input[type=text],input[type=date]{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-weight:600}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+/* สีประจำวิธี (ไม่ใช้สีเดียวกับระดับความเสี่ยง) */
+body.rula{--m:light-dark(#0b4f8a,#86bcff);--acc:var(--m)}
+body.reba{--m:light-dark(#6b2fa0,#c9a2ff);--acc:var(--m)}
+body.rula [data-m]:not([data-m~=rula]),body.reba [data-m]:not([data-m~=reba]){display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="rula">
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar1{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:12px max(4vw,14px) 8px}
+.bar1 h1{font-size:clamp(19px,2.4vw,24px)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;background:var(--card)}
+.seg button{border:0;background:transparent;font-weight:600;min-width:54px;min-height:30px;padding:2px 10px;font-size:13px}
+.mbar{background:var(--m);color:var(--bg);font-weight:600;font-size:14px;text-align:center;padding:3px 10px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.tabs{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(4vw,14px);overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:none;padding:10px 12px 12px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px;margin-right:6px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}.tabs a[aria-current=page] b{background:var(--acc);color:var(--bg)}
+</style>
+<header class="top">
+  <div class="bar1">
+    <h1>ประเมินท่าทางการทำงาน RULA / REBA</h1>
+    <div class="seg" role="group" aria-label="วิธีประเมิน"><button id="mRULA" aria-pressed="true">RULA</button><button id="mREBA" aria-pressed="false">REBA</button></div>
+  </div>
+  <div class="mbar" id="mbar" role="status">กำลังประเมินแบบ RULA</div>
+  <nav class="tabs" aria-label="ขั้นตอน">
+    <a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#history"><b>☰</b>ประวัติ</a>
+  </nav>
+</header>
+
+<style>
+.app{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 110px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(16px,3vw,32px);align-items:start}
+body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
+@media(max-width:960px){.app{grid-template-columns:minmax(0,1fr)}#live{display:none}}
+.panel{display:none}.panel.on{display:block}
+.next{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px 16px}
+.fld label{display:block;font-weight:500;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:10px}
+.mcard{display:block;text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:14px;--c1:light-dark(#0b4f8a,#86bcff)}
+.mcard[data-pick=reba]{--c1:light-dark(#6b2fa0,#c9a2ff)}
+.mcard b{display:block;font-size:20px;color:var(--c1)}.mcard span{display:block;font-size:14px}
+.mcard[aria-pressed=true]{border-color:var(--c1);background:color-mix(in srgb,var(--c1) 12%,transparent)}
+#help fieldset{margin-bottom:8px}
+.scale{display:flex;gap:3px;margin:12px 0 2px}
+.scale i{font-style:normal;font-size:12px;line-height:1.2;text-align:center;white-space:nowrap;padding:3px 0 4px;border-top:6px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:4px}
+.scale i.on{background:var(--c);color:var(--bg);font-weight:700}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 16px;align-items:start}
+.grp{font-size:15px;margin:10px 0 6px;padding:4px 10px;border-left:5px solid var(--m);background:color-mix(in srgb,var(--m) 10%,transparent)}
+</style>
+<div class="app">
+<main>
+
+<section class="panel" id="p-info">
+  <h2>ข้อมูลงานที่ประเมิน</h2>
+  <h3>เลือกวิธีประเมิน</h3>
+  <div class="mcards" role="group" aria-label="เลือกวิธีประเมิน">
+    <button type="button" class="mcard" data-pick="rula" aria-pressed="true"><b>RULA</b><span>งานใช้แขน มือ คอ ขาอยู่กับที่</span><span class="mut">ตัวอย่าง: คอมพิวเตอร์ ประกอบชิ้นงาน เย็บผ้า แคชเชียร์</span></button>
+    <button type="button" class="mcard" data-pick="reba" aria-pressed="false"><b>REBA</b><span>งานใช้ทั้งตัว ก้ม ย่อ ยก เคลื่อนที่</span><span class="mut">ตัวอย่าง: ยกกล่อง ก่อสร้าง เคลื่อนย้ายผู้ป่วย</span></button>
+  </div>
+  <button type="button" id="helpBtn" aria-expanded="false" aria-controls="help">ช่วยเลือก</button>
+  <div class="card" id="help" style="margin-top:10px" hidden>
+    <fieldset><legend>1. งานใช้ส่วนไหนของร่างกายเป็นหลัก</legend><label class="ck"><input type="radio" name="h1" value="rula" autocomplete="off"> แขน มือ คอ</label><label class="ck"><input type="radio" name="h1" value="reba" autocomplete="off"> ทั้งตัว</label></fieldset>
+    <fieldset><legend>2. ระหว่างทำงาน ขาเป็นอย่างไร</legend><label class="ck"><input type="radio" name="h2" value="rula" autocomplete="off"> อยู่กับที่ (นั่ง หรือยืนนิ่ง)</label><label class="ck"><input type="radio" name="h2" value="reba" autocomplete="off"> เดิน ย่อ คุกเข่า หรือเปลี่ยนตำแหน่ง</label></fieldset>
+    <fieldset><legend>3. มีการก้มต่ำ ยก หรือเคลื่อนย้ายของหนักหรือคนไหม</legend><label class="ck"><input type="radio" name="h3" value="rula" autocomplete="off"> ไม่มี</label><label class="ck"><input type="radio" name="h3" value="reba" autocomplete="off"> มี</label></fieldset>
+    <p id="helpOut" role="status" style="margin:0 0 8px">ตอบให้ครบ 3 ข้อ</p>
+    <button type="button" class="pri" id="helpUse" hidden></button>
+    <p class="small mut" style="margin:8px 0 0">คำถามช่วยเลือกเป็นแนวทางของแอป ไม่ใช่เกณฑ์ของ RULA/REBA</p>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="fld"><label for="iTask">ชื่องาน / ขั้นตอนงาน</label><input type="text" id="iTask" placeholder="เช่น ยกกล่องลงพาเลท"></div>
+    <div class="fld"><label for="iDept">แผนก / สถานีงาน</label><input type="text" id="iDept" placeholder="เช่น คลังสินค้า ไลน์ 2"></div>
+    <div class="fld"><label for="iWorker">ผู้ปฏิบัติงาน (รหัส)</label><input type="text" id="iWorker" placeholder="ไม่ระบุชื่อจริงก็ได้"></div>
+    <div class="fld"><label for="iAssessor">ผู้ประเมิน</label><input type="text" id="iAssessor"></div>
+    <div class="fld"><label for="iDate">วันที่ประเมิน</label><input type="date" id="iDate"></div>
+  </div>
+  <p class="small mut">RULA/REBA ประเมินทีละข้าง: ในขั้นถัดไปใส่ได้หลายภาพ เช่น ด้านข้างซ้าย ด้านข้างขวา และด้านหน้า แอปให้คะแนนแยกแต่ละข้างและบอกข้างที่เสี่ยงกว่า</p>
+  <fieldset id="loadBox" style="margin-top:14px"><legend>น้ำหนักและแรง</legend>
+    <p style="margin:0 0 4px;font-weight:500">งานนี้มีการยก ถือ ดัน หรือดึงของไหม</p>
+    <p class="small mut" data-m="rula" style="margin:0 0 4px">RULA นับแรงหรือน้ำหนักที่มือต้องรับ: น้อยกว่า 2 กก. หรือไม่มี = คะแนนแรง 0 (ยกเว้นมีแรงกระแทกหรือออกแรงกะทันหัน) ค่าเริ่มต้นคือ "ไม่มี" ตรวจกับงานจริงด้วย</p>
+    <label class="ck"><input type="radio" name="hasLoad" value="no" autocomplete="off"> ไม่มี</label>
+    <label class="ck"><input type="radio" name="hasLoad" value="yes" autocomplete="off"> มี</label>
+    <div id="loadMore" hidden>
+      <div class="grid2" style="margin:8px 0">
+        <div class="fld"><label for="loadKg"><span data-m="rula">แรงหรือน้ำหนักที่มือต้องรับ (เครื่องมือที่ถือ ชิ้นงาน แรงกด/บิด/ดัน) (กก.)</span><span data-m="reba">น้ำหนักของ / แรงที่ใช้ (กก.)</span></label><input type="number" id="loadKg" min="0" max="100" step="0.5" value="0" aria-describedby="loadWarn"><p class="caution small" id="loadWarn" role="status" style="margin:4px 0 0" hidden></p></div>
+        <div class="fld"><label for="loadStatic">ลักษณะ</label><select id="loadStatic" autocomplete="off"><option value="occ">เป็นครั้งคราว</option><option value="hold">ถือค้าง</option><option value="repeat">ทำซ้ำ</option></select></div>
+      </div>
+      <p class="small mut" style="margin:0 0 4px">ลักษณะมีผลต่อคะแนน RULA เท่านั้น (ถือค้างและทำซ้ำคิดคะแนนเท่ากัน)</p>
+      <label class="ck"><input type="checkbox" id="shock"> มีแรงกระแทก หรือออกแรงอย่างรวดเร็วกะทันหัน</label>
+    </div>
+  </fieldset>
+
+  <h3 style="margin-top:20px">หรือเริ่มจากตัวอย่างท่า</h3>
+  <div class="presets" id="presets"></div>
+  <p class="small mut">ตัวอย่างท่าเป็นค่าสมมติสำหรับทดลองใช้งาน</p>
+  <div class="next"><span></span><a class="btn pri" href="#photo">ถัดไป: ภาพและมุม →</a></div>
+</section>
+
+<style>
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fig{position:relative;aspect-ratio:6/5;max-height:70vh;margin:0 auto}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.drop{outline:3px dashed var(--acc);outline-offset:-10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line);align-items:center}
+.status{padding:0 12px 12px;font-size:14px;color:var(--mut);min-height:1.5em;margin:0}.status b{color:var(--ink)}
+.vid{padding:0 12px 12px;display:none}.vid.on{display:block}
+.vid input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.tl{display:flex;align-items:flex-end;gap:1px;height:70px;margin-top:8px;cursor:pointer}
+.tl i{flex:1;background:var(--c);min-height:4px;border-radius:2px 2px 0 0;opacity:.85}.tl i.sel{opacity:1;outline:2px solid var(--ink)}
+.tl i.na,.tlsum span.na::before{background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--mut) 3px 5px)}.tl i.na{opacity:.5}.tl i.na.sel{opacity:1}
+.tlsum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:6px}
+.rng{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 4px;font-size:14px}
+.rng input{width:6em!important;min-height:40px}.rng button{min-height:40px;padding:4px 12px;font-size:14px}
+.expo{margin-top:12px;font-size:14px}.expo td:not(:first-child),.expo th:not(:first-child){text-align:right;white-space:nowrap}
+.expo .warn{color:var(--bad);font-weight:600}
+.lc{position:relative;height:220px;margin-top:10px}.lc svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px}.lgd span::before{content:"";display:inline-block;width:14px;height:3px;background:var(--c);margin-right:6px;vertical-align:middle}
+.tlsum span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:5px}
+.cam{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 12px 12px;font-size:14px}.cam>div,.cam>p{flex:1 1 100%;margin:0}
+.holds div{font-weight:600}.holds .warn,.holdalert{color:var(--bad);font-weight:700}
+.qc{padding:10px 12px 0;border-top:1px solid var(--line)}.qc summary{font-weight:400;font-size:13px;min-height:32px}.qc details{border:0;padding:0;margin:4px 0 0}
+.qcl{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.qcl li{display:flex;gap:8px;align-items:flex-start}
+.qcl i{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-weight:700;font-size:12px;color:var(--bg);background:var(--q)}
+.qcl b{font-weight:600}.qcl span{display:block;color:var(--mut);font-size:13px}
+.q-error{--q:var(--bad)}.q-warn{--q:var(--hi)}.q-info{--q:var(--acc)}
+.vw em{position:absolute;top:6px;left:6px;padding:0 7px;border-radius:999px;font-style:normal;font-weight:700;font-size:14px;color:var(--bg);background:var(--q)}
+.caution{color:var(--hi);font-weight:700}
+.ctag{display:inline-block;align-self:center;padding:0 8px;border:1.5px solid var(--hi);border-radius:999px;color:var(--hi);font-size:12px;font-weight:700;white-space:nowrap}.ctag[hidden],body.step3 .ctag{display:none}
+.qgo{display:block;margin-top:6px;font-size:13px;padding:4px 10px}
+.views{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px}
+.vw{flex:none;width:118px;border:2px solid var(--line);border-radius:12px;padding:0;background:var(--card);overflow:hidden;display:block;text-align:left;min-height:0;position:relative}
+.vw[aria-pressed=true]{border-color:var(--acc)}
+.vw img{display:block;width:100%;height:78px;object-fit:cover;background:var(--line)}
+.vw span{display:block;padding:4px 8px 6px;font-size:13px;line-height:1.3}
+.vw b{position:absolute;top:6px;right:6px;min-width:28px;padding:1px 7px;border-radius:999px;background:var(--c);color:var(--bg);font-size:14px;text-align:center}
+.vw.add{display:grid;place-items:center;height:auto;min-height:110px;font-size:14px;color:var(--mut);text-align:center;border-style:dashed}
+.front{margin:0 12px 12px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.front table{font-size:14px}.front td:nth-child(2),.front td:nth-child(3){text-align:right;white-space:nowrap}
+.ang{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.4em 2.4em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ang label{font-weight:500;line-height:1.25}.ang label small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.ang input[type=range]{width:100%;accent-color:var(--acc);height:32px}.ang input[type=number]{text-align:right;padding:6px}
+.sc{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;font-weight:700;color:var(--bg);background:var(--c)}
+@media(max-width:480px){.ang{grid-template-columns:minmax(0,1fr) 5em 2.4em}.ang input[type=range]{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="panel" id="p-photo">
+  <h2>ภาพท่าทางและมุมของร่างกาย</h2>
+  <div class="views" id="views" aria-label="ภาพในการประเมินนี้"></div>
+  <div class="stage">
+    <div class="fig" id="fig"><canvas id="cv" width="720" height="600" aria-label="หุ่น ภาพถ่าย หรือเฟรมวิดีโอพร้อมมุมข้อต่อ"></canvas></div>
+    <div class="cam" id="pickRow" hidden></div>
+    <div class="qc"><div id="qc"></div><details><summary>เกณฑ์ตรวจคุณภาพของแอป</summary><p class="small mut" data-qcnote></p></details></div>
+    <div class="vid" id="vid">
+      <div id="vidCtl">
+      <label for="scrub" class="small mut">เลื่อนดูเฟรม <span id="tNow">0.0</span> / <span id="tDur">0.0</span> วินาที</label>
+      <input type="range" id="scrub" min="0" max="1" step="0.05" value="0">
+      <div class="rng"><span>ช่วงที่วิเคราะห์</span><input type="number" id="rS" min="0" step="0.1" aria-label="เริ่ม (วินาที)"> – <input type="number" id="rE" min="0" step="0.1" aria-label="จบ (วินาที)"> วิ
+        <button id="setS">เริ่ม = เฟรมนี้</button><button id="setE">จบ = เฟรมนี้</button></div>
+      <p class="small mut" style="margin:0">เลือกให้ตรงกับรอบงาน เช่น ตั้งแต่หยิบจนวางเสร็จ 2–3 รอบ ตัดช่วงเดินหรือพักออก</p>
+      </div>
+      <div class="tl" id="tl" role="list" aria-label="คะแนนตามเวลา"></div>
+      <div class="tlsum" id="tlsum"></div>
+      <div id="clipMore" hidden>
+        <div class="lc"><svg id="lc" aria-label="กราฟมุมตามเวลา"></svg></div>
+        <div class="lgd" id="lgd"></div>
+        <div class="expo" id="expo"></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="pri" id="pick">+ เพิ่มรูป / วิดีโอ</button>
+      <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+      <button id="camOpen">เปิดกล้องสด</button>
+      <select id="vType" aria-label="มุมกล้องของภาพนี้" hidden style="width:auto"><option value="L">ด้านข้าง · ประเมินข้างซ้าย</option><option value="R">ด้านข้าง · ประเมินข้างขวา</option><option value="F">ด้านหน้า / ด้านหลัง</option><option value="L3">มุมใดก็ได้ · 3D ทดลอง · ข้างซ้าย</option><option value="R3">มุมใดก็ได้ · 3D ทดลอง · ข้างขวา</option></select>
+      <button id="detectBtn" hidden>หาข้อต่อในภาพนี้</button>
+      <button id="clipBtn" hidden>วิเคราะห์คลิป (ช่วงที่เลือก)</button>
+      <button id="manual" disabled>วางจุดเอง</button>
+      <button id="flip">หันหน้า: ขวา</button>
+      <button id="clear" hidden>ลบภาพนี้</button>
+      <button id="repick" hidden>เปลี่ยนคนที่ประเมิน</button>
+      <label class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">ความแม่นยำ AI
+        <select id="modelSel" style="width:auto" autocomplete="off"><option value="lite">เร็ว (lite)</option><option value="full">มาตรฐาน (full)</option><option value="heavy">แม่นยำสูง (heavy)</option></select></label>
+    </div>
+    <div class="cam" id="cam" hidden>
+      <select id="camFace" aria-label="เลือกกล้อง" style="width:auto"><option value="environment">กล้องหลัง</option><option value="user">กล้องหน้า</option></select>
+      <button class="pri" id="recBtn">● เริ่มบันทึก</button>
+      <button id="camClose">ปิดกล้อง</button>
+      <b id="camInfo"></b>
+      <div class="holds" id="holds"></div>
+      <div class="holdalert" id="holdAlert" role="alert"></div>
+      <p class="small mut">เกณฑ์ของแอป (ไม่ได้อยู่ในต้นฉบับ): มุมและคะแนนสดบนจอใช้ค่าเฉลี่ย 5 เฟรมล่าสุดเพื่อให้ตัวเลขนิ่ง ตัวจับเวลาค้างท่าใช้ค่าเฉลี่ยเดียวกัน และเริ่มนับใหม่ถ้าภาพขาดช่วงเกิน 1 วินาที · ผลหลังบันทึกใช้ค่าดิบของเฟรมที่แย่ที่สุด ไม่ใช้ค่าเฉลี่ย · บันทึกได้ครั้งละไม่เกิน 10 นาที เก็บประมาณ 5 เฟรมต่อวินาที</p>
+    </div>
+    <div class="front" id="front" hidden></div>
+    <p class="status" id="status">ยังไม่มีภาพ: หุ่นแสดงท่าจากมุมที่กรอก · ใส่ได้หลายภาพพร้อมกัน: ด้านข้างซ้าย ด้านข้างขวา ด้านหน้า · ถ่ายตั้งฉาก ระยะ 2–3 ม. กล้องระดับเอว เห็นทั้งตัว · วิดีโอ: แอปหาช่วงที่ท่าแย่ที่สุดให้</p>
+  </div>
+  <h3 style="margin-top:22px">มุม (องศา) <span class="small mut" id="angFor"></span></h3>
+  <p class="small mut" style="margin:-4px 0 4px">ค่าบวก = ก้ม/ยกไปข้างหน้า, ค่าลบ = เงย/แอ่น/ไปข้างหลัง วัดเทียบกับส่วนของร่างกายที่อยู่ติดกันตามหลัก RULA/REBA ค่าภายใน ±5° ถือเป็นท่าตรง</p>
+  <div id="angles"></div>
+  <div class="next"><a class="btn" href="#info">← ข้อมูลงาน</a><a class="btn pri" href="#factors">ถัดไป: ปัจจัยปรับ →</a></div>
+</section>
+
+<style>
+fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0 0 12px}
+legend{font-weight:600;padding:0 6px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer;line-height:1.35}
+.ck input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:6px 0}.row label{flex:1 1 12em}
+.cols{columns:2 340px;column-gap:16px}.cols fieldset{break-inside:avoid}
+</style>
+<section class="panel" id="p-factors">
+  <h2>ปัจจัยที่ภาพด้านข้างบอกไม่ได้</h2>
+  <p class="small mut" style="margin-top:-6px">ดูจากการสังเกตงานจริง ไม่ใช่จากรูปเพียงอย่างเดียว</p>
+  <p class="card small" id="frontNote" hidden></p>
+  <div id="adj">
+    <div class="groups">
+      <div id="gA"><h3 class="grp" id="gAh"></h3></div>
+      <div id="gB"><h3 class="grp" id="gBh"></h3></div>
+    </div>
+    <div id="gX"><h3 class="grp" id="gXh"></h3></div>
+    <fieldset id="fArm"><legend>ต้นแขน</legend>
+      <label class="ck"><input type="checkbox" id="shoulderRaised"> ยกไหล่ขึ้น (+1)</label>
+      <label class="ck"><input type="checkbox" id="abducted"> <span data-m="rula">กางแขนออกด้านข้าง (+1)</span><span data-m="reba">กางแขนออกด้านข้าง หรือหมุนแขน (+1)</span></label>
+      <label class="ck"><input type="checkbox" id="armSupported"> <span data-m="rula">มีที่วางแขน หรือคนพิง/เอนตัว (−1)</span><span data-m="reba">มีที่วางแขน หรือแขนห้อยตามแรงโน้มถ่วง (−1)</span></label>
+    </fieldset>
+    <fieldset id="fFore" data-m="rula"><legend>ปลายแขน</legend>
+      <label class="ck"><input type="checkbox" id="acrossMidline"> ทำงานข้ามแนวกลางลำตัว หรือออกไปด้านข้างลำตัว (+1)</label>
+    </fieldset>
+    <fieldset id="fWrist"><legend>ข้อมือ</legend>
+      <label class="ck"><input type="checkbox" id="wristDeviated"> <span data-m="rula">ข้อมือเอียงออกจากแนวกลาง ไปทางนิ้วโป้งหรือนิ้วก้อย (+1)</span><span data-m="reba">ข้อมือเอียงไปด้านข้าง หรือบิด (+1)</span></label>
+      <label class="ck" data-m="rula"><input type="checkbox" id="wristTwistEnd"> บิดข้อมือเกือบสุดช่วง (บิดข้อมือ = 2; ช่วงกลางแบบท่าจับมือ = 1)</label>
+    </fieldset>
+    <fieldset id="fNeck"><legend>คอ</legend>
+      <label class="ck"><input type="checkbox" id="neckTwist"> หันคอ / บิดคอ</label>
+      <label class="ck"><input type="checkbox" id="neckSide"> เอียงคอไปด้านข้าง</label>
+      <p class="small mut" data-m="rula" style="margin:2px 0 4px">RULA: +1 ต่อแต่ละข้อ</p>
+      <p class="small mut" data-m="reba" style="margin:2px 0 4px">REBA: +1 ถ้ามีบิดหรือเอียงข้อใดข้อหนึ่ง</p>
+    </fieldset>
+    <fieldset id="fTrunk"><legend>ลำตัว</legend>
+      <label class="ck"><input type="checkbox" id="trunkTwist"> บิดลำตัว</label>
+      <label class="ck"><input type="checkbox" id="trunkSide"> เอียงลำตัวไปด้านข้าง</label>
+      <p class="small mut" data-m="rula" style="margin:2px 0 4px">RULA: +1 ต่อแต่ละข้อ</p>
+      <p class="small mut" data-m="reba" style="margin:2px 0 4px">REBA: +1 ถ้ามีบิดหรือเอียงข้อใดข้อหนึ่ง</p>
+      <label class="ck" data-m="rula"><input type="checkbox" id="seatedSupported"> นั่งและลำตัวมีพนักพิงรองรับดี มุมสะโพก-ลำตัว ≥ 90° (ลำตัว = 1)</label>
+    </fieldset>
+    <fieldset id="fLegs"><legend>ขา</legend>
+      <label class="ck" data-m="rula"><input type="checkbox" id="legsSupported" checked> ขาและเท้ามีที่รองรับ ลงน้ำหนักสมดุล (ไม่ติ๊ก = 2)</label>
+      <label class="ck" data-m="reba"><input type="checkbox" id="legUnstable"> ยืนขาเดียว ลงน้ำหนักข้างเดียว หรือท่าไม่มั่นคง (ขา = 2)</label>
+      <label class="ck" data-m="reba"><input type="checkbox" id="sitting"> นั่งทำงาน (ไม่บวกคะแนนการงอเข่า)</label>
+    </fieldset>
+    <fieldset id="fLoad"><legend><span data-m="rula">กล้ามเนื้อ และแรง/น้ำหนัก</span><span data-m="reba">น้ำหนัก/แรง</span></legend>
+      <p style="margin:2px 0 6px"><span id="loadView"></span> <a href="#info">(แก้ได้ที่ขั้นที่ 1)</a></p>
+      <label class="ck" data-m="rula"><input type="checkbox" id="muscleStatic"> การใช้กล้ามเนื้อ: ค้างท่าเกิน 1 นาที หรือทำซ้ำ 4 ครั้ง/นาทีขึ้นไป (+1 ทั้งกลุ่ม A และ B)</label>
+    </fieldset>
+    <fieldset id="fCoup" data-m="reba"><legend>การจับของ</legend>
+      <div class="row"><label for="coupling">การจับของ (Coupling)</label>
+        <select id="coupling"><option value="">ยังไม่ระบุ (คิดเป็น 0)</option><option value="0">ดี: มีที่จับเหมาะ จับได้กลางฝ่ามือ (0)</option><option value="1">พอใช้: จับได้แต่ไม่เหมาะ (+1)</option><option value="2">ไม่ดี: จับไม่ถนัด (+2)</option><option value="3">ไม่ยอมรับ: ไม่มีที่จับ ไม่ปลอดภัย (+3)</option></select></div>
+    </fieldset>
+    <fieldset id="fAct" data-m="reba"><legend>กิจกรรม</legend>
+      <label class="ck"><input type="checkbox" id="actStatic"> ส่วนใดส่วนหนึ่งของร่างกายค้างท่านานกว่า 1 นาที (+1)</label>
+      <label class="ck"><input type="checkbox" id="actRepeat"> ทำซ้ำในช่วงเล็ก ๆ มากกว่า 4 ครั้ง/นาที ไม่นับการเดิน (+1)</label>
+      <label class="ck"><input type="checkbox" id="actRapid"> เปลี่ยนท่ามากหรือเร็ว หรือฐานรองรับไม่มั่นคง (+1)</label>
+    </fieldset>
+    <fieldset id="fWs" data-m="rula"><legend>สถานีงานนั่ง: ติ๊กข้อที่พบปัญหา</legend>
+      <p class="small mut" style="margin:0 0 4px">เช็กลิสต์สถานีงานนั่ง: แอปพัฒนาขึ้นเพื่อคัดกรอง ดัดแปลงจาก ROSA (Sonne, Villalta &amp; Andrews, 2012, Applied Ergonomics 43(1):98–108) และ ANSI/HFES 100-2007 (ยกเว้นข้อแสงสว่าง: แสงสะท้อน/แสงจ้าอ้างอิงกฎกระทรวงกำหนดมาตรฐานในการบริหาร จัดการ และดำเนินการด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงานเกี่ยวกับความร้อน แสงสว่าง และเสียง พ.ศ. 2559 หมวด 2 ข้อ 5 ความเข้มแสงอ้างอิงประกาศกรมสวัสดิการและคุ้มครองแรงงาน เรื่อง มาตรฐานความเข้มของแสงสว่าง (27 พ.ย. 2560) ออกตามข้อ 4 ของกฎกระทรวงฯ 2559) ไม่ใช่ส่วนหนึ่งของ RULA และไม่มีผลต่อคะแนน · ใช้เป็นข้อมูลประกอบและทำข้อเสนอแนะ ข้ามได้ถ้าไม่ใช่งานนั่ง</p>
+      <div id="wsList"></div>
+    </fieldset>
+  </div>
+  <div class="next"><a class="btn" href="#photo">← ภาพและมุม</a><a class="btn pri" href="#result">ดูผลประเมิน →</a></div>
+</section>
+
+<style>
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:start}
+@media(max-width:760px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.num{font-size:clamp(68px,10vw,104px);font-weight:700;line-height:.95;color:var(--lv)}
+.of{font-size:22px;color:var(--mut)}
+.lvl{display:inline-block;margin:10px 0 6px;padding:4px 12px;border-radius:999px;background:var(--lv);color:var(--bg);font-weight:600}
+.meter{height:10px;border-radius:6px;background:var(--line);margin:12px 0 4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--lv);transition:width .3s}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;padding:3px 10px;border-radius:999px;border:1.5px solid var(--c)}
+.steps td:last-child{text-align:right;font-weight:600;white-space:nowrap}.steps tr.sum td{border-bottom:2px solid var(--ink)}
+.thumb{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card);display:block}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;padding:0;margin:0;list-style:none}
+.recs li{padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px}.recs b{display:block}
+details{border:1px solid var(--line);border-radius:12px;padding:2px 14px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+<section class="panel" id="p-result">
+  <div class="rgrid" id="res">
+    <div>
+      <div class="mut small" id="rMeta"></div>
+      <div class="big"><span class="num" id="rNum">1</span><span class="of" id="rOf">/ 7</span><span class="caution" id="rCaution"></span><span class="ctag" id="rCoup" hidden>ยังไม่ประเมินการจับ</span></div>
+      <span class="lvl" id="rLvl"></span>
+      <div id="rText" style="font-weight:500"></div>
+      <div id="rScale"></div>
+      <div class="chips" id="chips"></div>
+      <table class="steps" id="steps" style="margin-top:14px"></table>
+      <button type="button" id="altBtn" aria-expanded="false" style="margin-top:10px">ดูผลอีกวิธี</button>
+      <div id="alt"></div>
+      <div id="rWs"></div>
+      <h3 style="margin-top:16px">คุณภาพข้อมูล</h3>
+      <div id="rQc"></div>
+      <p class="small mut" data-qcnote></p>
+      <div id="sides" style="margin-top:16px"></div>
+      <div id="clipSum" style="margin-top:12px"></div>
+    </div>
+    <div>
+      <img class="thumb" id="rImg" alt="ภาพท่าทางที่ประเมิน">
+      <div class="presets" style="margin-top:12px">
+        <button class="pri" id="save">บันทึกลงประวัติ</button>
+        <button id="copy">คัดลอกรายงาน</button>
+        <button id="newA">ประเมินใหม่</button>
+      </div>
+      <p class="small mut" id="saveMsg" aria-live="polite"></p>
+      <textarea id="rep" hidden readonly style="width:100%;min-height:150px;font-size:13px"></textarea>
+    </div>
+  </div>
+  <h2 style="margin-top:26px">ข้อเสนอแนะการปรับปรุง</h2>
+  <ul class="recs" id="recs"></ul>
+  <h2 style="margin-top:26px">เกณฑ์ที่ใช้คำนวณ</h2>
+  <details><summary>เกณฑ์ RULA (McAtamney &amp; Corlett, 1993)</summary><div class="scroll"><table>
+    <tr><th>ส่วน</th><th>คะแนนพื้นฐาน</th><th>ปรับ</th></tr>
+    <tr><td>ต้นแขน</td><td>เหยียดไปหลัง 20° ถึงยกไปหน้า 20° = 1; ไปหลังเกิน 20° หรือหน้า 20–45° = 2; 45–90° = 3; เกิน 90° = 4</td><td>+1 ยกไหล่, +1 กางแขน, −1 มีที่วางแขน/เอนพิง</td></tr>
+    <tr><td>ปลายแขน</td><td>งอศอก 60–100° = 1; น้อยกว่า 60° หรือมากกว่า 100° = 2</td><td>+1 ข้ามแนวกลาง/ออกด้านข้าง</td></tr>
+    <tr><td>ข้อมือ</td><td>ตรง = 1; กระดก 0–15° = 2; เกิน 15° = 3</td><td>+1 เอียงออกจากแนวกลาง</td></tr>
+    <tr><td>บิดข้อมือ</td><td>ช่วงกลาง = 1; เกือบสุดช่วง = 2</td><td></td></tr>
+    <tr><td>คอ</td><td>ก้ม 0–10° = 1; 10–20° = 2; เกิน 20° = 3; เงย = 4</td><td>+1 หัน, +1 เอียง</td></tr>
+    <tr><td>ลำตัว</td><td>ตรง หรือนั่งมีพนักรองรับดี = 1; ก้ม 0–20° = 2; 20–60° = 3; เกิน 60° = 4</td><td>+1 บิด, +1 เอียง</td></tr>
+    <tr><td>ขา</td><td>มีที่รองรับ สมดุล = 1; ไม่ใช่ = 2</td><td></td></tr>
+    <tr><td>กล้ามเนื้อ</td><td colspan="2">+1 ถ้าค้างท่าเกิน 1 นาที หรือทำซ้ำ 4 ครั้ง/นาทีขึ้นไป</td></tr>
+    <tr><td>แรง/น้ำหนัก</td><td colspan="2">น้อยกว่า 2 กก. เป็นครั้งคราว = 0; 2–10 กก. เป็นครั้งคราว = 1; 2–10 กก. ค้างหรือซ้ำ หรือเกิน 10 กก. เป็นครั้งคราว = 2; เกิน 10 กก. ค้างหรือซ้ำ หรือมีแรงกระแทก = 3</td></tr>
+    <tr><td>ผล</td><td colspan="2">1–2 ยอมรับได้; 3–4 ตรวจสอบเพิ่ม อาจต้องปรับ; 5–6 ตรวจสอบและปรับเร็ว ๆ นี้; 7 ตรวจสอบและปรับทันที</td></tr>
+  </table></div></details>
+  <details><summary>เกณฑ์ REBA (Hignett &amp; McAtamney, 2000)</summary><div class="scroll"><table>
+    <tr><th>ส่วน</th><th>คะแนนพื้นฐาน</th><th>ปรับ</th></tr>
+    <tr><td>ลำตัว</td><td>ตรง = 1; ก้มหรือแอ่น 0–20° = 2; ก้ม 20–60° หรือแอ่นเกิน 20° = 3; ก้มเกิน 60° = 4</td><td>+1 บิดหรือเอียง</td></tr>
+    <tr><td>คอ</td><td>ก้ม 0–20° = 1; ก้มเกิน 20° หรือเงย = 2</td><td>+1 หันหรือเอียง</td></tr>
+    <tr><td>ขา</td><td>ลงน้ำหนักสองขา เดิน หรือนั่ง = 1; ขาเดียวหรือไม่มั่นคง = 2</td><td>+1 งอเข่า 30–60°, +2 งอเข่าเกิน 60° (ไม่ใช่ท่านั่ง)</td></tr>
+    <tr><td>น้ำหนัก/แรง</td><td>น้อยกว่า 5 กก. = 0; 5–10 กก. = 1; เกิน 10 กก. = 2</td><td>+1 แรงกระแทกหรือออกแรงเร็ว</td></tr>
+    <tr><td>ต้นแขน</td><td>เหมือน RULA (1–4)</td><td>+1 กางหรือหมุนแขน, +1 ยกไหล่, −1 มีที่วางแขน/ห้อยตามแรงโน้มถ่วง</td></tr>
+    <tr><td>ปลายแขน</td><td>60–100° = 1; น้อยกว่า 60° หรือมากกว่า 100° = 2</td><td></td></tr>
+    <tr><td>ข้อมือ</td><td>0–15° = 1; เกิน 15° = 2</td><td>+1 เอียงหรือบิด</td></tr>
+    <tr><td>การจับ</td><td colspan="2">ดี 0, พอใช้ 1, ไม่ดี 2, ไม่ยอมรับ 3</td></tr>
+    <tr><td>กิจกรรม</td><td colspan="2">+1 ค้างเกิน 1 นาที; +1 ทำซ้ำเกิน 4 ครั้ง/นาที; +1 เปลี่ยนท่าเร็วหรือฐานไม่มั่นคง</td></tr>
+    <tr><td>ผล</td><td colspan="2">1 เล็กน้อย; 2–3 ต่ำ; 4–7 ปานกลาง; 8–10 สูง; 11–15 สูงมาก</td></tr>
+  </table></div></details>
+  <details><summary>วิธีวัดมุมจากภาพ ข้อจำกัด และเอกสารอ้างอิง</summary>
+    <p><b>การคำนวณ</b> ลำตัว = เส้นสะโพก→ไหล่ เทียบแนวดิ่ง; คอ = เส้นไหล่→หู เทียบแนวลำตัว; ต้นแขน = เส้นไหล่→ศอก เทียบแนวลำตัว; ปลายแขน = 180° − มุมไหล่-ศอก-ข้อมือ; เข่า = 180° − มุมสะโพก-เข่า-ข้อเท้า; ข้อมือ = มุมระหว่างปลายแขนกับมือ ตรวจจับข้อต่อด้วย MediaPipe Pose Landmarker (Tasks Vision) ซึ่งทำงานในเบราว์เซอร์ ภาพไม่ถูกส่งออกไปที่ใด</p>
+    <p><b>ข้อจำกัด</b> ภาพ 2 มิติวัดได้แม่นเฉพาะมุมในระนาบด้านข้าง การบิด การเอียง การกางแขน และการยกไหล่ให้ผู้ประเมินระบุเอง มุมข้อมือจากภาพคลาดเคลื่อนได้มาก ควรตรวจด้วยตา ช่วง ±5° รอบท่าตรงเป็นค่าที่แอปกำหนดเพื่อชดเชยความคลาดเคลื่อน ไม่ได้อยู่ในต้นฉบับ ผลนี้ใช้คัดกรองเบื้องต้น ไม่แทนการประเมินโดยผู้เชี่ยวชาญ</p>
+    <p><b>อ้างอิง</b> McAtamney L, Corlett EN. RULA: a survey method for the investigation of work-related upper limb disorders. Applied Ergonomics 1993;24(2):91–99. · Hignett S, McAtamney L. Rapid Entire Body Assessment (REBA). Applied Ergonomics 2000;31(2):201–205. · Sonne M, Villalta DL, Andrews DM. Development and evaluation of an office ergonomic risk checklist: ROSA – Rapid office strain assessment. Applied Ergonomics 2012;43(1):98–108. · ANSI/HFES 100-2007 Human Factors Engineering of Computer Workstations. · กฎกระทรวงกำหนดมาตรฐานในการบริหาร จัดการ และดำเนินการด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงานเกี่ยวกับความร้อน แสงสว่าง และเสียง พ.ศ. 2559 (หมวด 2 ข้อ 4–5). · ประกาศกรมสวัสดิการและคุ้มครองแรงงาน เรื่อง มาตรฐานความเข้มของแสงสว่าง ลงวันที่ 27 พฤศจิกายน 2560.</p>
+    <p><b>เช็กลิสต์สถานีงานนั่ง</b> แอปพัฒนาขึ้นเพื่อคัดกรอง ดัดแปลงจาก ROSA (Sonne, Villalta &amp; Andrews, 2012, Applied Ergonomics 43(1):98–108) และ ANSI/HFES 100-2007 (ยกเว้นข้อแสงสว่าง: แสงสะท้อน/แสงจ้าอ้างอิงกฎกระทรวงกำหนดมาตรฐานในการบริหาร จัดการ และดำเนินการด้านความปลอดภัย อาชีวอนามัย และสภาพแวดล้อมในการทำงานเกี่ยวกับความร้อน แสงสว่าง และเสียง พ.ศ. 2559 หมวด 2 ข้อ 5 ความเข้มแสงอ้างอิงประกาศกรมสวัสดิการและคุ้มครองแรงงาน เรื่อง มาตรฐานความเข้มของแสงสว่าง (27 พ.ย. 2560) ออกตามข้อ 4 ของกฎกระทรวงฯ 2559) ไม่ใช่ส่วนหนึ่งของ RULA และไม่มีผลต่อคะแนน</p>
+  </details>
+  <div class="next"><a class="btn" href="#factors">← ปัจจัยปรับ</a><a class="btn" href="#history">ไปที่ประวัติ →</a></div>
+</section>
+
+<style>
+.hlist{display:grid;gap:10px}
+.hi{display:grid;grid-template-columns:auto 84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.hi img{width:84px;height:70px;object-fit:cover;border-radius:8px;background:var(--card)}
+.hi .s{font-size:28px;font-weight:700;color:var(--c);text-align:right;line-height:1}
+.hi .s small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.hi input{width:22px;height:22px;accent-color:var(--acc)}
+.hi .t{font-weight:600}.hi .d{font-size:13px;color:var(--mut)}
+.hi .a{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap}
+.hi .a button{min-height:36px;padding:4px 12px;font-size:14px}
+.cmp{margin-top:16px}.cmp td:not(:first-child),.cmp th:not(:first-child){text-align:right}
+.delta{font-size:clamp(34px,5vw,48px);font-weight:700}
+</style>
+<section class="panel" id="p-history">
+  <h2>ประวัติการประเมิน</h2>
+  <p class="small mut" style="margin-top:-6px">เก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ติ๊กเลือก 2 รายการเพื่อเปรียบเทียบก่อน/หลังปรับปรุง</p>
+  <div class="presets" style="margin-bottom:12px"><button id="cmpBtn" disabled>เปรียบเทียบที่เลือก</button><button id="csvBtn">คัดลอกเป็น CSV</button><span class="small mut" id="csvMsg"></span></div>
+  <textarea id="csv" hidden readonly style="width:100%;min-height:120px;font-size:13px;margin-bottom:12px"></textarea>
+  <div id="cmp"></div>
+  <div class="hlist" id="hlist"></div>
+</section>
+</main>
+
+<style>
+#live{position:sticky;top:150px;border:1px solid var(--line);border-radius:16px;padding:18px}
+#live .num{font-size:72px}
+body.step3 #lCaution{display:none}
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:6;display:none;align-items:center;gap:12px;padding:10px max(4vw,14px);background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+.mini .n{font-size:30px;font-weight:700;color:var(--lv)}
+@media(max-width:960px){body:not(.wide) .mini{display:flex}}
+</style>
+<aside id="live" aria-live="polite">
+  <div class="mut small" id="lMethod">คะแนน RULA (สด)</div>
+  <div class="big"><span class="num" id="lNum">1</span><span class="of" id="lOf">/ 7</span></div><div class="caution small" id="lCaution"></div><span class="ctag" id="lCoup" hidden>ยังไม่ประเมินการจับ</span>
+  <span class="lvl" id="lLvl"></span>
+  <div id="lScale"></div>
+  <div class="small" id="lText"></div>
+  <div class="chips" id="lChips"></div>
+  <div class="small" id="lSides" style="margin-top:10px"></div>
+  <a class="btn pri" href="#result" style="margin-top:14px">ดูผลเต็ม →</a>
+</aside>
+</div>
+<div class="mini" id="mini"><span class="n" id="mNum">1</span><span style="flex:1;line-height:1.3"><b id="mMethod">RULA</b> <span class="ctag" id="mCoup" hidden>ยังไม่ประเมินการจับ</span><br><span class="small" id="mLvl"></span></span><a class="btn pri" href="#result">ดูผล</a></div>
+
+<script src="score.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const ANG = [
+  {k:'neck', t:'คอ', s:'ก้ม + / เงย −', min:-60, max:90},
+  {k:'trunk', t:'ลำตัว', s:'ก้ม + / แอ่น −', min:-45, max:120},
+  {k:'upperArm', t:'ต้นแขน', s:'ยกหน้า + / ไปหลัง −', min:-90, max:180},
+  {k:'elbow', t:'ปลายแขน', s:'มุมงอศอก', min:0, max:180},
+  {k:'wrist', t:'ข้อมือ', s:'กระดกขึ้น/ลง', min:0, max:90},
+  {k:'knee', t:'เข่า', s:'มุมงอเข่า (REBA)', min:0, max:160}
+];
+const OPTS = ['shoulderRaised','abducted','armSupported','acrossMidline','wristDeviated','wristTwistEnd','neckTwist','neckSide','trunkTwist','trunkSide','seatedSupported','legsSupported','legUnstable','sitting','shock','muscleStatic','actStatic','actRepeat','actRapid'];
+const INFO = ['iTask','iDept','iWorker','iAssessor','iDate'];
+const PRESETS = [
+  {n:'ใช้โน้ตบุ๊กบนโต๊ะ', m:'rula', a:{neck:35,trunk:15,upperArm:15,elbow:95,wrist:20,knee:90}, o:{legsSupported:1,muscleStatic:1,sitting:1,actStatic:1}},
+  {n:'ใช้คอมพิวเตอร์ จอระดับสายตา', m:'rula', a:{neck:5,trunk:0,upperArm:10,elbow:90,wrist:5,knee:90}, o:{legsSupported:1,seatedSupported:1,armSupported:1,sitting:1,muscleStatic:1,actStatic:1}},
+  {n:'ยกกล่อง 12 กก. จากพื้นแบบก้มหลัง', m:'reba', a:{neck:25,trunk:75,upperArm:70,elbow:15,wrist:10,knee:10}, o:{legsSupported:1,loadKg:12,coupling:1,actRapid:1}},
+  {n:'ยกกล่อง 12 กก. แบบย่อเข่า', m:'reba', a:{neck:10,trunk:25,upperArm:20,elbow:30,wrist:10,knee:90}, o:{legsSupported:1,loadKg:12,coupling:1}},
+  {n:'หยิบของบนชั้นสูง', m:'reba', a:{neck:-25,trunk:-10,upperArm:130,elbow:20,wrist:25,knee:0}, o:{shoulderRaised:1,legUnstable:1,loadKg:3}},
+  {n:'งานประกอบบนสายพาน', m:'rula', a:{neck:30,trunk:20,upperArm:35,elbow:70,wrist:20,knee:0}, o:{legsSupported:1,wristDeviated:1,acrossMidline:1,muscleStatic:1,actRepeat:1,loadKg:1}}
+];
+// จุดสำหรับภาพด้านข้าง และภาพด้านหน้า (ซ้าย/ขวา = ของคนในภาพ)
+const PN = ['ear','shoulder','elbow','wrist','hand','hip','knee','ankle'];
+const PT = ['หู','ไหล่','ศอก','ข้อมือ','โคนนิ้วมือ','สะโพก','เข่า','ข้อเท้า'];
+const PNF = ['earL','earR','shL','shR','elL','elR','hipL','hipR'];
+const PTF = ['หูซ้าย','หูขวา','ไหล่ซ้าย','ไหล่ขวา','ศอกซ้าย','ศอกขวา','สะโพกซ้าย','สะโพกขวา'];
+const TH = {trunkSide:10, neckSide:10, abd:20}; // เกณฑ์ที่แอปใช้ตัดสินจากภาพด้านหน้า (องศา)
+const TYPE = {L:'ข้างซ้าย', R:'ข้างขวา', F:'ด้านหน้า', L3:'ข้างซ้าย (3D)', R3:'ข้างขวา (3D)'};
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+let method = 'rula', ang = {neck:5,trunk:0,upperArm:10,elbow:80,wrist:0,knee:0};
+let useFront = true, facing = 1, views = [], active = -1, placing = -1, drag = null, busy = false, lastRes = null, vid = 0, cam = null, histQ = null, histModel = null, histImg = null, blocked = false;
+const V = () => views[active] || null;
+const isSide = v => !!v && ['L','R','L3','R3'].includes(v.type);
+const is3 = v => !!v && (v.type === 'L3' || v.type === 'R3');
+const keysOf = v => v.type === 'F' ? PNF : PN;
+const ready = v => v && v.pts && keysOf(v).every(k => v.pts[k]);
+
+// ---------- angle rows
+$('angles').innerHTML = '<h3 class="grp" id="aAh"></h3><h3 class="grp" id="aBh"></h3>' + ANG.map(a => `<div class="ang" id="row_${a.k}" ${a.k==='knee'?'data-m="reba"':''}>
+  <label for="n_${a.k}">${a.t}<small>${a.s}</small></label>
+  <input type="range" id="r_${a.k}" min="${a.min}" max="${a.max}" step="1" aria-label="${a.t}">
+  <input type="number" id="n_${a.k}" min="${a.min}" max="${a.max}" step="1">
+  <span class="sc" id="s_${a.k}">1</span></div>`).join('');
+const setAng = (k, val) => { histQ = null; ang[k] = val; const v = V(); if (isSide(v)) v.ang = {...ang}; update(); };
+ANG.forEach(a => {
+  const r = $('r_'+a.k), n = $('n_'+a.k);
+  r.oninput = () => { n.value = r.value; setAng(a.k, +r.value); };
+  n.oninput = () => { if (n.value === '' || isNaN(+n.value)) return; r.value = n.value; setAng(a.k, +n.value); };
+});
+const syncAngles = () => ANG.forEach(a => { $('r_'+a.k).value = ang[a.k]; $('n_'+a.k).value = ang[a.k]; });
+// สถานีงานนั่ง (รายการของแอป เป็นข้อมูลประกอบ ไม่ส่งเข้าการคิดคะแนน): [key, ข้อที่พบ, ข้อเสนอแนะ]
+const WS = [
+  ['chair', 'เก้าอี้ปรับความสูงไม่ได้ หรือพนักพิงไม่รองรับหลังส่วนล่าง', 'ใช้เก้าอี้ปรับความสูงได้ มีพนักพิงรองรับเอว ปรับให้เข่างอประมาณ 90° และต้นขาขนานพื้น'],
+  ['foot', 'เท้าวางไม่ถึงพื้น และไม่มีที่พักเท้า', 'เพิ่มที่พักเท้าให้เท้าวางราบเต็มฝ่าเท้า ไม่มีแรงกดใต้ต้นขา'],
+  ['desk', 'โต๊ะสูงหรือต่ำเกินไป (ต้องยกไหล่หรือก้มตัว)', 'ปรับความสูงโต๊ะหรือเก้าอี้ให้พื้นผิวทำงานอยู่ระดับศอก ไหล่ผ่อนคลาย'],
+  ['screen', 'ระดับหรือระยะจอไม่เหมาะ (ต้องก้ม เงย หรือยื่นคอมอง)', 'ให้ขอบบนของจออยู่ระดับสายตาหรือต่ำกว่าเล็กน้อย ห่างประมาณหนึ่งช่วงแขน และอยู่ตรงหน้า'],
+  ['input', 'คีย์บอร์ดหรือเมาส์อยู่ไกล สูง หรือห่างจากลำตัว', 'วางคีย์บอร์ดและเมาส์ใกล้ตัว ระดับศอก เมาส์ชิดคีย์บอร์ด ข้อมืออยู่แนวตรง'],
+  ['light', 'แสงไม่พอ หรือมีแสงสะท้อนบนจอ/ชิ้นงาน', 'จัดจอให้ตั้งฉากกับหน้าต่าง ลดแสงสะท้อน เพิ่มไฟเฉพาะจุด ตรวจวัดความเข้มแสงตามประเภทงาน']
+];
+$('wsList').innerHTML = WS.map(w => `<label class="ck"><input type="checkbox" id="ws_${w[0]}"> ${w[1]}</label>`).join('');
+const wsPicked = () => WS.filter(w => $('ws_' + w[0]).checked).map(w => w[0]);
+const wsText = keys => WS.filter(w => (keys || []).includes(w[0])).map(w => w[1]);
+let loadAnswered = false, standingPose = false, altOpen = false;
+// ยังไม่ได้ตอบเอง: RULA เริ่มต้น "ไม่มี", REBA ยังไม่เลือก
+function loadDefault() { if (!loadAnswered) document.querySelectorAll('input[name=hasLoad]').forEach(r => r.checked = method === 'rula' && r.value === 'no'); syncLoad(); }
+// ลำดับตามใบประเมินของแต่ละวิธี
+const LAYOUT = {
+  rula: {ang: [['upperArm','elbow','wrist'], ['neck','trunk','knee']], aA: 'กลุ่ม A: แขนและข้อมือ', aB: 'กลุ่ม B: คอ ลำตัว (ขาระบุในขั้นที่ 3)',
+    gA: ['fArm','fFore','fWrist'], gB: ['fNeck','fTrunk','fLegs'], gX: ['fLoad','fWs','fCoup','fAct'], A: 'กลุ่ม A: แขนและข้อมือ', B: 'กลุ่ม B: คอ ลำตัว ขา', X: 'บวกทั้งสองกลุ่ม และข้อมูลประกอบ'},
+  reba: {ang: [['trunk','neck','knee'], ['upperArm','elbow','wrist']], aA: 'กลุ่ม A: ลำตัว คอ ขา', aB: 'กลุ่ม B: แขนและข้อมือ',
+    gA: ['fTrunk','fNeck','fLegs','fLoad'], gB: ['fArm','fFore','fWrist','fCoup'], gX: ['fAct','fWs'], A: 'กลุ่ม A: ลำตัว คอ ขา และน้ำหนัก/แรง', B: 'กลุ่ม B: ต้นแขน ปลายแขน ข้อมือ และการจับ', X: 'คะแนนกิจกรรม (บวกท้าย)'}
+};
+function layoutMethod(m) {
+  const L = LAYOUT[m], box = $('angles');
+  $('aAh').textContent = L.aA; $('aBh').textContent = L.aB;
+  box.append($('aAh'), ...L.ang[0].map(k => $('row_' + k)), $('aBh'), ...L.ang[1].map(k => $('row_' + k)));
+  ['A','B','X'].forEach(g => { $('g' + g + 'h').textContent = L[g]; $('g' + g).append(...L['g' + g].map($)); });
+  $('mbar').textContent = `กำลังประเมินแบบ ${m.toUpperCase()}`;
+  document.querySelectorAll('.mcard').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === m));
+}
+// ช่วงคะแนนของแต่ละระดับ ตรงกับ score.js
+const SCALE = {rula: [[1,2],[3,4],[5,6],[7,7]], reba: [[1,1],[2,3],[4,7],[8,10],[11,15]]};
+const LEVELS = {rula: ['Action level 1','Action level 2','Action level 3','Action level 4'], reba: ['เล็กน้อย','ต่ำ','ปานกลาง','สูง','สูงมาก']};
+function renderScales(r) {
+  const html = `<div class="scale" role="img" aria-label="สเกล ${method.toUpperCase()}${r ? ` คะแนน ${r.score} ระดับ ${r.levelName}` : ''}">` +
+    SCALE[method].map(([a, b], i) => `<i class="${r && r.level === i ? 'on' : ''}" style="flex:${b - a + 1};--c:var(${LVV[method][i]})" title="${LEVELS[method][i]}">${a === b ? a : a + '–' + b}</i>`).join('') +
+    `</div><div class="small mut">${method === 'rula' ? 'RULA 1–7 · 4 Action Level' : 'REBA 1–15 · 5 ระดับความเสี่ยง'}</div>`;
+  $('rScale').innerHTML = $('lScale').innerHTML = html;
+}
+function renderWs() {
+  const t = method === 'rula' ? wsText(wsPicked()) : [];
+  $('rWs').innerHTML = t.length ? `<h3 style="margin-top:16px">สถานีงานนั่ง (ข้อมูลประกอบ ไม่คิดคะแนน)</h3><ul class="small">${t.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+}
+// คะแนนของอีกวิธีจากมุมชุดเดียวกัน (ดูประกอบ ไม่บันทึก)
+function renderAlt() {
+  const m = method === 'rula' ? 'reba' : 'rula', M = m.toUpperCase(), box = $('alt');
+  $('altBtn').textContent = altOpen ? `ซ่อนผล ${M}` : `ดูผลอีกวิธี (${M})`; $('altBtn').setAttribute('aria-expanded', altOpen);
+  if (!altOpen) { box.innerHTML = ''; return; }
+  const line = (who, r) => `<tr><td>${who}</td><td style="font-weight:700;color:var(${LVV[m][r.level]})">${r.score}/${r.max}</td><td>${lvName(r)}</td></tr>`;
+  const sides = views.filter(v => isSide(v) || v.type === 'auto');
+  const rows = views.length && sides.length ? sides.map(v => {
+    const errs = qcErrors(v, m);
+    return errs.length || !v.ang ? `<tr><td>${TYPE[v.type] || 'รอตรวจ'}</td><td>–</td><td>ประเมินไม่ได้: ${esc(errs.map(e => e.text).join(' · '))}</td></tr>` : line(TYPE[v.type], score(v.ang, optsFor(v), m));
+  }) : blocked ? [`<tr><td>–</td><td>–</td><td>ประเมินไม่ได้</td></tr>`] : [line('มุมที่กรอก', score(ang, optsFor(), m))];
+  const notes = [`ปัจจัยที่มีเฉพาะใน ${M} ใช้ค่าที่ตั้งไว้ในระบบ (ยังไม่ได้ติ๊กหรือระบุ = ไม่มี) ถ้าจะใช้ผลจริง ให้สลับวิธีแล้วตรวจขั้นที่ 3`];
+  if (m === 'reba' && !sides.length) notes.push(`มุมงอเข่าที่ใช้ ${ang.knee}° (โหมด RULA ไม่ได้ให้กรอก)`);
+  if (views.some(v => v.video || v.rec)) notes.push(`คลิป: คิดจากเฟรมที่เลือกอยู่ ไม่ใช่ท่าแย่ที่สุดตามเกณฑ์ ${M}`);
+  box.innerHTML = `<div class="card" style="margin-top:8px"><h3>ผลแบบ ${M} จากมุมเดียวกัน</h3><table>${rows.join('')}</table><p class="small mut" style="margin:6px 0 0">${notes.join(' · ')} · ไม่บันทึกลงประวัติ</p></div>`;
+}
+// น้ำหนัก/แรง (กรอกที่ขั้นที่ 1): hasLoad '' = ยังไม่ตอบ, 'no', 'yes'
+const LOAD_TYPE = {occ:'เป็นครั้งคราว', hold:'ถือค้าง', repeat:'ทำซ้ำ'};
+const hasLoad = () => document.querySelector('input[name=hasLoad]:checked')?.value || '';
+const loadText = o => o.hasLoad === 'no' ? 'ไม่มีการยก ถือ ดัน หรือดึงของ' + (o.loadAuto ? ' (ค่าเริ่มต้น)' : '') : o.hasLoad !== 'yes' ? 'ยังไม่ได้ตอบว่ามีการยก ถือ ดัน หรือดึงของไหม (คิดเป็น 0 กก.)'
+  : `${+o.loadKg ? `น้ำหนัก/แรง ${o.loadKg} กก.` : 'มีการยกของ แต่ยังไม่ได้ใส่น้ำหนัก (คิดเป็น 0 กก.)'} ${LOAD_TYPE[o.loadType] || LOAD_TYPE.occ}${o.shock ? ' มีแรงกระแทก/กะทันหัน' : ''}`;
+const LOAD_WARN = "ระบุว่ามีการยก/ออกแรง แต่ยังไม่ได้ใส่น้ำหนัก ใส่น้ำหนักโดยประมาณ หรือเปลี่ยนเป็น 'ไม่มี'";
+const noWeight = o => o.hasLoad === 'yes' && !(o.loadKg > 0);
+// ขั้นที่ 3 แสดงค่าอย่างเดียว ไม่มีข้อความเตือน
+const loadBrief = o => o.hasLoad === 'no' ? loadText(o) : o.hasLoad !== 'yes' ? 'น้ำหนัก/แรง: กรอกที่ขั้นที่ 1' : `น้ำหนัก/แรง ${o.loadKg} กก. ${LOAD_TYPE[o.loadType]}${o.shock ? ' มีแรงกระแทก/กะทันหัน' : ''}`;
+function syncLoad() {
+  const o = opts(), w = $('loadWarn');
+  $('loadMore').hidden = o.hasLoad !== 'yes';
+  w.hidden = !noWeight(o); w.textContent = w.hidden ? '' : '⚠ ' + LOAD_WARN;
+  $('loadView').textContent = loadBrief(o);
+}
+const opts = () => {
+  const o = {}; OPTS.forEach(k => o[k] = $(k).checked);
+  o.hasLoad = hasLoad(); o.loadAuto = !loadAnswered; o.ws = wsPicked();
+  const yes = o.hasLoad === 'yes';
+  o.loadKg = yes ? +$('loadKg').value || 0 : 0;
+  o.loadType = yes ? $('loadStatic').value : 'occ';
+  o.loadStatic = o.loadType !== 'occ';
+  o.shock = yes && o.shock;
+  o.coupling = $('coupling').value === '' ? '' : +$('coupling').value; return o;
+};
+const setOpts = o => {
+  OPTS.forEach(k => $(k).checked = !!o[k]);
+  // ข้อมูลที่บันทึกไว้ก่อนมีคำถามนี้ และตัวอย่างท่า: อนุมานคำตอบจากค่าที่มี
+  const has = o.hasLoad ?? (+o.loadKg > 0 || o.loadStatic || o.shock ? 'yes' : o.noLoad ? 'no' : '');
+  document.querySelectorAll('input[name=hasLoad]').forEach(r => r.checked = r.value === has);
+  loadAnswered = !!has && !o.loadAuto;
+  WS.forEach(w => $('ws_' + w[0]).checked = (o.ws || []).includes(w[0]));
+  $('loadKg').value = o.loadKg || 0;
+  $('loadStatic').value = o.loadType || (o.loadStatic ? 'hold' : 'occ');
+  $('coupling').value = o.coupling ?? ''; loadDefault();
+};
+const info = () => Object.fromEntries(INFO.map(k => [k, $(k).value]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+$('presets').innerHTML = PRESETS.map((p,i) => `<button data-p="${i}">${p.n}</button>`).join('');
+$('presets').onclick = e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const p = PRESETS[+b.dataset.p];
+  clearAll(); ang = {...p.a}; facing = 1; setOpts(p.o); standingPose = p.m === 'rula' && p.a.knee < 70; $('iTask').value = p.n + ' (ตัวอย่าง)';
+  syncAngles(); setMethod(p.m); location.hash = 'photo';
+};
+document.querySelectorAll('#adj input, #adj select').forEach(el => el.addEventListener('input', rescore));
+document.querySelectorAll('#loadBox input, #loadBox select').forEach(el => el.addEventListener('input', () => {
+  if (hasLoad() === 'no') { $('loadKg').value = 0; $('loadStatic').value = 'occ'; $('shock').checked = false; }
+  loadAnswered = loadAnswered || !!hasLoad(); histQ = null; syncLoad(); rescore();
+}));
+INFO.forEach(k => $(k).addEventListener('input', save));
+
+function setMethod(m) {
+  if (m !== method) altOpen = false;
+  method = m; document.body.classList.remove('rula','reba'); document.body.classList.add(m);
+  $('mRULA').setAttribute('aria-pressed', m==='rula'); $('mREBA').setAttribute('aria-pressed', m==='reba');
+  layoutMethod(m); loadDefault(); rescore();
+}
+const DEF_ANG = {neck:5,trunk:0,upperArm:10,elbow:80,wrist:0,knee:0};
+// มีข้อมูลที่ผู้ใช้ใส่ไปแล้วหรือยัง
+const inProgress = () => views.length > 0 || !!cam || loadAnswered || $('coupling').value !== '' || wsPicked().length > 0 || ['iTask','iDept','iWorker'].some(k => $(k).value)
+  || ANG.some(a => ang[a.k] !== DEF_ANG[a.k]) || OPTS.some(k => $(k).checked !== (k === 'legsSupported'));
+// ผู้ใช้กดสลับวิธีเอง: ถามยืนยันถ้าประเมินค้างอยู่
+function chooseMethod(m) {
+  if (m === method) return;
+  const M = m.toUpperCase();
+  if (inProgress() && !confirm(`สลับไปประเมินแบบ ${M}?\nภาพ มุม และข้อมูลยังอยู่ แต่คะแนนจะคิดใหม่ตามเกณฑ์ ${M} และปัจจัยปรับต่างกัน ควรตรวจขั้นที่ 3 อีกครั้ง`)) return;
+  histQ = null; setMethod(m);
+}
+$('mRULA').onclick = () => chooseMethod('rula'); $('mREBA').onclick = () => chooseMethod('reba');
+document.querySelectorAll('.mcard').forEach(b => b.onclick = () => chooseMethod(b.dataset.pick));
+$('altBtn').onclick = () => { altOpen = !altOpen; renderAlt(); };
+$('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; $('helpBtn').setAttribute('aria-expanded', !$('help').hidden); };
+$('help').addEventListener('change', () => {
+  const a = ['h1','h2','h3'].map(n => document.querySelector(`input[name=${n}]:checked`)?.value);
+  if (a.some(x => !x)) return;
+  const reba = a.filter(x => x === 'reba').length, m = reba ? 'reba' : 'rula';
+  $('helpOut').innerHTML = `<b>แนะนำ ${m.toUpperCase()}</b>` + (reba && reba < 3 ? ' · คำตอบปนกัน ถ้างานมีทั้งสองลักษณะ ประเมินแยกขั้นตอนงาน หรือดูผลอีกวิธีประกอบ' : '');
+  $('helpUse').hidden = false; $('helpUse').textContent = 'ใช้ ' + m.toUpperCase(); $('helpUse').onclick = () => chooseMethod(m);
+});
+// ---------- routing
+const PANELS = ['info','photo','factors','result','history'];
+function route() {
+  let h = location.hash.slice(1); if (!PANELS.includes(h)) h = 'info';
+  PANELS.forEach(p => $('p-'+p).classList.toggle('on', p === h));
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#'+h ? 'page' : 'false'));
+  document.body.classList.toggle('wide', h === 'result' || h === 'history');
+  document.body.classList.toggle('step3', h === 'factors');
+  if (h === 'result') { $('rImg').src = snapshot(); $('saveMsg').textContent = ''; }
+  if (h === 'history') renderHistory();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+// ---------- colours
+const probe = document.createElement('i'); probe.hidden = true; document.body.appendChild(probe);
+const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+const LVV = {rula:['--ok','--warn','--hi','--bad'], reba:['--ok','--ok','--warn','--hi','--bad']};
+const MAXP = {rula:{upperArm:6,lowerArm:3,wrist:4,neck:6,trunk:6,legs:2}, reba:{upperArm:6,lowerArm:2,wrist:3,neck:3,trunk:5,legs:4}};
+function sev(part, s, m = method) { if (s <= 1) return '--ok'; const r = (s-1)/(MAXP[m][part]-1); return r <= .34 ? '--warn' : r <= .67 ? '--hi' : '--bad'; }
+const PARTMAP = {neck:'neck', trunk:'trunk', upperArm:'upperArm', elbow:'lowerArm', wrist:'wrist', knee:'legs'};
+const NAMES = {upperArm:'ต้นแขน',lowerArm:'ปลายแขน',wrist:'ข้อมือ',wristTwist:'บิดข้อมือ',neck:'คอ',trunk:'ลำตัว',legs:'ขา'};
+const score = (a, o, m = method) => m === 'rula' ? Ergo.rula(a, o) : Ergo.reba(a, o);
+const lvName = r => (r.method === 'RULA' ? '' : 'ความเสี่ยง') + r.levelName;
+
+// ---------- front view → ปัจจัยเสริม
+function frontInfo() { const f = views.filter(v => v.type === 'F' && v.front && !qcErrors(v, method).length).pop(); return f ? f.front : null; }
+function optsFor(x) {
+  const v = x && typeof x === 'object' ? x : null, side = v ? v.type[0] : x ? x[0] : undefined;
+  const o = opts(), F = frontInfo();
+  if (v && v.f3) { o.trunkSide = o.trunkSide || v.f3.trunkSide > TH.trunkSide; o.neckSide = o.neckSide || v.f3.neckSide > TH.neckSide; o.abducted = o.abducted || v.f3.abd > TH.abd; }
+  if (F && useFront) {
+    o.trunkSide = o.trunkSide || F.trunk > TH.trunkSide;
+    o.neckSide = o.neckSide || F.neck > TH.neckSide;
+    const abd = side === 'R' ? F.abdR : side === 'L' ? F.abdL : Math.max(F.abdL, F.abdR);
+    o.abducted = o.abducted || abd > TH.abd;
+  }
+  return o;
+}
+const sideViews = () => views.filter(v => isSide(v) && v.ang && !qcErrors(v, method).length);
+function sideResults() { return sideViews().map(v => ({v, r: score(v.ang, optsFor(v))})); }
+
+// ---------- คุณภาพข้อมูล
+// เกณฑ์ตัวเลขทั้งหมดเป็นของแอป ไม่ใช่ของ RULA/REBA แก้ได้ที่นี่ที่เดียว
+const QC = { track:1, 
+  minVis: 0.5,      // visibility ต่ำกว่านี้ถือว่ามองไม่ชัด
+  edge: 0.02,       // จุดที่ห่างขอบภาพน้อยกว่าสัดส่วนนี้ถือว่าอยู่นอกกรอบ
+  minHeight: 0.4,   // ความสูงตัวคนขั้นต่ำเทียบความสูงภาพ
+  sideMax: 0.3,     // ความกว้างไหล่/ความยาวลำตัว ไม่เกินนี้ = ด้านข้าง
+  frontMin: 0.5,    // ตั้งแต่นี้ = ด้านหน้า/หลัง (ระหว่างสองค่า = เฉียง)
+  sideVisDiff: 0.2, // ผลต่าง visibility เฉลี่ยที่ถือว่าอีกข้างหันเข้ากล้อง
+  fold: 160,        // มุมงอศอก/เข่าที่ต้องตรวจว่าจุดซ้อนกันผิดปกติหรือไม่
+  shortSeg: 0.25,   // ท่อนแขน/ขาสั้นกว่าสัดส่วนนี้ของลำตัว = จุดอยู่ใกล้กันผิดปกติ
+  jump: 60,         // มุมเปลี่ยนเกินนี้ระหว่างเฟรมติดกัน (องศา)
+  missPct: 20,      // % เฟรมที่วัดไม่ได้
+  gapSec: 2         // ช่วงที่วัดไม่ได้ต่อเนื่องนานกว่านี้ (วินาที) ให้เตือน
+};
+const JOINTS = {ear:[7,8], shoulder:[11,12], elbow:[13,14], wrist:[15,16], hip:[23,24], knee:[25,26], ankle:[27,28]};
+const FRONT_IDX = [7,8,11,12,13,14,23,24];
+const needKeys = (type, m) => type === 'F' ? PNF : ['ear','shoulder','elbow','wrist','hip', ...(m === 'reba' ? ['knee','ankle'] : [])];
+const lmIndex = (type, k) => type === 'F' ? FRONT_IDX[PNF.indexOf(k)] : JOINTS[k][type[0] === 'R' ? 1 : 0];
+const vis = (L, i) => L[i].visibility ?? 0;
+const qcItem = (level, text, fix, global) => ({level, text, fix, global: !!global});
+function qcMissing(lm, type, m, fixed) {
+  return needKeys(type, m).filter(k => !(fixed && fixed.has(k)) && vis(lm, lmIndex(type, k)) < QC.minVis)
+    .map(k => type === 'F' ? PTF[PNF.indexOf(k)] : PT[PN.indexOf(k)]);
+}
+// ข้อผิดพลาดที่ทำให้ให้คะแนนไม่ได้
+function qcErrors(v, m) {
+  if (!v) return [];
+  const err = (t, f) => [qcItem('error', t, f)];
+  if (v.pick) return err(`พบ ${v.people.length} คนในภาพ ยังไม่ได้เลือกคนที่จะประเมิน`, 'แตะคนที่ต้องการบนภาพในขั้นที่ 2');
+  if (!v.lm) {
+    if (v.manual) return ready(v) ? [] : err('ยังวางจุดข้อต่อไม่ครบ', 'แตะวางจุดให้ครบตามลำดับบนภาพ');
+    if (v.video && v.selFrame < 0 && v.frames.length) return err('เฟรมนี้ยังไม่ได้วิเคราะห์', 'แตะแถบคะแนนเพื่อเลือกเฟรมที่วิเคราะห์แล้ว');
+    if (v.aiError) return err(v.aiError, 'เปิดการเร่งด้วยฮาร์ดแวร์ของเบราว์เซอร์ หรือโหลดหน้าใหม่ หรือกด "วางจุดเอง"');
+    return err('ไม่พบคนในภาพ (ไม่มีจุดข้อต่อ)', v.live || v.rec ? 'ให้เห็นทั้งตัว แสงสว่างพอ' : 'ถ่ายใหม่ให้เห็นทั้งตัว หรือกด "วางจุดเอง"');
+  }
+  const miss = qcMissing(v.lm, v.type, m, v.fixed);
+  if (miss.length) return err(`มองเห็นข้อต่อไม่ชัด: ${miss.join(', ')}`, v.live || v.rec ? 'ปรับมุมกล้องไม่ให้ตัวหรือสิ่งของบังข้อต่อ' : 'ลากจุดนั้นไปตำแหน่งที่ถูกต้องเพื่อยืนยัน หรือถ่ายใหม่ไม่ให้มีอะไรบัง');
+  if (isSide(v) && !v.ang) return err('คำนวณมุมของภาพนี้ไม่ได้', 'กด "หาข้อต่อในภาพนี้" ใหม่');
+  return [];
+}
+const COUP_WARN = 'ยังไม่ประเมินการจับของ คะแนนอาจต่ำกว่าจริง';
+// ช่วงเฟรมที่วัดไม่ได้ติดกันนานกว่า QC.gapSec (bad[i] = เฟรมที่ i วัดไม่ได้) เวลาจบ = เฟรมที่วัดได้ถัดไป
+function qcGaps(v, bad) {
+  const F = v.frames, out = [];
+  for (let i = 0; i < F.length; i++) {
+    if (!bad[i]) continue;
+    let j = i; while (j + 1 < F.length && bad[j + 1]) j++;
+    const a = F[i].t, b = j + 1 < F.length ? F[j + 1].t : v.rec ? v.rec.end : v.live ? F[j].t : F[j].t + (v.step || 0);
+    if (b - a > QC.gapSec + 0.001) {
+      let mid = i; for (let k = i; k <= j; k++) if (Math.abs(F[k].t - (a + b) / 2) < Math.abs(F[mid].t - (a + b) / 2)) mid = k;
+      out.push({a, b, mid});
+    }
+    i = j;
+  }
+  return out;
+}
+const frameAngles = (v, f) => {
+  if (!f.lm || (is3(v) && !f.wlm) || qcMissing(f.lm, v.type, method).length) return null;
+  if (is3(v)) return calc3D(f.wlm, v.type[0]).ang;
+  const tmp = {img: v.img, type: v.type}; lmToView(tmp, f.lm); return calcAngles(tmp.pts, tmp.facing);
+};
+// คลิปและกล้องสด: เฟรมที่วัดไม่ได้ และมุมกระโดด
+function qcClip(v, m) {
+  if (!v.frames || !v.frames.length || !isSide(v)) return [];
+  const key = `${v.frames.length}|${v.type}|${m}`;
+  if (v.qcCache && v.qcCache.key === key) return v.qcCache.items;
+  const keys = ['neck','trunk','upperArm','elbow','wrist', ...(m === 'reba' ? ['knee'] : [])];
+  let miss = 0, jumps = 0, prev = null;
+  const bad = [];
+  for (const f of v.frames) {
+    const a = frameAngles(v, f);
+    bad.push(!a);
+    if (!a) { miss++; prev = null; continue; }
+    if (prev && f.t - prev.t <= GAP + (v.rec || v.live ? 0 : v.step || 0) && keys.some(k => Math.abs(wrap(a[k] - prev.a[k])) > QC.jump)) jumps++;
+    prev = {a, t: f.t};
+  }
+  const items = [], pct = miss / v.frames.length * 100;
+  if (pct > QC.missPct) items.push(qcItem('warn', `เฟรมที่วัดไม่ได้ ${Math.round(pct)}% ผลอาจไม่ครอบคลุมท่าที่แย่ที่สุด`, 'ถ่ายใหม่ให้เห็นทั้งตัวตลอดคลิป ไม่มีคนหรือของบัง'));
+  if (jumps) items.push(qcItem('warn', `มุมเปลี่ยนเกิน ${QC.jump}° ระหว่างเฟรมติดกัน ${jumps} ครั้ง AI อาจจับจุดผิด`, 'ตรวจเฟรมแย่สุดด้วยตา ตั้งกล้องนิ่งและให้ฉากหลังไม่รก'));
+  for (const g of qcGaps(v, bad)) items.push({...qcItem('warn', `มีช่วงที่วัดไม่ได้ ${(g.b - g.a).toFixed(1)} วินาที (เวลา ${g.a.toFixed(1)}–${g.b.toFixed(1)}) ท่าแย่สุดอาจอยู่ในช่วงนี้`,
+    v.rec || v.live ? 'กล้องสดไม่ได้เก็บภาพทุกเฟรม ให้สังเกตงานจริง หรือบันทึกเป็นวิดีโอแล้ววิเคราะห์' : 'ดูเฟรมช่วงนั้นด้วยตา ถ้าท่าแย่กว่าท่าที่แอปเลือก ให้เลือกเฟรมนั้นแล้วประเมินเป็นภาพนิ่งแยก'), frame: g.mid});
+  v.qcCache = {key, items};
+  return items;
+}
+function checkQuality(view, m, o) {
+  const L = qcErrors(view, m), warn = (t, f) => L.push(qcItem('warn', t, f)), info = (t, f, g = true) => L.push(qcItem('info', t, f, g));
+  const v = view;
+  if (v && v.lm && v.img) {
+    const lm = v.lm, W = v.img.width, H = v.img.height;
+    const dist = (a, b) => Math.hypot((a.x - b.x) * W, (a.y - b.y) * H), mid = (a, b) => ({x: (lm[a].x + lm[b].x) / 2, y: (lm[a].y + lm[b].y) / 2});
+    const torso = dist(mid(11, 12), mid(23, 24)) || 1, ratio = dist(lm[11], lm[12]) / torso;
+    const seen = ratio <= QC.sideMax ? 'side' : ratio >= QC.frontMin ? 'front' : 'oblique';
+    const retake = 'ตั้งกล้องด้านข้างให้ตั้งฉากกับตัวคน แล้วถ่ายใหม่';
+    if (v.type === 'L' || v.type === 'R') {
+      if (seen !== 'side') warn(`มุมกล้องเฉียง มุมที่วัดได้อาจต่ำกว่าจริง${seen === 'front' ? ' (ภาพดูเป็นด้านหน้า/หลัง)' : ''}`, retake);
+      if (seen === 'front') warn(`เลือก "${TYPE[v.type]}" แต่ตรวจพบว่าเป็นด้านหน้า/หลัง`, 'เปลี่ยนช่องมุมกล้องใต้ภาพเป็น "ด้านหน้า / ด้านหลัง"');
+      else if (seen === 'side') {
+        const avg = ids => ids.reduce((s, i) => s + vis(lm, i), 0) / ids.length, left = avg([11,13,15,23,25,27]), right = avg([12,14,16,24,26,28]);
+        if ((v.type === 'L' ? right - left : left - right) > QC.sideVisDiff) warn(`เลือก "${TYPE[v.type]}" แต่อีกข้างหันเข้ากล้องมากกว่า`, 'ตรวจช่องมุมกล้องใต้ภาพว่าเลือกข้างถูกต้อง');
+      }
+    } else if (v.type === 'F' && seen !== 'front') warn(`เลือก "ด้านหน้า" แต่ตรวจพบว่าเป็น${seen === 'side' ? 'ด้านข้าง' : 'มุมเฉียง'}`, 'ถ่ายจากด้านหน้าตรง ๆ หรือเปลี่ยนช่องมุมกล้อง');
+    if (v.pts) {
+      const out = needKeys(v.type, m).filter(k => { const p = v.pts[k]; return p && (p.x / W < QC.edge || p.x / W > 1 - QC.edge || p.y / H < QC.edge || p.y / H > 1 - QC.edge); });
+      if (out.length) warn(`ข้อต่ออยู่นอกกรอบหรือชิดขอบภาพ: ${out.map(k => v.type === 'F' ? PTF[PNF.indexOf(k)] : PT[PN.indexOf(k)]).join(', ')}`, 'ถอยกล้องหรือจัดให้เห็นทั้งตัว เว้นขอบรอบตัว');
+    }
+    const ys = lm.filter(p => (p.visibility ?? 0) >= QC.minVis).map(p => Math.max(0, Math.min(1, p.y)));
+    if (ys.length && Math.max(...ys) - Math.min(...ys) < QC.minHeight) warn(`ตัวคนสูงน้อยกว่า ${Math.round(QC.minHeight * 100)}% ของภาพ จุดข้อต่ออาจคลาดเคลื่อน`, 'ขยับกล้องเข้าใกล้ (ประมาณ 2–3 ม.) หรือครอปภาพ');
+    if (isSide(v)) {
+      const R = v.type[0] === 'R';
+      if ((R ? [18, 20] : [17, 19]).some(i => vis(lm, i) < QC.minVis)) warn('มุมข้อมือไม่น่าเชื่อถือ ตรวจด้วยตา', 'ดูข้อมือในภาพจริง แล้วแก้ค่ามุมข้อมือหรือลากจุดโคนนิ้ว');
+    }
+    if (isSide(v) && v.ang && v.pts) {
+      const P = v.pts, len = (a, b) => Math.hypot(P[a].x - P[b].x, P[a].y - P[b].y), t = len('shoulder', 'hip') || 1;
+      const odd = [['elbow', 'ศอก', 'shoulder', 'elbow', 'wrist'], ...(m === 'reba' ? [['knee', 'เข่า', 'hip', 'knee', 'ankle']] : [])]
+        .filter(([k, , a, b, c]) => v.ang[k] > QC.fold && Math.min(len(a, b), len(b, c)) < QC.shortSeg * t);
+      if (odd.length) warn(`มุม${odd.map(x => x[1]).join(' และ ')}ผิดธรรมชาติ จุดข้อต่ออยู่ใกล้กันผิดปกติ`, 'ลากจุดให้ตรงข้อต่อ หรือถ่ายใหม่จากด้านข้าง');
+    }
+  }
+  if (v && v.multi && v.lm) info('พบหลายคน ประเมินเฉพาะคนที่เลือก' + (v.video || v.rec || v.live ? ' (ติดตามด้วยตำแหน่งตามเกณฑ์ของแอป อาจสลับคนเมื่อเดินตัดกัน)' : ''), 'ตรวจว่าโครงกระดูกอยู่บนคนที่ต้องการ', false);
+  if (v && v.manual && ready(v)) info('จุดข้อต่อของภาพนี้วางเอง', 'ตรวจตำแหน่งจุดอีกครั้ง', false);
+  if (v) L.push(...qcClip(v, m).map(q => q.frame === undefined || v.live ? q : {...q, go: {v: views.indexOf(v), f: q.frame}}));
+  // ข้อมูลที่ยังไม่ได้กรอก
+  if (!o.hasLoad) info('ยังไม่ได้ตอบว่างานนี้มีการยก ถือ ดัน หรือดึงของไหม (ตอนนี้คิดเป็น 0 กก.)', 'ขั้นที่ 1: เลือก "ไม่มี" หรือ "มี" แล้วกรอกน้ำหนัก');
+  if (noWeight(o)) L.push(qcItem('warn', LOAD_WARN, 'แก้ที่ขั้นที่ 1 (ข้อมูลงาน)', true));
+  if (m === 'reba' && o.coupling === '') { // ตอบ "ไม่มี" การยก/ถือ/ดัน/ดึง: ไม่ต้องเตือน
+    if (o.hasLoad === 'yes') L.push(qcItem('warn', COUP_WARN, 'ขั้นที่ 3: เลือกคุณภาพการจับ', true));
+    else if (!o.hasLoad) info('ยังไม่ได้ระบุการจับของ (Coupling) ตอนนี้คิดเป็น 0', 'ขั้นที่ 3: เลือกคุณภาพการจับ');
+  }
+  if (!frontInfo() && !o.trunkTwist && !o.trunkSide) info('การบิดและเอียงตัวยังไม่ถูกตรวจ', 'เพิ่มภาพด้านหน้า หรือสังเกตงานจริงแล้วติ๊กในขั้นที่ 3');
+  const rank = {error: 0, warn: 1, info: 2};
+  return L.sort((a, b) => rank[a.level] - rank[b.level]);
+}
+const QC_ICON = {error: ['✕', 'ผิดพลาด'], warn: ['⚠', 'ข้อควรระวัง'], info: ['i', 'ข้อมูล']};
+const qcHtml = list => list.length ? '<ul class="qcl">' + list.map(q => `<li class="q-${q.level}"><i role="img" aria-label="${QC_ICON[q.level][1]}">${QC_ICON[q.level][0]}</i><div><b>${q.where ? esc(q.where) + ': ' : ''}${esc(q.text)}</b><span>วิธีแก้: ${esc(q.fix)}</span>${q.go ? `<button type="button" class="qgo" data-go="${+q.go.f}" data-view="${+q.go.v}">ไปเฟรมกลางช่วง</button>` : ''}</div></li>`).join('') + '</ul>' : '<p class="small" style="margin:0">✓ ไม่พบปัญหาคุณภาพข้อมูลจากการตรวจอัตโนมัติ</p>';
+const qcNote = () => `เกณฑ์ตรวจคุณภาพเป็นเกณฑ์ของแอป ไม่ใช่ของ RULA/REBA: ข้อต่อต้องมี visibility ≥ ${QC.minVis} · ขอบภาพ ${QC.edge * 100}% · ตัวคนสูง ≥ ${QC.minHeight * 100}% ของภาพ · ไหล่/ลำตัว ≤ ${QC.sideMax} = ด้านข้าง, ≥ ${QC.frontMin} = ด้านหน้า · เลือกข้างผิดเมื่อ visibility ต่างกัน > ${QC.sideVisDiff} · ศอก/เข่างอ > ${QC.fold}° ร่วมกับท่อนสั้นกว่า ${QC.shortSeg} เท่าของลำตัว · มุมกระโดด > ${QC.jump}° · เฟรมวัดไม่ได้ > ${QC.missPct}% หรือวัดไม่ได้ต่อเนื่อง > ${QC.gapSec} วินาที · ติดตามคนเดิมเมื่อขยับไม่เกิน ${QC.track} เท่าของลำตัวต่อช่วงเฟรม`;
+// รวมของทุกภาพ ใช้ในหน้าผล รายงาน และประวัติ
+function allQuality() {
+  if (!views.length) return histQ || checkQuality(null, method, optsFor());
+  const out = [], seen = new Set();
+  views.forEach((v, i) => checkQuality(v, method, optsFor(v)).forEach(q => {
+    if (q.global) { if (seen.has(q.text)) return; seen.add(q.text); out.push(q); }
+    else out.push({...q, where: `ภาพ ${i + 1} (${v.type === 'auto' ? 'รอตรวจ' : TYPE[v.type]})`});
+  }));
+  const rank = {error: 0, warn: 1, info: 2};
+  return out.sort((a, b) => rank[a.level] - rank[b.level]);
+}
+// ภาพที่การ์ดคะแนนอ้างถึง และภาพด้านข้างที่ใช้ได้/ไม่ได้
+function evalState() {
+  const v = V(), sideish = x => isSide(x) || x.type === 'auto', ok = sideViews(), bad = views.filter(x => sideish(x) && !ok.includes(x));
+  const subj = v && sideish(v) ? v : ok[0] || bad[0] || v;
+  const errs = qcErrors(subj, method);
+  return {ok, bad, errs, canSave: views.some(sideish) ? ok.length > 0 : !errs.length};
+}
+function renderQuality(st) {
+  const v = V(), put = (id, html) => { if ($(id).dataset.h !== html) { $(id).innerHTML = html; $(id).dataset.h = html; } };
+  put('qc', qcHtml(checkQuality(v, method, optsFor(v || undefined))));
+  const all = allQuality(), caution = all.some(q => q.level === 'warn') ? '⚠ ผลนี้มีข้อควรระวัง' : '';
+  put('rQc', qcHtml(all));
+  $('rCaution').textContent = $('lCaution').textContent = st.errs.length ? '' : caution;
+  const noCoup = !st.errs.length && all.some(q => q.text === COUP_WARN);
+  document.querySelectorAll('.ctag').forEach(el => el.hidden = !noCoup);
+}
+function showBlocked(st) {
+  const why = st.errs.map(e => e.text).join(' · '), title = 'ประเมินไม่ได้';
+  ['res','live','mini'].forEach(id => $(id).style.setProperty('--lv', 'var(--mut)'));
+  $('rNum').textContent = $('lNum').textContent = $('mNum').textContent = '–';
+  $('rOf').textContent = $('lOf').textContent = '';
+  $('rLvl').textContent = $('lLvl').textContent = title;
+  $('mLvl').textContent = why;
+  $('rText').textContent = $('lText').textContent = why + ' · ' + st.errs[0].fix;
+  $('mMethod').textContent = `${method.toUpperCase()} –`;
+  renderScales(null);
+  ANG.forEach(a => { const el = $('s_' + a.k); el.textContent = '–'; el.style.setProperty('--c', 'var(--mut)'); });
+  $('chips').innerHTML = $('lChips').innerHTML = ''; $('steps').innerHTML = '';
+  $('recs').innerHTML = `<li style="--c:var(--mut)"><b>ยังให้ข้อเสนอแนะไม่ได้</b>${esc(why)}</li>`;
+}
+
+// ปุ่มในรายการตรวจคุณภาพ: ไปที่เฟรมกลางช่วงที่วัดไม่ได้
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-go]'); if (!b || busy) return;
+  const i = +b.dataset.view, v = views[i]; if (!v || !v.frames) return;
+  if (active !== i) selectView(i);
+  location.hash = 'photo';
+  await gotoFrame(v, +b.dataset.go);
+  cv.scrollIntoView({block: 'nearest'});
+});
+
+// ---------- update
+function update() {
+  const v = V(), st = evalState(), sv = isSide(v) ? v : st.ok[0];
+  if (!isSide(v) && sv) { ang = {...sv.ang}; syncAngles(); }
+  blocked = st.errs.length > 0;
+  const o = optsFor(sv), r = score(ang, o); lastRes = r;
+  const lv = `var(${LVV[method][r.level]})`;
+  ['res','live','mini'].forEach(id => $(id).style.setProperty('--lv', lv));
+  const inf = info(), sideTxt = isSide(v) ? ' · ' + TYPE[v.type] : '';
+  $('rMeta').textContent = `${r.method} · ${inf.iTask || 'ไม่ระบุงาน'}${inf.iDept ? ' · ' + inf.iDept : ''}${sideTxt}`;
+  $('angFor').textContent = isSide(v) ? `ของภาพ: ${TYPE[v.type]}` : v && v.type === 'F' ? 'ภาพด้านหน้าไม่ใช้วัดมุมเหล่านี้ เลือกภาพด้านข้างเพื่อแก้มุม' : '';
+  $('rNum').textContent = $('lNum').textContent = $('mNum').textContent = r.score;
+  $('rOf').textContent = $('lOf').textContent = '/ ' + r.max;
+  $('rLvl').textContent = $('lLvl').textContent = lvName(r);
+  $('mLvl').textContent = r.method === 'RULA' ? lvName(r) + ' · ' + r.levelText : r.levelText;
+  $('rText').textContent = $('lText').textContent = r.levelText;
+  $('lMethod').textContent = `คะแนน ${r.method}${sideTxt} (สด)`; $('mMethod').textContent = r.method + sideTxt + ` ${r.score}/${r.max}`;
+  renderScales(r);
+  ANG.forEach(a => { const p = PARTMAP[a.k], s = r.parts[p], el = $('s_'+a.k); el.textContent = s; el.style.setProperty('--c', `var(${sev(p,s)})`); });
+  const P = r.parts, S = r.steps;
+  $('chips').innerHTML = $('lChips').innerHTML = Object.keys(P).map(k => `<span class="chip" style="--c:var(${k==='wristTwist'?(P[k]>1?'--warn':'--ok'):sev(k,P[k])})">${NAMES[k]} ${P[k]}</span>`).join('');
+  const row = (t, val, c='') => `<tr class="${c}"><td>${t}</td><td>${val}</td></tr>`;
+  $('steps').innerHTML = method === 'rula'
+    ? row('ตาราง A (ต้นแขน, ปลายแขน, ข้อมือ, บิดข้อมือ)', S.A) + row('+ กล้ามเนื้อ + แรง/น้ำหนัก', `+${S.muscle} +${S.force}`) + row('คะแนนแขนและข้อมือ (C)', S.C, 'sum')
+      + row('ตาราง B (คอ, ลำตัว, ขา)', S.B) + row('+ กล้ามเนื้อ + แรง/น้ำหนัก', `+${S.muscle} +${S.force}`) + row('คะแนนคอ ลำตัว ขา (D)', S.D, 'sum') + row('ตาราง C (C × D) = คะแนนสุดท้าย', r.score)
+    : row('ตาราง A (ลำตัว, คอ, ขา)', S.TA) + row('+ น้ำหนัก/แรง', '+'+S.load) + row('คะแนน A', S.A, 'sum')
+      + row('ตาราง B (ต้นแขน, ปลายแขน, ข้อมือ)', S.TB) + row('+ การจับ', '+'+S.coupling) + row('คะแนน B', S.B, 'sum')
+      + row('ตาราง C (A × B)', S.TC) + row('+ กิจกรรม', '+'+S.activity) + row('คะแนน REBA', r.score, 'sum');
+  renderSides(); recs(r, o); renderWs(); renderAlt(); draw(r); renderPick();
+  if (blocked) showBlocked(st);
+  renderQuality(st); $('save').disabled = !!cam || !st.canSave;
+  if (cam && cam.view && V() === cam.view) { // กล้องสด: วาดส่วนที่หนักเป็นระยะ และไม่บันทึกร่างจากค่าเฉลี่ย
+    const now = performance.now(); if (now - cam.slowAt > 500) { cam.slowAt = now; renderFront(); renderViews(); }
+    return;
+  }
+  renderFront(); renderViews(); renderTimeline(); renderClipSum(); save();
+}
+
+function renderSides() {
+  const sr = sideResults(), bad = evalState().bad;
+  if (sr.length + bad.length < 2) { $('sides').innerHTML = ''; $('lSides').textContent = ''; return; }
+  const worst = sr.reduce((a, b) => !a || b.r.score > a.r.score ? b : a, null);
+  $('sides').innerHTML = `<h3>ผลแยกตามภาพ</h3><table><tr><th>ภาพ</th><th>ข้าง</th><th style="text-align:right">คะแนน</th><th>ระดับ</th></tr>` +
+    sr.map(x => `<tr style="${x === worst ? 'font-weight:700' : ''}"><td>${views.indexOf(x.v) + 1}</td><td>${TYPE[x.v.type]}</td><td style="text-align:right;color:var(${LVV[method][x.r.level]})">${x.r.score}</td><td>${lvName(x.r)}${x === worst ? ' · สูงสุด' : ''}</td></tr>`).join('') +
+    bad.map(x => `<tr><td>${views.indexOf(x) + 1}</td><td>${x.type === 'auto' ? 'รอตรวจ' : TYPE[x.type]}</td><td style="text-align:right">–</td><td>ประเมินไม่ได้</td></tr>`).join('') +
+    `</table><p class="small mut">ใช้ข้างที่คะแนนสูงกว่าเป็นตัวตัดสินการปรับปรุง แตะภาพในขั้นที่ 2 เพื่อดูรายละเอียดแต่ละข้าง</p>`;
+  $('lSides').innerHTML = sr.map(x => `${TYPE[x.v.type]} <b style="color:var(${LVV[method][x.r.level]})">${x.r.score}</b>`).join(' · ');
+}
+function renderFront() {
+  const F = frontInfo(), v = V(), box = $('front');
+  if (v && v.type === 'F') {
+    box.hidden = false;
+    box.innerHTML = F ? `<b>ผลจากภาพด้านหน้า</b><table><tr><td>ลำตัวเอียงด้านข้าง</td><td>${F.trunk}°</td><td>${F.trunk > TH.trunkSide ? '✓ เอียง' : 'ไม่เอียง'}</td></tr><tr><td>ศีรษะ/คอเอียง</td><td>${F.neck}°</td><td>${F.neck > TH.neckSide ? '✓ เอียง' : 'ไม่เอียง'}</td></tr><tr><td>กางแขนซ้าย</td><td>${F.abdL}°</td><td>${F.abdL > TH.abd ? '✓ กาง' : 'ไม่กาง'}</td></tr><tr><td>กางแขนขวา</td><td>${F.abdR}°</td><td>${F.abdR > TH.abd ? '✓ กาง' : 'ไม่กาง'}</td></tr></table>
+      <p class="small mut" style="margin:6px 0 0">เกณฑ์ของแอป: เอียงเกิน ${TH.trunkSide}°, กางแขนเกิน ${TH.abd}° (ต้นฉบับ RULA/REBA ไม่ได้กำหนดองศาไว้) ใช้ร่วมกับช่องที่ติ๊กเอง</p>
+      <label class="ck"><input type="checkbox" id="useFront" ${useFront ? 'checked' : ''}> ใช้ผลจากภาพด้านหน้าในการคำนวณ</label>`
+      : 'ภาพด้านหน้าใช้ตรวจ <b>การเอียงลำตัว การเอียงคอ และการกางแขน</b> กด "หาข้อต่อในภาพนี้" หรือวางจุดเอง';
+    if ($('useFront')) $('useFront').onchange = e => { useFront = e.target.checked; rescore(); };
+  } else if (is3(v)) {
+    box.hidden = false;
+    box.innerHTML = v.f3 ? `<b>โหมด 3D (ทดลอง)</b> มุมคำนวณจากพิกัด 3 มิติที่ AI ประมาณ ไม่ขึ้นกับมุมกล้องมากนัก แต่คลาดเคลื่อนมากกว่าภาพด้านข้าง ควรทดสอบเทียบก่อนใช้จริง
+      <table><tr><td>ลำตัวเอียงด้านข้าง</td><td>${v.f3.trunkSide}°</td><td>${v.f3.trunkSide > TH.trunkSide ? '✓ เอียง' : 'ไม่เอียง'}</td></tr><tr><td>คอเอียง</td><td>${v.f3.neckSide}°</td><td>${v.f3.neckSide > TH.neckSide ? '✓ เอียง' : 'ไม่เอียง'}</td></tr><tr><td>กาง${TYPE[v.type[0]].replace('ข้าง','แขน')}</td><td>${v.f3.abd}°</td><td>${v.f3.abd > TH.abd ? '✓ กาง' : 'ไม่กาง'}</td></tr></table>
+      <p class="small mut" style="margin:6px 0 0">ข้อที่เกินเกณฑ์ถูกนับในคะแนนของภาพนี้อัตโนมัติ · โหมดนี้ลากแก้จุดหรือวางจุดเองไม่ได้ เพราะต้องใช้ความลึกจาก AI</p>`
+      : '<b>โหมด 3D (ทดลอง)</b> ต้องให้ AI หาข้อต่อก่อน กด "หาข้อต่อในภาพนี้"';
+  } else box.hidden = true;
+  const n = $('frontNote');
+  n.hidden = !F;
+  if (F) n.innerHTML = useFront ? `<b>ใช้ผลจากภาพด้านหน้าอยู่:</b> ลำตัวเอียง ${F.trunk}°, คอเอียง ${F.neck}°, กางแขน ซ้าย ${F.abdL}° / ขวา ${F.abdR}° ข้อที่เกินเกณฑ์จะถูกนับให้อัตโนมัติ แม้ไม่ได้ติ๊กด้านล่าง` : 'มีภาพด้านหน้า แต่ปิดการใช้ผลไว้ (เปิดได้ในขั้นที่ 2 เมื่อเลือกภาพด้านหน้า)';
+}
+
+function recs(r, o) {
+  const P = r.parts, L = [], isR = method === 'rula', add = (part, t, d) => L.push(`<li style="--c:var(${part ? sev(part, P[part]) : '--hi'})"><b>${t}</b>${d}</li>`);
+  if (P.neck > 1) add('neck', `คอ (${ang.neck}°)`, ang.neck < -Ergo.N ? 'เงยคอ: ลดความสูงของงานหรือจอ วางของที่ต้องมองให้อยู่ระดับสายตาหรือต่ำกว่าเล็กน้อย' : 'ก้มหรือเอียงคอ: ยกจอหรือชิ้นงานให้สูงขึ้นและอยู่ตรงหน้า ใช้ขาตั้งโน้ตบุ๊กพร้อมคีย์บอร์ดแยก หรือแท่นเอียงวางเอกสาร');
+  if (P.trunk > 1) add('trunk', `ลำตัว (${ang.trunk}°)`, ang.trunk > 20 ? 'ก้มลำตัว: ปรับความสูงพื้นที่ทำงานให้อยู่ระดับศอกถึงเอว นำของเข้ามาใกล้ตัว ใช้โต๊ะยกระดับหรือแท่นยกของ' : 'ปรับพื้นที่ทำงานให้ลำตัวตั้งตรง หลีกเลี่ยงการบิดหรือเอียงลำตัว หมุนทั้งตัวด้วยเท้าแทน');
+  if (P.upperArm > 2) add('upperArm', `ต้นแขน (${ang.upperArm}°)`, ang.upperArm > 90 ? 'ยกแขนสูงกว่าไหล่: ใช้บันไดหรือแท่นยืน ลดความสูงชั้นวาง ย้ายของที่ใช้บ่อยมาไว้ระดับเอวถึงไหล่' : 'เอื้อมหรือกางแขน: ย้ายของมาไว้ในระยะเอื้อมปกติตรงหน้าลำตัว และใช้ที่วางแขน');
+  if (P.lowerArm > 1) add('lowerArm', `ปลายแขน (${ang.elbow}°)`, 'ปรับความสูงโต๊ะหรือเก้าอี้ให้ศอกงอประมาณ 90° และทำงานด้านหน้าลำตัว ไม่ข้ามแนวกลาง');
+  if (P.wrist > 1) add('wrist', `ข้อมือ (${ang.wrist}°)`, 'ให้ข้อมืออยู่แนวตรง ใช้เครื่องมือที่ด้ามงอเหมาะกับงาน แผ่นรองข้อมือ หรือปรับตำแหน่งคีย์บอร์ด/ชิ้นงาน');
+  if (P.legs > 1) add('legs', 'ขา', isR ? 'จัดให้เท้าวางราบเต็มพื้นหรือมีที่พักเท้า ลงน้ำหนักทั้งสองขา' : (ang.knee >= 30 && !o.sitting ? 'งอเข่ามากขณะยืน: ยกชิ้นงานขึ้นจากพื้น ใช้แท่นหรือชั้นวาง ลดเวลาท่าย่อตัว' : 'จัดพื้นที่ยืนให้มั่นคง ลงน้ำหนักทั้งสองขา'));
+  if (o.loadKg >= (isR ? 2 : 5) || o.shock) add(null, `น้ำหนัก ${o.loadKg} กก.`, 'ลดน้ำหนักต่อครั้ง ใช้รถเข็นหรืออุปกรณ์ช่วยยก ยกสองคน และอบรมเทคนิคการยก');
+  if (o.muscleStatic || o.actStatic || o.actRepeat) add(null, 'ท่าค้างหรือทำซ้ำ', 'จัดเวลาพักสั้น ๆ บ่อยขึ้น สลับหมุนเวียนงาน และยืดเหยียดกล้ามเนื้อระหว่างวัน');
+  if (!isR && o.coupling >= 2) add(null, 'การจับของ', 'เพิ่มที่จับบนกล่อง/ชิ้นงาน ใช้ถุงมือที่จับกระชับ');
+  if (!L.length) L.push(`<li style="--c:var(--ok)"><b>ท่าทางอยู่ในเกณฑ์ดี</b>รักษาท่าทางนี้ไว้ และประเมินซ้ำเมื่องานหรือสถานีงานเปลี่ยน</li>`);
+  if (isR) WS.filter(w => (o.ws || []).includes(w[0])).forEach(w => add(null, 'สถานีงาน: ' + w[1], w[2]));
+  $('recs').innerHTML = L.join('');
+}
+
+// ---------- drawing
+const cv = $('cv'), ctx = cv.getContext('2d');
+function mannequin() {
+  const p = {}, f = facing, t = ang.trunk*D2R, W = cv.width, H = cv.height, sc = H/600;
+  const sitting = method === 'reba' ? $('sitting').checked : !standingPose;
+  const knee = method === 'rula' && sitting && ang.knee < 70 ? 90 : ang.knee; // RULA ไม่ได้กรอกเข่า วาดท่านั่งที่ 90°
+  p.hip = {x: W/2 - f*40*sc, y: (sitting ? 360 : 330)*sc};
+  const L = {tr:150,nk:44,ua:92,fa:82,hd:30,th:115,sh:110}; for (const k in L) L[k] *= sc;
+  const dir = (a, len, o, up) => ({x: o.x + f*Math.sin(a)*len, y: o.y + (up?-1:1)*Math.cos(a)*len});
+  p.shoulder = dir(t, L.tr, p.hip, 1); p.ear = dir(t + ang.neck*D2R, L.nk, p.shoulder, 1);
+  const ua = ang.upperArm*D2R - t; p.elbow = dir(ua, L.ua, p.shoulder);
+  const fa = ua + ang.elbow*D2R; p.wrist = dir(fa, L.fa, p.elbow); p.hand = dir(fa + ang.wrist*D2R, L.hd, p.wrist);
+  if (sitting) { p.knee = {x: p.hip.x + f*L.th, y: p.hip.y}; p.ankle = dir((90-knee)*D2R, L.sh, p.knee); }
+  else { const k = ang.knee*D2R; p.knee = dir(k/2, L.th, p.hip); p.ankle = dir(-k/2, L.sh, p.knee); }
+  return {p, sitting, sc};
+}
+function draw(r) {
+  const v = V(), P = r.parts, col = part => css(blocked ? '--mut' : sev(part, P[part]));
+  let p, sc, f = facing;
+  if (v && v.img) { cv.width = v.img.width; cv.height = v.img.height; ctx.drawImage(v.img, 0, 0); p = v.pts; sc = Math.max(cv.width, cv.height)/700; f = v.facing || 1; }
+  else {
+    cv.width = 720; cv.height = 600; const m = mannequin(); p = m.p; sc = m.sc;
+    ctx.fillStyle = css('--card'); ctx.fillRect(0, 0, 720, 600);
+    const base = Math.max(p.ankle.y, m.sitting ? p.hip.y + 8 : 0) + 6;
+    ctx.strokeStyle = css('--line'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(20, base); ctx.lineTo(700, base); ctx.stroke();
+    if (m.sitting) { ctx.fillStyle = css('--line'); ctx.fillRect(p.hip.x - facing*60 - 50, p.hip.y + 8, 140, 12); }
+    if (m.sitting && method === 'rula') { // โต๊ะทำงาน
+      const y = p.hip.y - 42, x0 = p.hip.x + facing*75, x1 = p.hip.x + facing*250; ctx.fillStyle = css('--mut');
+      ctx.fillRect(Math.min(x0, x1), y, Math.abs(x1 - x0), 9); ctx.fillRect(x1 - facing*18 - 4, y, 8, base - y);
+    }
+  }
+  $('fig').style.aspectRatio = `${cv.width}/${cv.height}`; $('fig').style.maxWidth = `calc(70vh * ${cv.width} / ${cv.height})`;
+  if (v && v.pick) { drawPeople(v); return; }
+  if (!p) return;
+  const keys = v ? keysOf(v) : PN;
+  const seg = (a, b, c, w) => { if (!a || !b) return; ctx.strokeStyle = c; ctx.lineWidth = w*sc; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+  const dot = q => { if (!q) return; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#10131a'; ctx.lineWidth = 2*sc; ctx.beginPath(); ctx.arc(q.x, q.y, (v ? 7 : 5)*sc, 0, 7); ctx.fill(); ctx.stroke(); };
+  const lab = (q, t, dx, dy = -12) => { if (!q) return; ctx.font = `600 ${15*sc}px "IBM Plex Sans Thai",sans-serif`; const w = ctx.measureText(t).width + 10*sc;
+    const x = q.x + dx*sc*f - (f < 0 ? w : 0), y = q.y + dy*sc; ctx.fillStyle = 'rgba(16,19,26,.82)'; ctx.fillRect(x, y - 16*sc, w, 22*sc); ctx.fillStyle = '#fff'; ctx.fillText(t, x + 5*sc, y); };
+  if (placing >= 0) {
+    Object.values(p).forEach(dot);
+    const names = v.type === 'F' ? PTF : PT;
+    ctx.fillStyle = 'rgba(11,79,138,.92)'; ctx.fillRect(0, 0, cv.width, 46*sc); ctx.fillStyle = '#fff'; ctx.font = `600 ${22*sc}px "IBM Plex Sans Thai",sans-serif`;
+    ctx.fillText(`แตะที่: ${names[placing]} (${placing+1}/8)${v.type === 'F' ? ' · ซ้าย = ซ้ายของคนในภาพ' : ''}`, 14*sc, 31*sc); return;
+  }
+  if (v && !ready(v)) return;
+  if (v && v.type === 'F') {
+    const F = v.front, ok = css('--ok'), hi = css('--hi'), mid = (a, b) => ({x:(a.x+b.x)/2, y:(a.y+b.y)/2});
+    const sm = mid(p.shL, p.shR), hm = mid(p.hipL, p.hipR);
+    const L = [[p.shL,p.shR,ok,8],[p.hipL,p.hipR,ok,8],[hm,sm,F.trunk > TH.trunkSide ? hi : ok,14],[p.earL,p.earR,F.neck > TH.neckSide ? hi : ok,8],[p.shL,p.elL,F.abdL > TH.abd ? hi : ok,11],[p.shR,p.elR,F.abdR > TH.abd ? hi : ok,11]];
+    L.forEach(s => seg(s[0], s[1], 'rgba(0,0,0,.45)', s[3] + 5)); L.forEach(s => seg(...s));
+    PNF.forEach(k => dot(p[k]));
+    f = 1; lab(sm, `เอียง ${F.trunk}°`, 14, -20); lab(p.elL, `แขนซ้าย กาง ${F.abdL}°`, 12); lab(p.elR, `แขนขวา กาง ${F.abdR}°`, 12); lab(mid(p.earL, p.earR), `คอ ${F.neck}°`, 14, -24);
+    return;
+  }
+  const S = [['hip','knee','legs',12],['knee','ankle','legs',12],['hip','shoulder','trunk',16],['shoulder','ear','neck',10],['shoulder','elbow','upperArm',11],['elbow','wrist','lowerArm',10],['wrist','hand','wrist',8]];
+  if (v) S.forEach(s => seg(p[s[0]], p[s[1]], 'rgba(0,0,0,.45)', s[3] + 5));
+  S.forEach(s => seg(p[s[0]], p[s[1]], col(s[2]), s[3]));
+  if (!v) { ctx.fillStyle = col('neck'); ctx.beginPath(); ctx.arc(p.ear.x + facing*6*sc, p.ear.y - 8*sc, 26*sc, 0, 7); ctx.fill(); }
+  keys.forEach(k => dot(p[k]));
+  lab(p.ear, `${ang.neck}°`, 18); lab(p.hip, `${ang.trunk}°`, -70); lab(p.shoulder, `${ang.upperArm}°`, 16); lab(p.elbow, `${ang.elbow}°`, 14);
+  if (method === 'reba') lab(p.knee, `${ang.knee}°`, 14);
+}
+function snapshot(w = 520) { try { const c = document.createElement('canvas'), s = Math.min(1, w / Math.max(cv.width, cv.height)); c.width = Math.round(cv.width*s); c.height = Math.round(cv.height*s); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .72); } catch (e) { return ''; } }
+
+// ---------- geometry
+const vec = (P, a, b) => ({x: P[b].x - P[a].x, y: P[b].y - P[a].y});
+const innerAng = (P, a, b, c) => { const u = vec(P,b,a), w = vec(P,b,c); return Math.acos(Math.max(-1, Math.min(1, (u.x*w.x + u.y*w.y)/(Math.hypot(u.x,u.y)*Math.hypot(w.x,w.y))))) * R2D; };
+const wrap = a => ((a + 540) % 360) - 180;
+function calcAngles(P, f) {
+  const tv = vec(P,'hip','shoulder'), t = Math.atan2(f*tv.x, -tv.y)*R2D;
+  const ev = vec(P,'shoulder','ear'), n = Math.atan2(f*ev.x, -ev.y)*R2D - t;
+  const av = vec(P,'shoulder','elbow'), ua = Math.atan2(f*av.x, av.y)*R2D + t;
+  const fa = vec(P,'elbow','wrist'), hv = vec(P,'wrist','hand');
+  const wr = Math.abs(Math.atan2(fa.x*hv.y - fa.y*hv.x, fa.x*hv.x + fa.y*hv.y)*R2D);
+  return {neck: Math.round(wrap(n)), trunk: Math.round(wrap(t)), upperArm: Math.round(wrap(ua)), elbow: Math.round(180 - innerAng(P,'shoulder','elbow','wrist')), wrist: Math.round(Math.min(90, wr)), knee: Math.round(180 - innerAng(P,'hip','knee','ankle'))};
+}
+function calcFront(P) {
+  const mid = (a, b) => ({x:(P[a].x+P[b].x)/2, y:(P[a].y+P[b].y)/2}), sm = mid('shL','shR'), hm = mid('hipL','hipR');
+  const trunk = Math.abs(Math.atan2(sm.x - hm.x, hm.y - sm.y) * R2D);
+  const la = (a, b) => Math.atan2(P[b].y - P[a].y, P[b].x - P[a].x) * R2D;
+  let neck = Math.abs(wrap(la('earL','earR') - la('shL','shR'))); if (neck > 90) neck = 180 - neck;
+  return {trunk: Math.round(trunk), neck: Math.round(neck), abdL: Math.round(innerAng(P,'hipL','shL','elL')), abdR: Math.round(innerAng(P,'hipR','shR','elR'))};
+}
+// ---------- 3D (world landmarks, เมตร, จุดกำเนิดที่กลางสะโพก, แกน y ชี้ลง)
+const V3 = {sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm:a=>{const l=Math.hypot(...a)||1;return [a[0]/l,a[1]/l,a[2]/l];},
+  ang:(a,b)=>Math.acos(Math.max(-1,Math.min(1,V3.dot(V3.norm(a),V3.norm(b)))))*R2D};
+function calc3D(W, side) {
+  const P = i => [W[i].x, W[i].y, W[i].z], avg = (...ids) => V3.mul(ids.map(P).reduce(V3.add), 1/ids.length);
+  const {sub, dot, cross, norm, mul} = V3, up = [0,-1,0];
+  const ms = avg(11,12), mh = avg(23,24), me = avg(7,8);
+  const lat = norm(sub(avg(12,24), avg(11,23))); // ไปทางขวาของคน
+  let fw = norm(cross(up, lat)); if (dot(sub(P(0), ms), fw) < 0) fw = mul(fw, -1);
+  const latH = norm(cross(fw, up));
+  const T = sub(ms, mh), Ut = norm(T);
+  const Ft = norm(sub(fw, mul(Ut, dot(fw, Ut)))); let Lt = norm(cross(Ut, Ft)); if (dot(Lt, lat) < 0) Lt = mul(Lt, -1);
+  const I = side === 'R' ? {sh:12,el:14,wr:16,pi:18,ix:20,hip:24,kn:26,an:28} : {sh:11,el:13,wr:15,pi:17,ix:19,hip:23,kn:25,an:27};
+  const H = sub(me, ms), A = sub(P(I.el), P(I.sh)), down = mul(Ut, -1), out = side === 'R' ? Lt : mul(Lt, -1);
+  const fore = sub(P(I.wr), P(I.el)), hand = sub(avg(I.pi, I.ix), P(I.wr));
+  const a = {
+    trunk: Math.atan2(dot(T, fw), dot(T, up)) * R2D,
+    neck: Math.atan2(dot(H, Ft), dot(H, Ut)) * R2D,
+    upperArm: Math.atan2(dot(A, Ft), dot(A, down)) * R2D,
+    elbow: V3.ang(A, fore), wrist: Math.min(90, V3.ang(fore, hand)),
+    knee: V3.ang(sub(P(I.kn), P(I.hip)), sub(P(I.an), P(I.kn)))
+  };
+  for (const k in a) a[k] = Math.round(a[k]);
+  const f3 = {trunkSide: Math.round(Math.abs(Math.atan2(dot(T, latH), dot(T, up)) * R2D)), neckSide: Math.round(Math.abs(Math.atan2(dot(H, Lt), dot(H, Ut)) * R2D)),
+    abd: Math.round(Math.max(0, Math.asin(Math.max(-1, Math.min(1, dot(norm(A), out)))) * R2D))};
+  return {ang: a, f3};
+}
+function lmToView(v, L) {
+  const W = v.img.width, H = v.img.height, q = i => ({x: L[i].x*W, y: L[i].y*H});
+  v.manual = false; v.fixed = null;
+  if (v.type === 'auto') { // แยกภาพด้านหน้า/ด้านข้างจากความกว้างไหล่เทียบความยาวลำตัว
+    const sw = Math.hypot((L[11].x-L[12].x)*W, (L[11].y-L[12].y)*H), tl = Math.hypot(((L[11].x+L[12].x)-(L[23].x+L[24].x))/2*W, ((L[11].y+L[12].y)-(L[23].y+L[24].y))/2*H);
+    if (sw / tl > 0.5) v.type = 'F';
+    else { const vis = ids => ids.reduce((s, i) => s + (L[i].visibility || 0), 0); v.type = vis([11,13,15,23,25,27]) >= vis([12,14,16,24,26,28]) ? 'L' : 'R'; }
+  }
+  if (v.type === 'F') { v.pts = {earL:q(7), earR:q(8), shL:q(11), shR:q(12), elL:q(13), elR:q(14), hipL:q(23), hipR:q(24)}; return; }
+  const I = v.type[0] === 'R' ? [8,12,14,16,18,20,24,26,28] : [7,11,13,15,17,19,23,25,27], pi = q(I[4]), ix = q(I[5]);
+  v.pts = {ear:q(I[0]), shoulder:q(I[1]), elbow:q(I[2]), wrist:q(I[3]), hand:{x:(pi.x+ix.x)/2, y:(pi.y+ix.y)/2}, hip:q(I[6]), knee:q(I[7]), ankle:q(I[8])};
+  v.facing = L[0].x*W > v.pts.ear.x ? 1 : -1;
+}
+function computeView(v) {
+  if (!ready(v)) return;
+  if (v.type === 'F') { v.front = calcFront(v.pts); v.f3 = null; }
+  else if (is3(v)) { if (v.wlm) { const r = calc3D(v.wlm, v.type[0]); v.ang = r.ang; v.f3 = r.f3; } else { v.ang = null; v.f3 = null; } v.front = null; }
+  else { v.ang = calcAngles(v.pts, v.facing || 1); v.front = null; v.f3 = null; }
+}
+function refreshActive() {
+  const v = V();
+  if (isSide(v) && v.ang) { ang = {...v.ang}; facing = v.facing || 1; syncAngles(); }
+  setFlip(); update();
+}
+const setFlip = () => { const v = V(); $('flip').hidden = !!v && (!!v.live || !!v.rec || !isSide(v) || is3(v)); $('flip').textContent = 'หันหน้า: ' + ((isSide(v) ? v.facing : facing) > 0 ? 'ขวา' : 'ซ้าย'); };
+
+// ---------- pose model: MediaPipe Tasks Vision PoseLandmarker (ไฟล์ทั้งหมดอยู่ในโฟลเดอร์ mediapipe/)
+const MODELS = {lite: 'เร็ว (lite)', full: 'มาตรฐาน (full)', heavy: 'แม่นยำสูง (heavy)'};
+const MP_VERSION = '1.3.0'; // รุ่นของ mediapipe/vision_bundle.js และ wasm แก้พร้อมกันเมื่อเปลี่ยนไฟล์
+const MAX_POSES = 3;
+const isMobile = () => !!navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+let modelKey = isMobile() ? 'lite' : 'full';
+try { const k = localStorage.getItem('ergoModel'); if (MODELS[k]) modelKey = k; } catch (e) {}
+let delegate = null, fileset = null, tsLast = 0;
+const modelBytes = {}, landmarkers = {};
+async function loadModel(key) {
+  if (modelBytes[key]) return modelBytes[key];
+  const r = await fetch(`mediapipe/models/pose_landmarker_${key}.task`); if (!r.ok) throw new Error('model ' + key);
+  const total = +r.headers.get('Content-Length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length;
+    setStatus(`กำลังโหลดโมเดล AI ${MODELS[key]} ${(got/1048576).toFixed(1)}${total ? ' / ' + (total/1048576).toFixed(1) : ''} MB`); }
+  return modelBytes[key] = new Uint8Array(await new Blob(parts).arrayBuffer());
+}
+async function loadVision() {
+  if (!window.Vision) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'mediapipe/vision_bundle.js'; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+  return fileset || (fileset = await window.Vision.FilesetResolver.forVisionTasks('mediapipe/wasm'));
+}
+// ตัวตรวจจับแยกตามโมเดลและ runningMode (IMAGE = รูปนิ่ง, VIDEO = วิดีโอ/กล้องสด); ใช้ GPU ถ้าได้ ไม่ได้ใช้ CPU
+async function getLandmarker(mode) {
+  const id = `${modelKey}|${mode}`; if (landmarkers[id]) return landmarkers[id];
+  const gl = document.createElement('canvas'); if (!gl.getContext('webgl2') && !gl.getContext('webgl')) throw new Error('nowebgl');
+  const files = await loadVision(), bytes = await loadModel(modelKey);
+  setStatus('กำลังเตรียมโมเดล ...');
+  const make = d => window.Vision.PoseLandmarker.createFromOptions(files, {baseOptions: {modelAssetBuffer: bytes.slice(), delegate: d}, runningMode: mode, numPoses: MAX_POSES,
+    minPoseDetectionConfidence: .5, minPosePresenceConfidence: .5, minTrackingConfidence: .5});
+  if (delegate !== 'CPU') {
+    try { if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no webgl2'); const l = await make('GPU'); delegate = 'GPU'; return landmarkers[id] = l; }
+    catch (e) { console.warn('GPU delegate ใช้ไม่ได้ ใช้ CPU แทน', e); delegate = 'CPU'; }
+  }
+  return landmarkers[id] = await make('CPU').catch(() => make('CPU')); // โหลดไฟล์ wasm พลาดชั่วคราว: ลองอีกครั้ง
+}
+function closeLandmarkers(only) { for (const k in landmarkers) if (!only || k.endsWith(only)) { try { landmarkers[k].close(); } catch (e) {} delete landmarkers[k]; } }
+let poseQueue = Promise.resolve(); // ส่งเข้าโมเดลทีละเฟรมเสมอ
+const queued = fn => { const job = poseQueue.then(fn); poseQueue = job.catch(() => {}); return job; };
+const loadPose = (mode = 'IMAGE') => queued(() => getLandmarker(mode));
+// ตัดกรอบที่ซ้อนกันเกือบทั้งหมด (คนเดียวกันถูกจับสองครั้ง) แล้วเรียงซ้ายไปขวา
+function toPeople(res) {
+  const plain = a => a.map(p => ({x: p.x, y: p.y, z: p.z, visibility: p.visibility}));
+  const list = (res.landmarks || []).map((lm, i) => ({lm: plain(lm), wlm: res.worldLandmarks && res.worldLandmarks[i] ? plain(res.worldLandmarks[i]) : null}));
+  const box = p => { const xs = p.lm.map(q => q.x), ys = p.lm.map(q => q.y); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  const iou = (a, b) => { const A = box(a), B = box(b), w = Math.max(0, Math.min(A[2], B[2]) - Math.max(A[0], B[0])), h = Math.max(0, Math.min(A[3], B[3]) - Math.max(A[1], B[1])), i = w * h; return i / ((A[2]-A[0])*(A[3]-A[1]) + (B[2]-B[0])*(B[3]-B[1]) - i || 1); };
+  const kept = []; list.forEach(p => { if (!kept.some(k => iou(k, p) > .7)) kept.push(p); });
+  return kept.sort((a, b) => box(a)[0] + box(a)[2] - box(b)[0] - box(b)[2]);
+}
+function detectNow(src, mode) {
+  return getLandmarker(mode).then(l => {
+    const res = mode === 'VIDEO' ? l.detectForVideo(src, tsLast = Math.max(tsLast + 1, Math.round(performance.now()))) : l.detect(src);
+    const people = toPeople(res);
+    return people.length ? {lm: people[0].lm, wlm: people[0].wlm, people} : null;
+  });
+}
+// คืนรูปแบบเดิม {lm, wlm} (คนแรก) พร้อม people ทุกคนที่พบ
+const runPose = (src, mode = 'IMAGE') => queued(() => detectNow(src, mode).catch(e => {
+  if (delegate !== 'GPU') throw e;
+  console.warn('GPU ตรวจจับล้มเหลว ลองใหม่ด้วย CPU', e); delegate = 'CPU'; closeLandmarkers(); return detectNow(src, mode);
+}));
+
+// ---------- หลายคนในภาพ
+// ตำแหน่ง (กลางลำตัว) และขนาดของคน เป็นพิกเซล ใช้ติดตามคนเดิมในวิดีโอ/กล้องสด
+function personAt(lm, img) {
+  const W = img.width, H = img.height, p = i => ({x: lm[i].x * W, y: lm[i].y * H}), mid = (a, b) => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2});
+  const s = mid(p(11), p(12)), h = mid(p(23), p(24));
+  return {x: (s.x + h.x) / 2, y: (s.y + h.y) / 2, size: Math.max(Math.hypot(s.x - h.x, s.y - h.y), Math.hypot(p(11).x - p(12).x, p(11).y - p(12).y), H * .05)};
+}
+// คนที่ใกล้ตำแหน่งเดิมที่สุด; ไกลเกินเกณฑ์ = ถือว่าไม่พบ (ไม่กระโดดไปจับคนอื่น)
+function trackPerson(people, last, gap, img) {
+  let best = null, d = Infinity;
+  for (const p of people) { const c = personAt(p.lm, img), k = Math.hypot(c.x - last.x, c.y - last.y); if (k < d) { d = k; best = {p, c}; } }
+  return best && d <= last.size * QC.track * (1 + Math.min(gap, 2)) ? best : null;
+}
+function personBox(p, img) {
+  const q = p.lm.filter(a => (a.visibility ?? 0) >= QC.minVis), a = q.length > 3 ? q : p.lm, xs = a.map(k => k.x * img.width), ys = a.map(k => k.y * img.height), pad = img.width * .01;
+  return {x: Math.min(...xs) - pad, y: Math.min(...ys) - pad, w: Math.max(...xs) - Math.min(...xs) + pad * 2, h: Math.max(...ys) - Math.min(...ys) + pad * 2};
+}
+const blank = v => { v.lm = null; v.wlm = null; v.pts = null; v.ang = null; v.front = null; v.f3 = null; };
+function usePerson(v, p) { blank(v); v.pick = false; v.lm = p.lm; v.wlm = p.wlm; lmToView(v, p.lm); computeView(v); }
+function askPerson(v, people) { blank(v); v.manual = false; v.people = people; v.pick = true; v.multi = true; }
+function renderPick() {
+  const v = V(), on = !!(v && v.pick);
+  $('pickRow').hidden = !on;
+  const n = on ? v.people.length : 0;
+  if ($('pickRow').dataset.n !== String(n)) { // ไม่สร้างปุ่มใหม่ทุกเฟรมของกล้องสด
+    $('pickRow').dataset.n = n;
+    $('pickRow').innerHTML = on ? `<b>พบ ${n} คน แตะคนที่จะประเมินบนภาพ หรือกด:</b>` + Array.from({length: n}, (_, i) => `<button type="button" data-person="${i}">คนที่ ${i + 1}</button>`).join('') : '';
+  }
+  $('repick').hidden = !(v && !v.pick && !v.rec && (v.live ? cam && cam.chosen : v.video ? v.pickSrc : v.people && v.people.length > 1));
+  if (v && v.live) $('repick').disabled = false;
+}
+function drawPeople(v) {
+  const s = Math.max(cv.width, cv.height) / 700;
+  v.people.forEach((p, i) => {
+    const b = personBox(p, v.img);
+    ctx.lineWidth = 4 * s; ctx.strokeStyle = '#fff'; ctx.strokeRect(b.x, b.y, b.w, b.h); ctx.lineWidth = 2 * s; ctx.strokeStyle = css('--m'); ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = 'rgba(16,19,26,.85)'; ctx.fillRect(b.x, b.y, 62 * s, 26 * s); ctx.fillStyle = '#fff'; ctx.font = `600 ${17 * s}px "IBM Plex Sans Thai",sans-serif`; ctx.fillText(`คนที่ ${i + 1}`, b.x + 6 * s, b.y + 19 * s);
+  });
+}
+async function choosePerson(i) {
+  const v = V(); if (!v || !v.pick || (busy && !v.live) || !v.people[i]) return;
+  const p = v.people[i];
+  if (v.live) {
+    if (!cam) return;
+    cam.chosen = true; cam.target = personAt(p.lm, v.img); cam.seen = performance.now(); cam.buf = []; cam.holds = {};
+    usePerson(v, p); refreshActive(); setStatus('เลือกคนแล้ว ระบบติดตามคนเดิมด้วยตำแหน่ง ถ้าหลุดให้กด "เปลี่ยนคนที่ประเมิน"'); return;
+  }
+  if (v.video) v.pickSrc = {t: v.t || 0, people: v.people}; // ไว้กด "เปลี่ยนคน" ภายหลัง
+  usePerson(v, p);
+  if (v.video) {
+    v.anchor = {t: v.t || 0, c: personAt(p.lm, v.img)};
+    if (v.raw) { await finishClip(v); return; }
+    v.frames = []; v.selFrame = -1; v.qcCache = null;
+  }
+  makeThumb(v); refreshActive();
+  setStatus(`เลือกคนที่ ${i + 1} แล้ว · ตรวจว่าโครงกระดูกอยู่บนคนที่ต้องการ${v.video ? ' · กด <b>วิเคราะห์คลิป</b> เพื่อหาท่าแย่ที่สุด' : ''}`);
+}
+$('pickRow').onclick = e => { const b = e.target.closest('[data-person]'); if (b) choosePerson(+b.dataset.person); };
+$('repick').onclick = async () => {
+  const v = V(); if (!v || (busy && !v.live)) return;
+  if (v.live) { if (cam) { cam.chosen = false; cam.target = null; } return; }
+  if (v.video) { // กลับไปเฟรมที่เลือกคนไว้ ใช้ผลตรวจเดิมของทั้งคลิปได้โดยไม่ต้องรัน AI ใหม่
+    if (!v.pickSrc) return;
+    await seekView(v, v.pickSrc.t); askPerson(v, v.pickSrc.people); v.anchor = null; v.frames = []; v.selFrame = -1; v.qcCache = null; v.raw = v.rawAll || null;
+  } else { if (!v.people) return; askPerson(v, v.people); }
+  refreshActive();
+};
+$('modelSel').value = modelKey;
+$('modelSel').onchange = () => {
+  modelKey = $('modelSel').value; try { localStorage.setItem('ergoModel', modelKey); } catch (e) {}
+  queued(() => closeLandmarkers());
+  setStatus(`เปลี่ยนเป็นโมเดล ${MODELS[modelKey]} มีผลกับการตรวจครั้งต่อไป · ภาพที่ใส่แล้วให้กด "หาข้อต่อในภาพนี้" หรือวิเคราะห์คลิปใหม่`);
+};
+// โมเดลที่ใช้จริงในการประเมินนี้ (บันทึกลงรายงานและประวัติ)
+function modelText() {
+  if (!views.length) return histModel || 'ไม่ได้ใช้ AI (กรอกมุมเอง)';
+  const name = x => `${MODELS[x.key]} · ${x.delegate} · Tasks Vision ${x.lib}`;
+  // คลิป: v.clipModel = โมเดลที่วิเคราะห์ทั้งคลิป ส่วน v.model/v.manual เป็นของเฟรมที่แสดงอยู่เท่านั้น
+  const used = [...new Set(views.flatMap(v => {
+    const clip = v.video && v.frames.length ? v.clipModel : null, own = v.model ? name(v.model) : null;
+    if (!clip) return own ? [own] : [];
+    const out = [name(clip)];
+    if (v.manual) out.push('เฟรมที่แสดงวางจุดเอง');
+    else if (own && own !== out[0]) out.push(`เฟรมที่แสดงตรวจใหม่ด้วย ${own}`);
+    return out;
+  }))];
+  return used.length ? used.join(', ') : 'ไม่ได้ใช้ AI (วางจุดเอง)';
+}
+// ความละเอียดของภาพ/เฟรมที่ใช้ประเมินจริง (หลังย่อตอนโหลด) และอุปกรณ์ที่รันโมเดล
+function resText() {
+  if (!views.length) return (histImg && histImg.res) || '-';
+  const list = views.map((v, i) => v.img ? `${views.length > 1 ? `ภาพ ${i + 1}: ` : ''}${v.img.width}×${v.img.height}` : '').filter(Boolean);
+  return list.join(', ') || '-';
+}
+function deviceText() {
+  if (!views.length) return (histImg && histImg.device) || '-';
+  return [...new Set(views.flatMap(v => [v.video && v.frames.length ? v.clipModel : null, v.model]).filter(Boolean).map(m => m.delegate))].join(', ') || '-';
+}
+const stamp = v => v.model = {key: modelKey, delegate: delegate || 'CPU', lib: MP_VERSION};
+function setStatus(h) { $('status').innerHTML = h; }
+const lockUI = on => { busy = on; ['pick','detectBtn','clipBtn','manual','vType','clear','setS','setE','modelSel','repick'].forEach(id => $(id).disabled = on); if (!on && V() && (is3(V()) || V().rec)) $('manual').disabled = true; };
+
+// ---------- views strip
+function renderViews() {
+  const sr = new Map(sideResults().map(x => [x.v, x.r]));
+  $('views').innerHTML = views.map((v, i) => {
+    const r = sr.get(v), q = checkQuality(v, method, optsFor(v)), flag = q.some(x => x.level === 'error') ? '<em class="q-error" title="ประเมินไม่ได้">✕</em>' : q.some(x => x.level === 'warn') ? '<em class="q-warn" title="มีข้อควรระวัง">⚠</em>' : '';
+    const badge = flag + (r ? `<b style="--c:var(${LVV[method][r.level]})">${r.score}</b>` : v.type === 'F' && v.front ? `<b style="--c:var(--acc)">หน้า</b>` : isSide(v) || v.type === 'auto' ? '<b style="--c:var(--mut)">–</b>' : '');
+    return `<button class="vw" data-v="${i}" aria-pressed="${i === active}">${v.thumb ? `<img src="${v.thumb}" alt="">` : '<img alt="">'}${badge}<span>ภาพ ${i + 1} · ${v.type === 'auto' ? 'รอตรวจ' : TYPE[v.type]}${v.video ? ' (วิดีโอ)' : v.live ? ' (กล้องสด)' : v.rec ? ' (บันทึกสด)' : ''}</span></button>`;
+  }).join('') + (views.length ? `<button class="vw add" id="addMore">+ เพิ่มภาพ<br>ข้างอื่น / ด้านหน้า</button>` : '');
+  const am = $('addMore'); if (am) am.onclick = () => $('file').click();
+}
+$('views').onclick = e => { const b = e.target.closest('[data-v]'); if (!b || busy) return; selectView(+b.dataset.v); };
+function selectView(i) {
+  if (placing >= 0) placing = -1;
+  active = i; const v = V();
+  $('vType').hidden = !v; if (v) $('vType').value = v.type === 'auto' ? 'L' : v.type;
+  const fromCam = !!(v && (v.live || v.rec));
+  $('clear').hidden = !v || !!v.live; $('manual').disabled = !v || is3(v) || fromCam; $('detectBtn').hidden = !v || fromCam;
+  $('clipBtn').hidden = !(v && v.video); $('vid').classList.toggle('on', !!(v && (v.video || v.rec))); $('vidCtl').hidden = !(v && v.video);
+  if (v && v.video) { $('rS').value = v.range.s.toFixed(1); $('rE').value = v.range.e.toFixed(1); $('scrub').max = v.video.duration.toFixed(2); $('tDur').textContent = v.video.duration.toFixed(1); $('scrub').value = v.t || 0; $('tNow').textContent = (v.t || 0).toFixed(1); }
+  refreshActive();
+}
+function makeThumb(v) { const c = document.createElement('canvas'), s = 160 / Math.max(v.img.width, v.img.height); c.width = Math.round(v.img.width*s); c.height = Math.round(v.img.height*s); c.getContext('2d').drawImage(v.img, 0, 0, c.width, c.height); v.thumb = c.toDataURL('image/jpeg', .7); }
+
+// ---------- load photos / videos
+$('pick').onclick = () => $('file').click();
+$('file').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) addFiles(fs); };
+const fig = $('fig');
+fig.addEventListener('dragover', e => { e.preventDefault(); fig.classList.add('drop'); });
+fig.addEventListener('dragleave', () => fig.classList.remove('drop'));
+fig.addEventListener('drop', e => { e.preventDefault(); fig.classList.remove('drop'); const fs = [...e.dataTransfer.files]; if (fs.length) addFiles(fs); });
+function clearAll() { if (cam) { cam.rec = null; closeCamera(); } views.forEach(v => { if (v.video) URL.revokeObjectURL(v.video.src); }); views = []; active = -1; placing = -1; histQ = null; histModel = null; histImg = null; standingPose = false; selectView(-1); }
+function toCanvas(src, w, h) { const s = Math.min(1, 1280 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w*s); c.height = Math.round(h*s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; }
+const loadImg = file => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(toCanvas(im, im.width, im.height)); im.onerror = no; im.src = URL.createObjectURL(file); });
+const loadVid = file => new Promise((ok, no) => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.onloadeddata = () => ok(v); v.onerror = no; v.src = URL.createObjectURL(file); });
+async function addFiles(files) {
+  if (busy) return; lockUI(true);
+  const added = [];
+  for (const file of files.slice(0, 8)) {
+    try {
+      if (file.type.startsWith('video/')) {
+        const el = await loadVid(file), v = {id: ++vid, type: 'auto', video: el, frames: [], selFrame: -1, t: 0, range: {s: 0, e: el.duration}};
+        views.push(v); await seekView(v, 0); makeThumb(v); added.push(v);
+      } else if (file.type.startsWith('image/')) {
+        const v = {id: ++vid, type: 'auto', img: await loadImg(file)}; makeThumb(v); views.push(v); added.push(v);
+      }
+    } catch (e) { console.warn(e); }
+  }
+  if (!added.length) { setStatus('เปิดไฟล์ไม่ได้ ใช้รูป JPG/PNG หรือวิดีโอ MP4'); lockUI(false); return; }
+  selectView(views.indexOf(added[0]));
+  for (const v of added) await detectView(v, added.length > 1);
+  lockUI(false);
+  selectView(views.indexOf(added[0]));
+  const types = added.map(v => v.type === 'auto' ? (v.pick ? 'รอเลือกคน' : 'ต้องวางจุดเอง') : TYPE[v.type]).join(', ');
+  if (added.some(v => v.pick)) setStatus('มีภาพที่พบหลายคน เลือกภาพนั้นแล้วแตะคนที่จะประเมิน');
+  else setStatus(`เพิ่ม ${added.length} ภาพ: ${types} · ตรวจว่าแต่ละภาพระบุมุมกล้องถูกต้อง (เปลี่ยนได้ที่ช่องเลือกด้านล่างภาพ) · <b>ลากจุดเพื่อแก้ตำแหน่ง</b>${added.some(v => v.video) ? ' · วิดีโอ: กด <b>วิเคราะห์ทั้งคลิป</b> เพื่อหาท่าแย่ที่สุด' : ''}`);
+}
+async function detectView(v, quiet) {
+  try {
+    await loadPose(); if (!quiet) setStatus('กำลังหาข้อต่อ ...'); else setStatus(`กำลังหาข้อต่อ ภาพ ${views.indexOf(v) + 1} ...`);
+    v.people = null; v.pick = false; v.multi = false; v.anchor = null; v.raw = null; v.rawAll = null; v.pickSrc = null;
+    v.aiError = '';
+    const R = await runPose(v.img); if (!R) throw new Error('none');
+    stamp(v);
+    if (R.people.length > 1) askPerson(v, R.people);
+    else usePerson(v, R);
+    return true;
+  } catch (e) {
+    console.warn('pose', e); blank(v); v.model = null;
+    v.aiError = e.message === 'none' ? '' : e.message === 'nowebgl' ? 'เบราว์เซอร์นี้ไม่ได้เปิด WebGL จึงใช้ AI ไม่ได้' : 'โหลดหรือรันโมเดล AI ไม่สำเร็จ';
+    return false;
+  }
+}
+$('detectBtn').onclick = async () => {
+  const v = V(); if (!v || busy) return; lockUI(true);
+  if (v.type !== 'auto' && v.type !== $('vType').value) v.type = $('vType').value;
+  const ok = await detectView(v);
+  lockUI(false); selectView(active);
+  if (ok && v.pick) setStatus(`พบ ${v.people.length} คน แตะเลือกคนที่จะประเมิน`);
+  else if (ok) setStatus(`พบข้อต่อแล้ว (${TYPE[v.type]}) · <b>ลากจุดเพื่อแก้ตำแหน่ง</b> · ตรวจมุมข้อมือด้วยตา`);
+  else { setStatus('ตรวจจับอัตโนมัติไม่สำเร็จ แตะวางจุดเองตามลำดับที่แสดงบนภาพ'); if (!is3(v)) startPlacing(); }
+};
+$('vType').onchange = () => {
+  const v = V(); if (!v) return; const t = $('vType').value;
+  if (cam && v === cam.view) { v.type = t; cam.buf = []; cam.holds = {}; camControls(); setFlip(); return; }
+  if (v.rec) { v.type = t; if (v.auto && isSide(v)) applyFrame(v, worstIndex(v)); else if (v.lm) { v.front = null; v.f3 = null; v.ang = null; lmToView(v, v.lm); computeView(v); } refreshActive(); return; }
+  const wasF = v.type === 'F'; v.type = t;
+  if (v.lm) { lmToView(v, v.lm); computeView(v); }
+  else if (t === 'L3' || t === 'R3') { v.ang = null; v.f3 = null; }
+  else if (wasF !== (t === 'F')) { v.pts = null; v.ang = null; v.front = null; }
+  else computeView(v);
+  refreshActive();
+};
+$('clear').onclick = () => {
+  const v = V(); if (!v || (busy && !v.live)) return;
+  if (v.video) URL.revokeObjectURL(v.video.src);
+  views.splice(active, 1); selectView(views.length ? Math.min(active, views.length - 1) : -1);
+  setStatus(views.length ? 'ลบภาพแล้ว' : 'ลบภาพแล้ว หุ่นแสดงท่าจากมุมที่กรอก');
+};
+
+// ---------- video
+function seekView(v, t) { return new Promise(ok => { const el = v.video; const done = () => { el.removeEventListener('seeked', done); v.img = toCanvas(el, el.videoWidth, el.videoHeight); v.t = t; if (v === V()) $('tNow').textContent = t.toFixed(1); ok(); }; el.addEventListener('seeked', done); el.currentTime = Math.min(t, el.duration - 0.01); }); }
+$('scrub').oninput = async () => {
+  const v = V(); if (busy || !v || !v.video) return; const t = +$('scrub').value; await seekView(v, t);
+  const i = v.frames.findIndex(fr => Math.abs(fr.t - t) < 0.26); v.selFrame = i;
+  v.pick = false; v.people = null; v.raw = null; v.manual = false; v.fixed = null; v.model = v.clipModel || null;
+  if (i >= 0 && v.frames[i].lm) { v.lm = v.frames[i].lm; v.wlm = v.frames[i].wlm; lmToView(v, v.lm); computeView(v); } else { v.pts = null; v.lm = null; v.wlm = null; v.ang = null; }
+  refreshActive();
+};
+$('clipBtn').onclick = async () => {
+  const v = V(); if (!v || !v.video || busy) return;
+  if (v.pick && !v.raw) { setStatus('เลือกคนที่จะประเมินก่อนวิเคราะห์คลิป'); return; }
+  readRange(v); lockUI(true);
+  try {
+    await loadPose('VIDEO'); await queued(() => { closeLandmarkers('VIDEO'); return getLandmarker('VIDEO'); }); // เริ่มการติดตามของโมเดลใหม่ทุกคลิป
+    if (v.type === 'F') v.type = 'auto';
+    const s = v.range.s, e = v.range.e, d = e - s, step = Math.max(0.2, d / 150), raw = []; v.step = step; v.qcCache = null; v.pick = false; v.rawAll = null;
+    v.frames = []; v.selFrame = -1;
+    for (let t = s; t <= e; t += step) { await seekView(v, t); setStatus(`กำลังวิเคราะห์คลิป ${Math.round((t - s) / d * 100)}% ...`); const R = await runPose(v.img, 'VIDEO'); raw.push({t, people: R ? R.people : []}); }
+    if (!raw.some(f => f.people.length)) throw new Error('none');
+    v.clipModel = stamp(v); v.raw = raw;
+    const many = raw.find(f => f.people.length > 1);
+    if (many && !v.anchor) { // หลายคนและยังไม่ได้เลือก: ให้เลือกจากเฟรมแรกที่พบหลายคน
+      await seekView(v, many.t); askPerson(v, many.people); lockUI(false); refreshActive();
+      setStatus(`พบ ${many.people.length} คนในคลิป แตะคนที่จะประเมิน แล้วระบบจะสรุปผลของคนนั้น`); return;
+    }
+    lockUI(false); await finishClip(v);
+  } catch (err) { console.warn(err); v.raw = null; lockUI(false); setStatus('ไม่พบคนในช่วงที่เลือก ลองคลิปที่เห็นทั้งตัว'); }
+};
+// แปลงผลทุกเฟรมให้เหลือคนเดียว แล้วหาเฟรมท่าแย่สุด
+async function finishClip(v) {
+  const raw = v.raw; if (!raw) return; v.raw = null; v.rawAll = raw;
+  const frame = (t, p) => ({t, lm: p ? p.lm : null, wlm: p ? p.wlm : null});
+  if (v.anchor) { // ติดตามคนที่เลือกไปข้างหน้าและย้อนหลังจากเฟรมที่เลือก
+    v.multi = true;
+    const out = new Array(raw.length), k = raw.reduce((b, f, i) => Math.abs(f.t - v.anchor.t) < Math.abs(raw[b].t - v.anchor.t) ? i : b, 0);
+    const walk = (from, dir) => { let last = v.anchor.c, lastT = v.anchor.t;
+      for (let i = from; i >= 0 && i < raw.length; i += dir) {
+        const hit = trackPerson(raw[i].people, last, Math.max(0, Math.abs(raw[i].t - lastT) - v.step), v.img);
+        if (hit) { last = hit.c; lastT = raw[i].t; }
+        out[i] = frame(raw[i].t, hit && hit.p);
+      } };
+    walk(k, 1); walk(k - 1, -1); v.frames = out;
+  } else v.frames = raw.map(f => frame(f.t, f.people[0]));
+  v.pick = false; v.people = null; v.qcCache = null;
+  const first = v.frames.find(f => f.lm); if (!first) { v.frames = []; refreshActive(); setStatus('ติดตามคนที่เลือกไม่ได้ ลองเลือกจากเฟรมอื่น'); return; }
+  if (v.type === 'auto' || v.type === 'F') { v.type = 'auto'; await seekView(v, first.t); lmToView(v, first.lm); if (v.type === 'F') v.type = 'L'; $('vType').value = v.type; } // คลิปวัดมุมจากด้านข้าง
+  scoreFrames(v);
+  const worst = v.frames.reduce((b, f, i) => f.sc > (b < 0 ? -1 : v.frames[b].sc) ? i : b, -1);
+  await gotoFrame(v, worst < 0 ? v.frames.indexOf(first) : worst); makeThumb(v); renderViews();
+  const miss = v.frames.filter(f => !f.lm).length;
+  setStatus(`วิเคราะห์ช่วง ${v.range.s.toFixed(1)}–${v.range.e.toFixed(1)} วิ (${v.frames.length} เฟรม${miss ? `, วัดไม่ได้ ${Math.round(miss / v.frames.length * 100)}%` : ''}) · แสดง<b>เฟรมที่คะแนนสูงสุด</b> · ดูกราฟและตารางเวลาเสี่ยงด้านล่าง`);
+}
+function readRange(v) {
+  const d = v.video.duration; let s = Math.max(0, Math.min(d, +$('rS').value || 0)), e = Math.max(0, Math.min(d, +$('rE').value || d));
+  if (e - s < 0.5) { s = 0; e = d; }
+  v.range = {s, e}; $('rS').value = s.toFixed(1); $('rE').value = e.toFixed(1);
+}
+$('setS').onclick = () => { const v = V(); if (v && v.video) { $('rS').value = (v.t || 0).toFixed(1); readRange(v); } };
+$('setE').onclick = () => { const v = V(); if (v && v.video) { $('rE').value = (v.t || 0).toFixed(1); readRange(v); } };
+['rS','rE'].forEach(id => $(id).addEventListener('change', () => { const v = V(); if (v && v.video) readRange(v); }));
+async function gotoFrame(v, i) { const fr = v.frames[i]; if (!fr) return; if (v.rec) { v.auto = false; applyFrame(v, i); refreshActive(); return; } v.selFrame = i; $('scrub').value = fr.t; await seekView(v, fr.t); v.lm = fr.lm; v.wlm = fr.wlm; v.manual = false; v.fixed = null; v.model = v.clipModel || null; if (fr.lm) { lmToView(v, v.lm); computeView(v); } else { v.pts = null; v.ang = null; v.front = null; v.f3 = null; } refreshActive(); }
+function scoreFrames(v) {
+  v.frames.forEach(f => {
+    if (!f.lm || (is3(v) && !f.wlm) || qcMissing(f.lm, v.type, method).length) { f.sc = -1; f.lv = -1; f.a = null; return; }
+    const tmp = {img: v.img, type: v.type}; lmToView(tmp, f.lm);
+    if (is3(v)) { const r3 = calc3D(f.wlm, v.type[0]); f.a = r3.ang; tmp.f3 = r3.f3; } else f.a = calcAngles(tmp.pts, tmp.facing);
+    const r = score(f.a, optsFor(tmp)); f.sc = r.score; f.lv = r.level;
+  });
+}
+// ช่วงมุมเสี่ยงตามขอบเขตคะแนนของ RULA/REBA
+const EXPO = [
+  {t:'ลำตัวก้มเกิน 20°', f:a => a.trunk > 20}, {t:'ลำตัวก้มเกิน 60°', f:a => a.trunk > 60},
+  {t:'คอก้มเกิน 20° หรือเงย', f:a => a.neck > 20 || a.neck < -Ergo.N},
+  {t:'ต้นแขนยกเกิน 45°', f:a => a.upperArm > 45}, {t:'ต้นแขนยกเกิน 90°', f:a => a.upperArm > 90},
+  {t:'ข้อมือกระดกเกิน 15°', f:a => a.wrist > 15},
+  {t:'งอเข่าเกิน 60° (REBA)', f:a => a.knee > 60, m:'reba'}
+];
+function clipStats(v) {
+  const valid = v.frames.filter(f => f.a), dt = v.step || 0.25, rows = [];
+  // คลิป: ทุกเฟรมห่างเท่ากัน (นับเป็นเฟรม) · บันทึกสด: ห่างไม่เท่ากัน ใช้เวลาจริงถึงเฟรมถัดไป
+  const unit = v.rec ? 1 : dt, F = v.frames;
+  const w = new Map(F.map((f, i) => [f, v.rec ? Math.min(GAP, Math.max(0, (i + 1 < F.length ? F[i + 1].t : v.rec.end) - f.t)) : 1]));
+  const total = valid.reduce((s, f) => s + w.get(f), 0);
+  for (const x of EXPO) {
+    if (x.m && x.m !== method) continue;
+    let n = 0, run = 0, best = 0;
+    F.forEach((f, i) => { if (v.rec && i && f.t - F[i - 1].t > GAP) run = 0; if (f.a && x.f(f.a)) { n += w.get(f); run += w.get(f); best = Math.max(best, run); } else run = 0; });
+    rows.push({t: x.t, pct: total ? n / total * 100 : 0, sec: n * unit, hold: best * unit});
+  }
+  const lv = {}; valid.forEach(f => lv[f.lv] = (lv[f.lv] || 0) + w.get(f));
+  return {valid: valid.length, total: v.frames.length, weight: total || 1, dt, rows, lv, max: valid.length ? Math.max(...valid.map(f => f.sc)) : null};
+}
+function renderTimeline() {
+  const v = V();
+  if (!v || !(v.video || v.rec) || !v.frames.length || !isSide(v)) { $('tl').innerHTML = ''; $('tlsum').innerHTML = ''; $('clipMore').hidden = true; return; }
+  if (busy) return;
+  scoreFrames(v);
+  const mx = method === 'rula' ? 7 : 15, st = clipStats(v);
+  $('tl').style.gap = v.frames.length > 200 ? '0' : '1px';
+  $('tl').innerHTML = v.frames.map((f, i) => `<i role="listitem" data-i="${i}" class="${i === v.selFrame ? 'sel' : ''}${f.sc < 0 ? ' na' : ''}" title="${f.t.toFixed(1)} วิ · ${f.sc < 0 ? 'วัดไม่ได้' : 'คะแนน ' + f.sc}" style="height:${f.sc < 0 ? 100 : Math.max(8, f.sc / mx * 100)}%${f.sc < 0 ? '' : `;--c:var(${LVV[method][f.lv]})`}"></i>`).join('');
+  const names = method === 'rula' ? ['ระดับ 1','ระดับ 2','ระดับ 3','ระดับ 4'] : ['เล็กน้อย','ต่ำ','ปานกลาง','สูง','สูงมาก'];
+  $('tlsum').innerHTML = st.valid ? `<b>ท่าแย่สุด ${st.max}</b>` + names.map((n, l) => st.lv[l] ? `<span style="--c:var(${LVV[method][l]})">${n} ${Math.round(st.lv[l] / st.weight * 100)}%</span>` : '').join('') + (st.valid < st.total ? `<span class="na">วัดไม่ได้ ${Math.round((st.total - st.valid) / st.total * 100)}%</span>` : '') : '';
+  $('clipMore').hidden = !st.valid;
+  $('expo').innerHTML = `<h3 style="margin-top:6px">เวลาที่อยู่ในท่าเสี่ยง</h3><div class="scroll"><table><tr><th>ท่า</th><th>% ของเวลา</th><th>รวม (วิ)</th><th>ค้างต่อเนื่องนานสุด</th></tr>` +
+    st.rows.map(r => `<tr><td>${r.t}</td><td>${Math.round(r.pct)}%</td><td>${r.sec.toFixed(1)}</td><td class="${r.hold >= 60 ? 'warn' : ''}">${r.hold.toFixed(1)} วิ${r.hold >= 60 ? ' · เกิน 1 นาที' : ''}</td></tr>`).join('') +
+    `</table></div><p class="small mut">คิดจาก ${st.valid} เฟรมที่วัดได้ ห่างกัน${v.rec ? 'เฉลี่ย' : 'เฟรมละ'} ${st.dt.toFixed(2)} วินาที · ค้างต่อเนื่องเกิน 1 นาทีเข้าเกณฑ์ "ท่าค้าง" ของ RULA/REBA ให้ติ๊กในขั้นที่ 3 · ตารางนี้เป็นข้อมูลประกอบ ไม่ใช่คะแนน RULA/REBA</p>`;
+  drawChart(v);
+}
+const SER = [{k:'trunk', t:'ลำตัว', c:'--s1'}, {k:'neck', t:'คอ', c:'--s2'}, {k:'upperArm', t:'ต้นแขน', c:'--s3'}, {k:'knee', t:'เข่า', c:'--s4', m:'reba'}];
+function drawChart(v) {
+  const s = $('lc'), W = s.clientWidth, H = s.clientHeight; if (!W || !v || !v.frames.length) return;
+  const ser = SER.filter(x => !x.m || x.m === method), t0 = v.frames[0].t, t1 = v.frames[v.frames.length - 1].t || t0 + 1;
+  const pl = 34, pr = 8, pt = 8, pb = 22, lo = -30, hi = 150;
+  const X = t => pl + (t - t0) / Math.max(0.01, t1 - t0) * (W - pl - pr), Y = a => pt + (hi - Math.max(lo, Math.min(hi, a))) / (hi - lo) * (H - pt - pb);
+  let g = [0, 20, 45, 60, 90].map(a => `<line x1="${pl}" x2="${W - pr}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--line)" ${a ? 'stroke-dasharray="4 4"' : ''}/><text x="${pl - 6}" y="${Y(a) + 4}" text-anchor="end" font-size="11" fill="var(--mut)">${a}°</text>`).join('');
+  g += `<text x="${pl}" y="${H - 6}" font-size="11" fill="var(--mut)">${t0.toFixed(1)} วิ</text><text x="${W - pr}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--mut)">${t1.toFixed(1)} วิ</text>`;
+  for (const x of ser) {
+    let d = '', pen = false;
+    v.frames.forEach(f => { if (f.a) { d += `${pen ? 'L' : 'M'}${X(f.t).toFixed(1)},${Y(f.a[x.k]).toFixed(1)}`; pen = true; } else pen = false; });
+    g += `<path d="${d}" fill="none" stroke="var(${x.c})" stroke-width="2" stroke-linejoin="round"/>`;
+  }
+  const sf = v.frames[v.selFrame]; if (sf) g += `<line x1="${X(sf.t)}" x2="${X(sf.t)}" y1="${pt}" y2="${H - pb}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  s.innerHTML = g;
+  $('lgd').innerHTML = ser.map(x => `<span style="--c:var(${x.c})">${x.t}</span>`).join('') + '<span class="mut" style="--c:transparent">เส้นประ = ขอบเขตคะแนน 20° 45° 60° 90°</span>';
+}
+const lcRO = new ResizeObserver(() => { const v = V(); if (v && v.frames && v.frames.length && !busy) drawChart(v); }); lcRO.observe($('lc'));
+$('lc').addEventListener('click', e => {
+  const v = V(); if (!v || !v.frames || !v.frames.length || busy) return;
+  const r = $('lc').getBoundingClientRect(), t0 = v.frames[0].t, t1 = v.frames[v.frames.length - 1].t, t = t0 + (e.clientX - r.left - 34) / (r.width - 42) * (t1 - t0);
+  let bi = 0; v.frames.forEach((f, i) => { if (Math.abs(f.t - t) < Math.abs(v.frames[bi].t - t)) bi = i; }); gotoFrame(v, bi);
+});
+function clipLines() {
+  return views.filter(v => (v.video || v.rec) && v.frames && v.frames.length && isSide(v)).map(v => {
+    if (!v.frames[0].hasOwnProperty('sc')) scoreFrames(v);
+    const st = clipStats(v); if (!st.valid) return null;
+    const hiLv = method === 'rula' ? [2, 3] : [3, 4], pctHi = Math.round(hiLv.reduce((s, l) => s + (st.lv[l] || 0), 0) / st.weight * 100);
+    const top = st.rows.filter(r => r.pct >= 10).sort((a, b) => b.pct - a.pct).slice(0, 3).map(r => `${r.t} ${Math.round(r.pct)}%`).join(', ');
+    return {v, st, pctHi, text: `${v.rec ? 'บันทึกกล้องสด' : 'คลิป'} ${TYPE[v.type]} ช่วง ${v.range.s.toFixed(1)}–${v.range.e.toFixed(1)} วิ: ท่าแย่สุด ${st.max}, เวลาในระดับ${method === 'rula' ? ' Action level 3–4' : 'ความเสี่ยงสูง–สูงมาก'} ${pctHi}%${top ? ' · ท่าเสี่ยงที่พบบ่อย: ' + top : ''}`};
+  }).filter(Boolean);
+}
+function renderClipSum() {
+  const L = clipLines();
+  $('clipSum').innerHTML = L.length ? '<h3>ผลจากคลิป</h3>' + L.map(x => `<p class="small" style="margin:4px 0">${esc(x.text)}</p>`).join('') + '<p class="small mut">คะแนนหลักใช้ท่าที่แย่ที่สุดตามหลัก RULA/REBA ส่วนสัดส่วนเวลาเป็นข้อมูลประกอบ</p>' : '';
+}
+$('tl').onclick = e => { const el = e.target.closest('[data-i]'), v = V(); if (el && v && !busy) gotoFrame(v, +el.dataset.i); };
+
+// ---------- กล้องสด (realtime)
+// SMOOTH_N, REC_STEP, GAP, REC_MAX เป็นค่าที่แอปกำหนดเอง ไม่ได้อยู่ในต้นฉบับ RULA/REBA
+const SMOOTH_N = 5, REC_STEP = 0.2, GAP = 1, REC_MAX = 600;
+function camError(e) {
+  const n = e && e.name;
+  const why = n === 'Insecure' ? 'หน้าเว็บไม่ได้เปิดผ่าน https หรือ localhost เบราว์เซอร์จึงไม่ให้ใช้กล้อง (เปิดด้วยเลข IP แบบ http ใช้กล้องไม่ได้)'
+    : n === 'NotAllowedError' || n === 'SecurityError' ? 'ไม่ได้รับอนุญาตให้ใช้กล้อง กดไอคอนแม่กุญแจหรือกล้องที่แถบที่อยู่ แล้วเลือกอนุญาต จากนั้นลองใหม่'
+    : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'ไม่พบกล้องในเครื่องนี้ ตรวจว่าเสียบหรือเปิดกล้องแล้ว'
+    : n === 'NotReadableError' || n === 'AbortError' ? 'กล้องถูกโปรแกรมอื่นใช้อยู่ ปิดโปรแกรมประชุมหรือกล้องอื่น แล้วลองใหม่'
+    : n === 'Unsupported' ? 'เบราว์เซอร์นี้ไม่รองรับการเปิดกล้อง ลองใช้ Chrome, Edge หรือ Safari รุ่นใหม่'
+    : 'เกิดข้อผิดพลาด (' + esc(n || e) + ')';
+  return '<b>เปิดกล้องไม่ได้:</b> ' + why;
+}
+const stopTracks = c => { if (c.stream) c.stream.getTracks().forEach(t => t.stop()); c.stream = null; };
+async function attachStream(c, face) {
+  const stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: face}, width: {ideal: 1280}, height: {ideal: 720}}});
+  if (cam !== c) { stream.getTracks().forEach(t => t.stop()); return false; }
+  stopTracks(c); c.stream = stream; c.el.srcObject = stream; await c.el.play();
+  if (stream.getVideoTracks()[0].readyState === 'ended') throw new DOMException('ended', 'NotReadableError');
+  stream.getVideoTracks()[0].onended = () => { if (cam === c && c.stream === stream) { closeCamera(); setStatus('สัญญาณกล้องถูกตัด จึงปิดกล้องแล้ว'); } };
+  return cam === c;
+}
+function camControls() {
+  const c = cam; if (!c) return;
+  const on = !!c.view, rec = !!c.rec;
+  $('camFace').disabled = !on || rec;
+  $('vType').disabled = !on || rec;
+  $('recBtn').disabled = !on || c.view.type === 'F';
+  $('recBtn').textContent = rec ? '■ หยุดบันทึก' : '● เริ่มบันทึก';
+  $('recBtn').title = on && c.view.type === 'F' ? 'บันทึกได้เฉพาะมุมด้านข้างหรือ 3D' : '';
+}
+async function openCamera() {
+  if (busy || cam) return;
+  if (!window.isSecureContext) return setStatus(camError({name: 'Insecure'}));
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return setStatus(camError({name: 'Unsupported'}));
+  lockUI(true); $('camOpen').disabled = $('save').disabled = $('copy').disabled = true;
+  const c = cam = {el: document.createElement('video'), canvas: document.createElement('canvas'), stream: null, view: null, rec: null, buf: [], holds: {}, holdAt: 0, slowAt: 0, fps: 0};
+  c.el.muted = true; c.el.playsInline = true;
+  $('cam').hidden = false; $('camInfo').textContent = ''; $('holds').innerHTML = ''; $('holdAlert').textContent = '';
+  $('camFace').disabled = $('recBtn').disabled = true;
+  setStatus('กำลังขอเปิดกล้อง ...');
+  try { if (!await attachStream(c, $('camFace').value)) return; }
+  catch (e) { if (cam === c) { closeCamera(); setStatus(camError(e)); } return; }
+  try { await queued(() => closeLandmarkers('VIDEO')); await loadPose('VIDEO'); }
+  catch (e) { console.warn(e); if (cam === c) { closeCamera(); setStatus('โหลดโมเดล AI ไม่สำเร็จ จึงปิดกล้องแล้ว ลองโหลดหน้าใหม่'); } return; }
+  if (cam !== c) return;
+  c.view = {id: ++vid, type: $('vType').value, live: true, img: c.canvas, frames: [], selFrame: -1};
+  c.canvas.width = 720; c.canvas.height = 600;
+  views.push(c.view); selectView(views.length - 1);
+  $('live').setAttribute('aria-live', 'off');
+  camControls();
+  setStatus('กล้องสดทำงานอยู่ · เลือกมุมกล้องให้ตรงกับที่ตั้งกล้อง (ภาพไม่กลับซ้ายขวาแบบกระจก) · กด <b>เริ่มบันทึก</b> เพื่อเก็บผล');
+  camLoop(c);
+}
+// ปิด stream และคืนสถานะหน้าจอ (ยังไม่ยุ่งกับรายการภาพ)
+function teardown(c) {
+  cam = null; stopTracks(c); c.el.srcObject = null;
+  $('cam').hidden = true; $('holds').innerHTML = ''; $('holdAlert').textContent = '';
+  $('live').setAttribute('aria-live', 'polite');
+  lockUI(false); $('camOpen').disabled = $('save').disabled = $('copy').disabled = false;
+}
+function closeCamera() {
+  const c = cam; if (!c) return;
+  if (c.rec && finishRecording()) return;
+  teardown(c);
+  const i = views.indexOf(c.view);
+  if (i >= 0) { views.splice(i, 1); selectView(views.length - 1); }
+  setStatus('ปิดกล้องแล้ว');
+}
+async function camLoop(c) {
+  let n = 0, since = performance.now(), errors = 0;
+  while (cam === c) {
+    await new Promise(requestAnimationFrame);
+    const el = c.el;
+    if (cam !== c) break;
+    if (!c.stream || el.readyState < 2 || !el.videoWidth) continue;
+    const s = Math.min(1, 1280 / Math.max(el.videoWidth, el.videoHeight)), w = Math.round(el.videoWidth * s), h = Math.round(el.videoHeight * s);
+    if (c.rec && (w !== c.rec.w || h !== c.rec.h)) { finishRecording(); setStatus('ขนาดภาพจากกล้องเปลี่ยน (เช่น หมุนมือถือ) จึงหยุดบันทึกและสรุปผลให้'); break; }
+    if (c.canvas.width !== w || c.canvas.height !== h) { c.canvas.width = w; c.canvas.height = h; }
+    c.canvas.getContext('2d').drawImage(el, 0, 0, w, h);
+    const at = performance.now();
+    let R;
+    try { R = await runPose(c.canvas, 'VIDEO'); errors = 0; }
+    catch (e) { console.warn(e); if (++errors > 10 && cam === c) { closeCamera(); setStatus('AI หาข้อต่อไม่สำเร็จต่อเนื่อง จึงปิดกล้องแล้ว ลองโหลดหน้าใหม่'); } continue; }
+    if (cam !== c) break;
+    try { liveFrame(c, R, at); } catch (e) { console.warn(e); }
+    n++;
+    const now = performance.now();
+    if (now - since >= 1000) { c.fps = n * 1000 / (now - since); n = 0; since = now; }
+    const secs = c.rec ? Math.floor((now - c.rec.t0) / 1000) : 0;
+    $('camInfo').textContent = `${c.fps ? c.fps.toFixed(1) : '–'} FPS` + (c.rec ? ` · กำลังบันทึก ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : '') + (R ? '' : ' · ไม่พบคนในภาพ');
+    if (c.rec && secs >= REC_MAX) { finishRecording(); setStatus(`บันทึกครบ ${REC_MAX / 60} นาที หยุดและสรุปผลให้แล้ว`); }
+  }
+}
+function liveFrame(c, R, now) {
+  const v = c.view;
+  const people = R ? R.people : [];
+  blank(v); v.pick = false; v.people = null;
+  if (people.length > 1) v.multi = true;
+  let p = null;
+  if (c.target && (c.chosen || c.rec)) { // ติดตามคนเดิม (เลือกไว้ หรือกำลังบันทึก)
+    const hit = trackPerson(people, c.target, (now - c.seen) / 1000, v.img); p = hit && hit.p;
+  } else if (people.length > 1) askPerson(v, people);
+  else p = people[0] || null;
+  if (p) { c.target = personAt(p.lm, v.img); c.seen = now; v.lm = p.lm; v.wlm = p.wlm; lmToView(v, v.lm); computeView(v); stamp(v); }
+  if (c.rec) recordFrame(c, now); // ใช้ค่าดิบ ก่อนทำค่าเฉลี่ย
+  const usable = v.ang && !qcErrors(v, method).length;
+  if (usable) { // ค่าเฉลี่ยเคลื่อนที่ ใช้แสดงผลเท่านั้น
+    c.buf.push(v.ang); if (c.buf.length > SMOOTH_N) c.buf.shift();
+    v.ang = Object.fromEntries(Object.keys(v.ang).map(k => [k, Math.round(c.buf.reduce((s, a) => s + a[k], 0) / c.buf.length)]));
+    ang = {...v.ang}; facing = v.facing || 1; syncAngles();
+  } else c.buf = [];
+  if (!v.thumb && v.lm) makeThumb(v);
+  update();
+  updateHolds(c, usable ? v.ang : null, now);
+}
+function updateHolds(c, a, now) {
+  if (now - c.holdAt > GAP * 1000) c.holds = {};
+  c.holdAt = now;
+  const rows = [], over = [];
+  EXPO.filter(x => !x.m || x.m === method).forEach(x => {
+    if (!a || !x.f(a)) { delete c.holds[x.t]; return; }
+    if (c.holds[x.t] === undefined) c.holds[x.t] = now;
+    const s = (now - c.holds[x.t]) / 1000;
+    if (s > 60) over.push(x.t);
+    if (s >= 1) rows.push(`<div class="${s > 60 ? 'warn' : ''}">${x.t} ต่อเนื่อง ${Math.floor(s)} วิ${s > 60 ? ' · เกิน 1 นาที' : ''}</div>`);
+  });
+  const html = rows.join(''), alert = over.length ? `เข้าเกณฑ์ท่าค้างของ RULA/REBA (เกิน 1 นาที): ${over.join(', ')} · ติ๊กช่องท่าค้างในขั้นที่ 3` : '';
+  if ($('holds').innerHTML !== html) $('holds').innerHTML = html;
+  if ($('holdAlert').textContent !== alert) $('holdAlert').textContent = alert;
+}
+function startRecording() {
+  const c = cam; if (!c || !c.view || c.view.type === 'F') return;
+  if (c.view.pick) { setStatus('พบหลายคน แตะเลือกคนที่จะประเมินก่อนเริ่มบันทึก'); return; }
+  c.view.multi = false;
+  c.view.frames = []; c.view.qcCache = null;
+  c.rec = {t0: performance.now(), w: c.canvas.width, h: c.canvas.height, last: -1, end: 0, best: {rula: {sc: -1}, reba: {sc: -1}}};
+  camControls();
+  setStatus('กำลังบันทึก ... กด <b>หยุดบันทึก</b> เมื่อครบรอบงาน');
+}
+// เก็บทุก ~REC_STEP วินาที และเก็บทันทีเมื่อเจอคะแนนสูงกว่าเดิม (พร้อมภาพ)
+function recordFrame(c, now) {
+  const v = c.view, rec = c.rec, t = Math.max(0, (now - rec.t0) / 1000), f = {t, lm: v.lm, wlm: v.wlm}, tops = [];
+  rec.end = t;
+  if (v.ang) {
+    const o = optsFor(v);
+    for (const m of ['rula', 'reba']) { if (qcMissing(v.lm, v.type, m).length) continue; const sc = score(v.ang, o, m).score; if (sc > rec.best[m].sc) { rec.best[m] = {sc, f}; tops.push(m); } }
+  }
+  if (!tops.length && rec.last >= 0 && t - rec.last < REC_STEP) return;
+  v.frames.push(f); rec.last = t;
+  if (v.lm && !rec.first) rec.first = {f, img: toCanvas(c.canvas, c.canvas.width, c.canvas.height)};
+  if (tops.length) { const shot = toCanvas(c.canvas, c.canvas.width, c.canvas.height); tops.forEach(m => rec.best[m].img = shot); }
+}
+function noShot(w, h) {
+  const k = document.createElement('canvas'); k.width = w; k.height = h;
+  const g = k.getContext('2d'); g.fillStyle = '#2b303a'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff'; g.font = `600 ${Math.round(w / 36)}px "IBM Plex Sans Thai",sans-serif`; g.textAlign = 'center';
+  g.fillText('ไม่ได้เก็บภาพของเฟรมนี้ (แสดงเฉพาะโครงกระดูก)', w / 2, h - w / 24);
+  return k;
+}
+const worstIndex = v => { scoreFrames(v); return v.frames.reduce((b, f, i) => f.sc > (b < 0 ? -1 : v.frames[b].sc) ? i : b, -1); };
+function applyFrame(v, i) {
+  const fr = v.frames[i]; if (!fr) return;
+  v.pick = false;
+  v.selFrame = i; v.img = v.rec.shots.get(fr) || noShot(v.rec.w, v.rec.h);
+  v.lm = fr.lm; v.wlm = fr.wlm; v.pts = null; v.ang = null; v.front = null; v.f3 = null;
+  if (fr.lm) { lmToView(v, fr.lm); computeView(v); }
+}
+function finishRecording() {
+  const c = cam; if (!c || !c.rec) return false;
+  const v = c.view, rec = c.rec; c.rec = null;
+  if (!v.frames.some(f => f.lm && (!is3(v) || f.wlm))) { v.frames = []; camControls(); setStatus('ไม่พบคนระหว่างบันทึก จึงไม่ได้เก็บผล'); return false; }
+  teardown(c);
+  const shots = new Map([rec.first, ...Object.values(rec.best)].filter(b => b && b.f).map(b => [b.f, b.img]));
+  v.live = false; v.rec = {w: rec.w, h: rec.h, end: rec.end, shots};
+  v.range = {s: 0, e: rec.end}; v.step = rec.end / v.frames.length || REC_STEP; v.auto = true;
+  const w = worstIndex(v); applyFrame(v, w < 0 ? v.frames.indexOf(rec.first.f) : w); makeThumb(v);
+  selectView(views.indexOf(v));
+  setStatus(`บันทึก ${rec.end.toFixed(1)} วิ (${v.frames.length} เฟรม) · ปิดกล้องแล้ว · แสดง<b>เฟรมที่คะแนนสูงสุด</b> ตรวจด้วยตาว่าจุดข้อต่อถูกต้อง`);
+  return true;
+}
+// เมื่อเปลี่ยนวิธีหรือปัจจัยปรับ ให้ผลจากการบันทึกสดยังชี้ที่ท่าแย่ที่สุด
+function followWorst() { views.forEach(v => { if (v.rec && v.auto && isSide(v)) applyFrame(v, worstIndex(v)); }); }
+function rescore() { followWorst(); const v = V(); if (v && v.rec && isSide(v) && v.ang) refreshActive(); else update(); }
+$('camOpen').onclick = openCamera;
+$('camClose').onclick = closeCamera;
+$('recBtn').onclick = () => { if (cam && cam.rec) finishRecording(); else startRecording(); };
+$('camFace').onchange = async () => {
+  const c = cam; if (!c || !c.view) return;
+  stopTracks(c); c.buf = []; c.holds = {}; c.target = null; c.chosen = false;
+  try { await attachStream(c, $('camFace').value); }
+  catch (e) { if (cam === c) { closeCamera(); setStatus(camError(e)); } }
+};
+
+// ---------- manual points / drag
+function startPlacing() { const v = V(); if (!v) return; if (is3(v)) { setStatus('โหมด 3D ต้องให้ AI หาข้อต่อ วางจุดเองไม่ได้ เปลี่ยนเป็นภาพด้านข้างถ้าต้องการวางจุดเอง'); return; } if (v.type === 'auto') v.type = $('vType').value; v.pts = {}; v.lm = null; v.ang = null; v.front = null; v.pick = false; v.people = null; v.model = null; v.manual = true; v.fixed = null; placing = 0; update(); }
+$('manual').onclick = () => { if (busy) return; startPlacing(); setStatus('แตะวางจุดตามลำดับที่แสดงบนภาพ'); };
+$('flip').onclick = () => { const v = V(); if (isSide(v)) { v.facing = -(v.facing || 1); computeView(v); refreshActive(); } else { facing = -facing; setFlip(); update(); } };
+const at = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height}; };
+cv.addEventListener('pointerdown', e => {
+  const v = V(); if (!v || (busy && !v.live)) return;
+  if (v.pick) { // แตะเลือกคน: กรอบที่เล็กที่สุดที่ครอบจุดแตะ
+    const q = at(e), hits = v.people.map((p, i) => ({i, b: personBox(p, v.img)})).filter(({b}) => q.x >= b.x && q.x <= b.x + b.w && q.y >= b.y && q.y <= b.y + b.h).sort((a, b) => a.b.w * a.b.h - b.b.w * b.b.h);
+    if (hits.length) choosePerson(hits[0].i);
+    return;
+  }
+  if (is3(v) || v.rec) return; const m = at(e), keys = keysOf(v);
+  if (placing >= 0) {
+    v.pts[keys[placing]] = m; placing++;
+    if (placing === keys.length) { placing = -1; if (isSide(v) && !v.facing) v.facing = v.pts.hand.x > v.pts.shoulder.x ? 1 : -1; computeView(v); refreshActive(); setStatus('วางจุดครบแล้ว ลากจุดเพื่อปรับได้' + (isSide(v) ? ' ตรวจว่าปุ่ม "หันหน้า" ตรงกับทิศที่คนในภาพหัน' : '')); }
+    else update();
+    return;
+  }
+  if (!v.pts) return; const tol = 26 * cv.width / cv.getBoundingClientRect().width;
+  drag = keys.find(k => v.pts[k] && Math.hypot(v.pts[k].x - m.x, v.pts[k].y - m.y) < tol) || null;
+  if (drag) { cv.setPointerCapture(e.pointerId); e.preventDefault(); }
+});
+cv.addEventListener('pointermove', e => { const v = V(); if (drag && v) { v.pts[drag] = at(e); (v.fixed = v.fixed || new Set()).add(drag); computeView(v); refreshActive(); } });
+cv.addEventListener('pointerup', () => drag = null);
+
+// ---------- report, save, history
+function reportText(r, inf) {
+  const sr = sideResults(), F = frontInfo(), st = evalState(), Q = allQuality();
+  if (blocked && sr.length) r = sr.reduce((a, b) => b.r.score > a.r.score ? b : a).r;
+  const none = blocked && !sr.length;
+  return [...(none ? [`ผลการประเมิน ${r.method}: – (ประเมินไม่ได้)`, st.errs.map(e => e.text).join(' · ')]
+      : [`ผลการประเมิน ${r.method}: ${r.score}/${r.max} (${lvName(r)})${Q.some(q => q.level === 'warn') ? ' · ผลนี้มีข้อควรระวัง' : ''}`, r.levelText]),
+    `งาน: ${inf.iTask || '-'} · แผนก: ${inf.iDept || '-'} · ผู้ปฏิบัติงาน: ${inf.iWorker || '-'} · ผู้ประเมิน: ${inf.iAssessor || '-'} · วันที่: ${inf.iDate || '-'}`, '',
+    ...(none ? [] : sr.length ? sr.map(x => `${TYPE[x.v.type]}: ${x.r.score}/${x.r.max} (${lvName(x.r)}) · คอ ${x.v.ang.neck}°, ลำตัว ${x.v.ang.trunk}°, ต้นแขน ${x.v.ang.upperArm}°, งอศอก ${x.v.ang.elbow}°, ข้อมือ ${x.v.ang.wrist}°` + (r.method === 'REBA' ? `, งอเข่า ${x.v.ang.knee}°` : ''))
+      : [`มุม: คอ ${ang.neck}°, ลำตัว ${ang.trunk}°, ต้นแขน ${ang.upperArm}°, งอศอก ${ang.elbow}°, ข้อมือ ${ang.wrist}°` + (r.method === 'REBA' ? `, งอเข่า ${ang.knee}°` : '')]),
+    ...(F ? [`ภาพด้านหน้า: ลำตัวเอียง ${F.trunk}°, คอเอียง ${F.neck}°, กางแขน ซ้าย ${F.abdL}° / ขวา ${F.abdR}°`] : []),
+    ...clipLines().map(x => x.text),
+    ...(none ? [] : ['คะแนนย่อย: ' + Object.keys(r.parts).map(k => `${NAMES[k]} ${r.parts[k]}`).join(', ')]), loadText(opts()),
+    ...(r.method === 'RULA' ? ['สถานีงานนั่ง (ข้อมูลประกอบ ไม่คิดคะแนน): ' + (wsText(wsPicked()).join('; ') || 'ไม่ได้ติ๊กข้อที่พบปัญหา')] : []),
+    'โมเดลตรวจจับท่าทาง: ' + modelText(),
+    'ความละเอียดภาพที่ใช้ประเมิน (พิกเซล): ' + resText() + ' · อุปกรณ์ประมวลผล: ' + deviceText(),
+    '', 'คุณภาพข้อมูล (เกณฑ์ของแอป):', ...(Q.length ? Q.map(q => `- [${QC_ICON[q.level][1]}] ${q.where ? q.where + ': ' : ''}${q.text} (วิธีแก้: ${q.fix})`) : ['- ไม่พบปัญหาจากการตรวจอัตโนมัติ'])].join('\n');
+}
+async function copyOut(txt, ta, msg) {
+  ta.value = txt;
+  try { await navigator.clipboard.writeText(txt); msg.textContent = 'คัดลอกแล้ว'; ta.hidden = true; }
+  catch (e) { ta.hidden = false; ta.select(); msg.textContent = 'คัดลอกจากกล่องด้านล่าง'; }
+}
+$('copy').onclick = () => copyOut(reportText(lastRes, info()) + (blocked ? '' : '\n\nข้อเสนอแนะ:\n' + [...$('recs').querySelectorAll('li')].map(li => '- ' + li.innerText.replace(/\n/g, ': ')).join('\n')), $('rep'), $('saveMsg'));
+const H_KEY = 'ergo2h';
+const loadH = () => { try { return JSON.parse(localStorage.getItem(H_KEY)) || []; } catch (e) { return []; } };
+const storeH = h => { try { localStorage.setItem(H_KEY, JSON.stringify(h)); return true; } catch (e) { return false; } };
+$('save').onclick = () => {
+  const h = loadH(), sr = sideResults();
+  if (!evalState().canSave) return;
+  const items = sr.length ? sr.map(x => ({side: TYPE[x.v.type], ang: {...x.v.ang}, o: optsFor(x.v), r: x.r})) : [{side: '', ang: {...ang}, o: optsFor(), r: lastRes}];
+  const w = items.reduce((a, b) => b.r.score > a.r.score ? b : a);
+  h.unshift({id: Date.now(), at: new Date().toISOString(), method, info: info(), ang: w.ang, o: w.o, score: w.r.score, max: w.r.max, level: w.r.level, parts: w.r.parts, side: w.side, model: modelText(), res: resText(), device: deviceText(),
+    sides: items.map(x => ({side: x.side, score: x.r.score, level: x.r.level})), front: frontInfo(), clips: clipLines().map(x => x.text), thumb: blocked && sr.length ? sr.reduce((a, b) => b.r.score > a.r.score ? b : a).v.thumb : snapshot(), quality: allQuality().map(({go, frame, ...q}) => q)});
+  while (h.length > 40) h.pop();
+  $('saveMsg').textContent = storeH(h) ? 'บันทึกแล้ว ดูได้ที่แท็บประวัติ' + (items.length > 1 ? ` (เก็บ ${items.length} ข้าง ใช้คะแนนข้างที่สูงสุด)` : '') : 'บันทึกไม่ได้: เบราว์เซอร์นี้ไม่อนุญาตให้เก็บข้อมูล หรือพื้นที่เต็ม ลองลบประวัติเก่า';
+};
+$('newA').onclick = () => { clearAll(); ang = {neck:5,trunk:0,upperArm:10,elbow:80,wrist:0,knee:0}; setOpts({legsSupported:1}); ['iTask','iWorker'].forEach(k => $(k).value = ''); syncAngles(); update(); location.hash = 'info'; };
+let picked = [];
+function renderHistory() {
+  const h = loadH();
+  picked = picked.filter(id => h.some(x => x.id === id)); $('cmpBtn').disabled = picked.length !== 2;
+  if (!h.length) { $('hlist').innerHTML = '<p class="mut">ยังไม่มีการบันทึก ทำการประเมินแล้วกด "บันทึกลงประวัติ" ในหน้าผลประเมิน</p>'; return; }
+  $('hlist').innerHTML = h.map(x => `<div class="hi">
+    <input type="checkbox" data-pick="${x.id}" aria-label="เลือกเพื่อเปรียบเทียบ" ${picked.includes(x.id) ? 'checked' : ''}>
+    <img src="${x.thumb && x.thumb.startsWith('data:image/') ? x.thumb : ''}" alt="">
+    <div><div class="t">${esc(x.info.iTask || 'ไม่ระบุงาน')}${(x.quality || []).some(q => q.level === 'warn') ? ' <span class="caution small">⚠ มีข้อควรระวัง</span>' : ''}</div><div class="d">${esc(String(x.method).toUpperCase())} · ${esc(x.info.iDept || '-')} · ${esc(x.info.iDate || x.at.slice(0,10))}${x.sides && x.sides.length > 1 ? ' · ' + x.sides.map(s => esc(s.side) + ' ' + (+s.score)).join(' / ') : x.side ? ' · ' + esc(x.side) : ''}${x.model ? ' · AI: ' + esc(x.model) : ''}${x.res && x.res !== '-' ? ' · ภาพ ' + esc(x.res) : ''}</div></div>
+    <div class="s" style="--c:var(${LVV[x.method][x.level]})">${+x.score}<small>/ ${+x.max}</small></div>
+    <div class="a"><button data-open="${x.id}">เปิด</button><button data-del="${x.id}">ลบ</button></div></div>`).join('');
+}
+$('hlist').onclick = e => {
+  const t = e.target, h = loadH();
+  if (t.dataset.pick) { const id = +t.dataset.pick; picked = t.checked ? [...picked, id].slice(-2) : picked.filter(x => x !== id); renderHistory(); return; }
+  if (t.dataset.del) { const id = +t.dataset.del; if (t.dataset.sure) { storeH(h.filter(x => x.id !== id)); renderHistory(); } else { t.dataset.sure = 1; t.textContent = 'ยืนยันลบ'; } return; }
+  if (t.dataset.open) { const x = h.find(x => x.id === +t.dataset.open); if (!x) return;
+    clearAll(); ang = {...x.ang}; setOpts(x.o); INFO.forEach(k => $(k).value = x.info[k] || ''); syncAngles(); setMethod(x.method); histQ = x.quality || null; histModel = x.model || null; histImg = {res: x.res, device: x.device}; update(); location.hash = 'result'; }
+};
+$('cmpBtn').onclick = () => {
+  const h = loadH(), [a, b] = picked.map(id => h.find(x => x.id === id)).sort((p, q) => p.id - q.id);
+  if (!a || !b) return;
+  if (a.method !== b.method) { $('cmp').innerHTML = '<p class="card">เลือก 2 รายการที่ใช้วิธีเดียวกัน (RULA กับ RULA หรือ REBA กับ REBA)</p>'; return; }
+  const pct = a.score ? Math.round((a.score - b.score) / a.score * 100) : 0, d = (x, y) => x - y > 0 ? '↓ ' + (x - y) : x === y ? '–' : '↑ ' + (y - x);
+  const rows = Object.keys(a.parts).map(k => `<tr><td>${NAMES[k]}</td><td>${+a.parts[k]}</td><td>${+b.parts[k]}</td><td>${d(a.parts[k], b.parts[k])}</td></tr>`).join('');
+  $('cmp').innerHTML = `<div class="card cmp"><h3>ก่อน vs หลังปรับปรุง (${esc(String(a.method).toUpperCase())})</h3>
+    <div class="big"><span class="delta" style="color:var(${pct > 0 ? '--ok' : pct < 0 ? '--bad' : '--mut'})">${pct > 0 ? 'ลดลง ' + pct : pct < 0 ? 'เพิ่มขึ้น ' + (-pct) : 'เท่าเดิม 0'}%</span><span class="mut">คะแนน ${+a.score} → ${+b.score}</span></div>
+    <p class="small mut">ก่อน: ${esc(a.info.iTask || '-')} (${esc(a.info.iDate || a.at.slice(0,10))}) · หลัง: ${esc(b.info.iTask || '-')} (${esc(b.info.iDate || b.at.slice(0,10))}) · ใช้คะแนนข้างที่สูงสุดของแต่ละครั้ง</p>
+    ${[a, b].some(x => (x.quality || []).some(q => q.level === 'warn')) ? '<p class="caution small">⚠ มีรายการที่ผลมีข้อควรระวัง ตรวจคุณภาพข้อมูลก่อนสรุปการเปลี่ยนแปลง</p>' : ''}
+    <div class="scroll"><table><tr><th>ส่วน</th><th>ก่อน</th><th>หลัง</th><th>เปลี่ยน</th></tr>${rows}<tr><td><b>คะแนนสุดท้าย</b></td><td><b>${+a.score}</b></td><td><b>${+b.score}</b></td><td><b>${d(a.score, b.score)}</b></td></tr></table></div></div>`;
+};
+$('csvBtn').onclick = () => {
+  const h = loadH(), q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  const head = ['วันที่','งาน','แผนก','ผู้ปฏิบัติงาน','ผู้ประเมิน','วิธี','ข้างที่สูงสุด','คะแนน','ระดับ','คะแนนแยกข้าง','คอ°','ลำตัว°','ต้นแขน°','งอศอก°','ข้อมือ°','งอเข่า°','มีการยก/ถือ/ดัน/ดึง','น้ำหนัก กก.','สถานีงานนั่ง','โมเดล AI','ความละเอียดภาพ (px)','อุปกรณ์ประมวลผล','คุณภาพข้อมูล'];
+  const lines = h.map(x => [x.info.iDate || x.at.slice(0,10), x.info.iTask, x.info.iDept, x.info.iWorker, x.info.iAssessor, String(x.method).toUpperCase(), x.side, x.score, x.level + 1, (x.sides || []).map(s => s.side + ' ' + s.score).join(' / '), x.ang.neck, x.ang.trunk, x.ang.upperArm, x.ang.elbow, x.ang.wrist, x.ang.knee, ({yes:'มี', no:'ไม่มี'})[x.o.hasLoad] || 'ไม่ได้ระบุ', x.o.loadKg, wsText(x.o.ws).join('; '), x.model || '', x.res || '', x.device || '', (x.quality || []).map(i => (i.where ? i.where + ': ' : '') + i.text).join(' | ')].map(q).join(','));
+  copyOut([head.map(q).join(','), ...lines].join('\n'), $('csv'), $('csvMsg'));
+};
+
+// ---------- persistence of the current draft
+function save() { try { localStorage.setItem('ergo2', JSON.stringify({method, ang, o: opts(), info: info()})); } catch (e) {} }
+try { const s = JSON.parse(localStorage.getItem('ergo2')); if (s) { ang = {...ang, ...s.ang}; setOpts(s.o || {legsSupported:1}); INFO.forEach(k => { if (s.info && s.info[k]) $(k).value = s.info[k]; }); method = s.method || 'rula'; } } catch (e) {}
+if (!$('iDate').value) $('iDate').value = today();
+document.querySelectorAll('[data-qcnote]').forEach(el => el.textContent = qcNote());
+syncAngles(); setMethod(method); selectView(-1); route();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', update);
+new MutationObserver(update).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+if (document.fonts) document.fonts.ready.then(update);
+}
+</script>
+</body>
+</html>

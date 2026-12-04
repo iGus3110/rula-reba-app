@@ -1,0 +1,14 @@
+.claude/settings.local.json
+# ไฟล์ชั่วคราว
+*.tmp
+*.temp
+*.log
+*.bak
+*.backup*
+*~
+Thumbs.db
+.DS_Store
+# MediaPipe รุ่นเก่า ไม่ได้ใช้แล้ว (ประมาณ 25 MB)
+mp/
+# ผลชุดทดสอบหน้าเว็บ
+tests/ui/out/
