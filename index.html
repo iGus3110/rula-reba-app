@@ -44,10 +44,8 @@ body.rula [data-m]:not([data-m~=rula]),body.reba [data-m]:not([data-m~=reba]){di
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar1{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:12px max(4vw,14px) 8px}
 .bar1 h1{font-size:clamp(19px,2.4vw,24px)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;background:var(--card)}
-.seg button{border:0;background:transparent;font-weight:600;min-width:54px;min-height:30px;padding:2px 10px;font-size:13px}
+.mtag{border:1px solid var(--line);border-radius:12px;padding:5px 12px;font-weight:600;font-size:13px;background:var(--card);color:var(--ink);text-decoration:none}
 .mbar{background:var(--m);color:var(--bg);font-weight:600;font-size:14px;text-align:center;padding:3px 10px}
-.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .tabs{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(4vw,14px);overflow-x:auto;scrollbar-width:none}
 .tabs.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
 .tabs a{flex:none;padding:10px 12px 12px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
@@ -57,11 +55,11 @@ body.rula [data-m]:not([data-m~=rula]),body.reba [data-m]:not([data-m~=reba]){di
 <header class="top">
   <div class="bar1">
     <h1>ประเมินท่าทางการทำงาน RULA / REBA</h1>
-    <div class="seg" role="group" aria-label="วิธีประเมิน"><button id="mRULA" aria-pressed="true">RULA</button><button id="mREBA" aria-pressed="false">REBA</button></div>
+    <a class="mtag" href="#mode">◎ เปลี่ยนเครื่องมือ</a>
   </div>
   <div class="mbar" id="mbar" role="status">กำลังประเมินแบบ RULA</div>
   <nav class="tabs" aria-label="ขั้นตอน">
-    <a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#stations"><b>▦</b>สถานีงาน</a><a href="#history"><b>☰</b>ประวัติ</a>
+    <a href="#mode"><b>◎</b>เลือกเครื่องมือ</a><a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#stations"><b>▦</b>สถานีงาน</a><a href="#history"><b>☰</b>ประวัติ</a>
   </nav>
 </header>
 
@@ -78,6 +76,7 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
 .mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-bottom:10px}
 .mcard{display:block;text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:14px;--c1:light-dark(#0b4f8a,#86bcff)}
 .mcard[data-pick=reba]{--c1:light-dark(#6b2fa0,#c9a2ff)}
+.mcard[data-pick=niosh]{--c1:light-dark(#8a4b0b,#ffbe86)}.mcard:disabled{opacity:.6;cursor:not-allowed}
 .mcard b{display:block;font-size:20px;color:var(--c1)}.mcard span{display:block;font-size:14px}
 .mcard[aria-pressed=true]{border-color:var(--c1);background:color-mix(in srgb,var(--c1) 12%,transparent)}
 #help fieldset{margin-bottom:8px}
@@ -90,12 +89,12 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
 <div class="app">
 <main>
 
-<section class="panel" id="p-info">
-  <h2>ข้อมูลงานที่ประเมิน</h2>
-  <h3>เลือกวิธีประเมิน</h3>
+<section class="panel" id="p-mode">
+  <h2>เลือกเครื่องมือประเมิน</h2>
   <div class="mcards" role="group" aria-label="เลือกวิธีประเมิน">
     <button type="button" class="mcard" data-pick="rula" aria-pressed="true"><b>RULA</b><span>งานใช้แขน มือ คอ ขาอยู่กับที่</span><span class="mut">ตัวอย่าง: คอมพิวเตอร์ ประกอบชิ้นงาน เย็บผ้า แคชเชียร์</span></button>
     <button type="button" class="mcard" data-pick="reba" aria-pressed="false"><b>REBA</b><span>งานใช้ทั้งตัว ก้ม ย่อ ยก เคลื่อนที่</span><span class="mut">ตัวอย่าง: ยกกล่อง ก่อสร้าง เคลื่อนย้ายผู้ป่วย</span></button>
+    <button type="button" class="mcard" data-pick="niosh" aria-pressed="false" disabled><b>NIOSH</b><span>งานยกของ: หาน้ำหนักที่ยกได้ปลอดภัย</span><span class="mut">เร็ว ๆ นี้</span></button>
   </div>
   <p id="mPicked" role="status" class="small" style="margin:6px 0 0;min-height:1.2em"></p>
   <button type="button" id="helpBtn" aria-expanded="false" aria-controls="help">ช่วยเลือก</button>
@@ -107,6 +106,11 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
     <button type="button" class="pri" id="helpUse" hidden></button>
     <p class="small mut" style="margin:8px 0 0">คำถามช่วยเลือกเป็นแนวทางของแอป ไม่ใช่เกณฑ์ของ RULA/REBA</p>
   </div>
+  <div class="next"><span></span><a class="btn pri" href="#info">ถัดไป: ข้อมูลงาน →</a></div>
+</section>
+
+<section class="panel" id="p-info">
+  <h2>ข้อมูลงานที่ประเมิน</h2>
   <div class="grid2" style="margin-top:20px">
     <div class="fld"><label for="iTask">ชื่องาน / ขั้นตอนงาน</label><input type="text" id="iTask" placeholder="เช่น ยกกล่องลงพาเลท"></div>
     <div class="fld"><label for="iDept">แผนก / สถานีงาน</label><input type="text" id="iDept" placeholder="เช่น คลังสินค้า ไลน์ 2"></div>
@@ -160,7 +164,7 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
   <h3 style="margin-top:20px">หรือเริ่มจากตัวอย่างท่า</h3>
   <div class="presets" id="presets"></div>
   <p class="small mut">ตัวอย่างท่าเป็นค่าสมมติสำหรับทดลองใช้งาน</p>
-  <div class="next"><span></span><a class="btn pri" href="#photo">ถัดไป: ภาพและมุม →</a></div>
+  <div class="next"><a class="btn" href="#mode">← เลือกเครื่องมือ</a><a class="btn pri" href="#photo">ถัดไป: ภาพและมุม →</a></div>
 </section>
 
 <style>
@@ -729,7 +733,6 @@ INFO.forEach(k => $(k).addEventListener('input', save));
 function setMethod(m) {
   if (m !== method) altOpen = false;
   method = m; document.body.classList.remove('rula','reba'); document.body.classList.add(m);
-  $('mRULA').setAttribute('aria-pressed', m==='rula'); $('mREBA').setAttribute('aria-pressed', m==='reba');
   layoutMethod(m); loadDefault(); rescore();
 }
 const DEF_ANG = {neck:5,trunk:0,upperArm:10,elbow:80,wrist:0,knee:0};
@@ -739,11 +742,8 @@ const inProgress = () => views.length > 0 || !!cam || loadAnswered || $('couplin
 // ผู้ใช้กดสลับวิธีเอง: ถามยืนยันถ้าประเมินค้างอยู่
 function chooseMethod(m) {
   if (m === method) return;
-  const M = m.toUpperCase();
-  if (inProgress() && !confirm(`สลับไปประเมินแบบ ${M}?\nภาพ มุม และข้อมูลยังอยู่ แต่คะแนนจะคิดใหม่ตามเกณฑ์ ${M} และปัจจัยปรับต่างกัน ควรตรวจขั้นที่ 3 อีกครั้ง`)) return;
   histQ = null; setMethod(m);
 }
-$('mRULA').onclick = () => chooseMethod('rula'); $('mREBA').onclick = () => chooseMethod('reba');
 document.querySelectorAll('.mcard').forEach(b => b.onclick = () => chooseMethod(b.dataset.pick));
 $('altBtn').onclick = () => { altOpen = !altOpen; renderAlt(); };
 $('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; $('helpBtn').setAttribute('aria-expanded', !$('help').hidden); };
@@ -757,7 +757,6 @@ $('help').addEventListener('change', () => {
 // กด "ใช้ ..." ในแผงช่วยเลือก: ปิดแผง พากลับไปที่การ์ดที่เลือก และยืนยันสั้น ๆ (คำตอบ 3 ข้อคงไว้)
 function helpUse(m) {
   chooseMethod(m);
-  if (method !== m) return;   // ผู้ใช้กดยกเลิกการสลับวิธี
   $('help').hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false');
   const card = document.querySelector(`.mcard[data-pick="${m}"]`), s = $('mPicked');
   card.scrollIntoView({ block: 'nearest' }); card.focus({ preventScroll: true });
@@ -767,10 +766,10 @@ function helpUse(m) {
   setTimeout(() => document.addEventListener('pointerdown', clear, true));
 }
 // ---------- routing
-const PANELS = ['info','photo','factors','result','stations','history'];
+const PANELS = ['mode','info','photo','factors','result','stations','history'];
 function route() {
   if (joinInvite()) return;
-  let h = location.hash.slice(1); if (!PANELS.includes(h)) h = 'info';
+  let h = location.hash.slice(1); if (!PANELS.includes(h)) h = inProgress() ? 'info' : 'mode'; // เปิดแอปใหม่: เลือกเครื่องมือก่อน, มีงานค้าง: กลับขั้นที่ 1
   PANELS.forEach(p => $('p-'+p).classList.toggle('on', p === h));
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#'+h ? 'page' : 'false'));
   tabsInView();
@@ -2230,7 +2229,7 @@ $('save').onclick = async () => {
   stHint(); autoSync();
 };
 function newAssessment() { clearAll(); ang = {neck:5,trunk:0,upperArm:10,elbow:80,wrist:0,knee:0}; setOpts({legsSupported:1}); ['iTask','iWorker'].forEach(k => $(k).value = ''); syncAngles(); update(); }
-$('newA').onclick = () => { newAssessment(); location.hash = 'info'; };
+$('newA').onclick = () => { newAssessment(); location.hash = 'mode'; };
 
 // ประวัติ
 let picked = [];

@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms)), nl = String.fromCharCode(10);
   const cur = () => document.body.classList.contains('reba') ? 'reba' : 'rula';
   const out = [], say = (n, v) => out.push(n + ': ' + v), fail = n => out.push('FAIL ' + n);
-  localStorage.clear(); $('newA').click(); setMethod('rula'); location.hash = 'info'; await sleep(400);
+  localStorage.clear(); $('newA').click(); setMethod('rula'); location.hash = 'mode'; await sleep(400);
   const run = async (name, ans, want) => {
     if ($('help').hidden) $('helpBtn').click();
     ans.forEach((v, i) => { const r = document.querySelector(`input[name=h${i + 1}][value=${v}]`); r.checked = true; r.dispatchEvent(new Event('change', {bubbles: true})); });

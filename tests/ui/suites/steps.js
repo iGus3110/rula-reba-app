@@ -18,8 +18,8 @@
   say('2 tlsum', txt('tlsum')); say('2 expo', txt('expo')); say('2 clipSum', txt('clipSum')); say('2 bars', $('tl').children.length);
   say('2 vidCtl hidden / vid on', [$('vidCtl').hidden, $('vid').classList.contains('on')]);
   // 3 method switch, bar click, back
-  $('mREBA').click(); await sleep(300); say('3 REBA score', txt('rNum') + ' | ' + txt('tlsum'));
-  $('mRULA').click(); await sleep(200);
+  chooseMethod('reba'); await sleep(300); say('3 REBA score', txt('rNum') + ' | ' + txt('tlsum'));
+  chooseMethod('rula'); await sleep(200);
   $('trunkTwist').click(); await sleep(200); say('3 with twist', txt('rNum') + ' | ' + txt('tlsum')); $('trunkTwist').click();
   $('tl').children[1].click(); await sleep(300); say('3 after bar click score', txt('rNum'));
   [...$('tl').querySelectorAll('i:not(.na)')].reduce((b, e) => parseFloat(e.style.height) > parseFloat(b.style.height) ? e : b).click(); await sleep(300); say('3 back to worst', txt('rNum'));

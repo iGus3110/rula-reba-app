@@ -3,14 +3,14 @@
   const out = [], log = (n, v) => out.push(n + ': ' + v), go = async h => { location.hash = h; await sleep(250); };
   const tags = () => ['rCoup','lCoup','mCoup'].map(i => $(i).offsetParent !== null ? 1 : 0).join('') + ' hidden=' + [$('rCoup').hidden, $('lCoup').hidden].join(',');
   const has = t => [...$('rQc').querySelectorAll('li')].filter(l => l.textContent.includes(t)).map(l => l.className).join(',') || 'none';
-  localStorage.clear(); $('newA').click(); await go('info'); $('mREBA').click(); await sleep(200);
+  localStorage.clear(); $('newA').click(); await go('info'); chooseMethod('reba'); await sleep(200);
   log('unanswered', `coup=${has('การจับ')} ${tags()}`);
   q('input[name=hasLoad][value=yes]').click(); $('loadKg').value = 8; $('loadKg').dispatchEvent(new Event('input')); await sleep(200);
   log('yes+unset', `coup=${has('ยังไม่ประเมินการจับของ')} caution="${$('rCaution').textContent}"`);
   await go('result'); log('tag result', tags()); await go('factors'); log('tag step3', tags()); await go('photo'); log('tag step2', tags());
   $('coupling').value = '1'; $('coupling').dispatchEvent(new Event('input')); await sleep(200); log('set coupling', `coup=${has('การจับ')} ${tags()}`);
   $('coupling').value = ''; $('coupling').dispatchEvent(new Event('input')); q('input[name=hasLoad][value=no]').click(); await sleep(200); log('no', `coup=${has('การจับ')} ${tags()}`);
-  q('input[name=hasLoad][value=yes]').click(); $('mRULA').click(); await sleep(200); log('rula yes', `coup=${has('การจับ')} ${tags()}`);
+  q('input[name=hasLoad][value=yes]').click(); chooseMethod('rula'); await sleep(200); log('rula yes', `coup=${has('การจับ')} ${tags()}`);
   // clip with a gap: person missing from 1.0 to 4.0 s
   const c = document.createElement('canvas'); c.width = 640; c.height = 480; const g = c.getContext('2d'); let i = 0;
   const rec = new MediaRecorder(c.captureStream(30), {mimeType: 'video/webm'}), parts = []; rec.ondataavailable = e => parts.push(e.data); rec.start();

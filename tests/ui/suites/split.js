@@ -10,25 +10,25 @@
   log('rula init', state());
   await go('photo'); log('rula angles', ids('.ang, .grp', $('angles')));
   await go('factors'); log('rula factors', `A=${ids('fieldset', $('gA'))} B=${ids('fieldset', $('gB'))} X=${ids('fieldset', $('gX'))}`);
-  await go('info'); $('mREBA').click(); await sleep(200); log('switch clean', `asks=${asks.length} ${state()}`);
+  await go('info'); chooseMethod('reba'); await sleep(200); log('switch clean', `asks=${asks.length} ${state()}`);
   await go('photo'); log('reba angles', ids('.ang, .grp', $('angles')));
   await go('factors'); log('reba factors', `A=${ids('fieldset', $('gA'))} B=${ids('fieldset', $('gB'))} X=${ids('fieldset', $('gX'))}`);
   await go('info'); q('.mcard[data-pick=rula]').click(); await sleep(200); log('card back', `asks=${asks.length} ${state()}`);
   // help
   $('helpBtn').click(); for (const [n, v] of [['h1','rula'],['h2','rula'],['h3','rula']]) q(`input[name=${n}][value=${v}]`).click(); log('help rula', $('helpOut').textContent);
   q('input[name=h3][value=reba]').click(); log('help mixed', $('helpOut').textContent + ' | ' + $('helpUse').textContent);
-  // confirm on dirty
-  $('n_trunk').value = 30; $('n_trunk').dispatchEvent(new Event('input')); answer = false; $('helpUse').click(); await sleep(150);
-  log('cancel', `asks=${asks.length} ${state()}`); answer = true; $('helpUse').click(); await sleep(150); log('accept', `asks=${asks.length} ${state()}`);
+  // งานค้างอยู่ก็สลับทันที ไม่ถาม (เจ้าของสั่ง 2026-12-07)
+  $('n_trunk').value = 30; $('n_trunk').dispatchEvent(new Event('input')); $('helpUse').click(); await sleep(150);
+  log('dirty switch', `asks=${asks.length} ${state()}`); if (asks.length || !document.body.classList.contains('reba')) log('FAIL', 'switch asked or did not switch');
   q('.mcard[data-pick=reba]').click(); log('same', `asks=${asks.length}`);
-  $('mRULA').click(); await sleep(150);
+  chooseMethod('rula'); await sleep(150);
   // alt
   await go('result'); const before = $('rNum').textContent; $('altBtn').click(); await sleep(200);
   log('alt', `main=${before}/${$('rNum').textContent} reba=${Ergo.reba({neck:5,trunk:30,upperArm:10,elbow:80,wrist:0,knee:0}, {legsSupported:true, coupling:''}).score} :: ${$('alt').textContent.replace(/\s+/g,' ')}`);
   // weight: default and explicit
   await go('info'); log('rula label', [...$('loadBox').querySelectorAll('[data-m=rula]')].map(e => vis(e)).join(','));
   q('input[name=hasLoad][value=yes]').click(); log('yes label', q('label[for=loadKg]').innerText);
-  $('mREBA').click(); await sleep(150); log('explicit kept', load()); log('reba label', q('label[for=loadKg]').innerText); $('mRULA').click(); await sleep(150);
+  chooseMethod('reba'); await sleep(150); log('explicit kept', load()); log('reba label', q('label[for=loadKg]').innerText); chooseMethod('rula'); await sleep(150);
   // workstation
   $('newA').click(); await sleep(150); await go('factors'); const s0 = $('rNum').textContent; $('ws_chair').click(); $('ws_screen').click(); await sleep(200);
   log('ws', `score ${s0}->${$('rNum').textContent} recs=${[...$('recs').querySelectorAll('b')].map(b => b.textContent).join(' / ')} step3warn=${/⚠|ควรระวัง/.test($('p-factors').innerText)}`);

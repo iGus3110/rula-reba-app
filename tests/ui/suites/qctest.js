@@ -18,7 +18,7 @@
   say('02 steps/chips/s_', JSON.stringify([$('steps').innerHTML, $('chips').innerHTML, $('s_trunk').textContent, $('lNum').textContent, $('views').querySelector('em')?.textContent]));
   await one('03 elbow hidden', L => L[13].visibility = .3);
   await one('04 knee hidden RULA', L => L[25].visibility = .3);
-  $('mREBA').click(); say('04 knee hidden REBA', state()); $('mRULA').click();
+  chooseMethod('reba'); say('04 knee hidden REBA', state()); chooseMethod('rula');
   await one('05 fingers', L => L[17].visibility = .2);
   const shoulders = d => L => { L[12].x = L[11].x + d / 640; L[24].x = L[23].x + d / 640; };
   await one('06 oblique', shoulders(48), 0);
@@ -26,7 +26,7 @@
   $('vType').value = 'L'; $('vType').dispatchEvent(new Event('change')); say('07 forced L', state());
   await one('08 side chosen F', null); $('vType').value = 'F'; $('vType').dispatchEvent(new Event('change')); say('08 F', state());
   await one('09 wrong side', null); $('vType').value = 'R'; $('vType').dispatchEvent(new Event('change')); say('09 R', state());
-  await one('10 foot cut', L => L[27].y = .995); say('10 RULA no foot warn', ''); $('mREBA').click(); say('10 REBA', state()); $('mRULA').click();
+  await one('10 foot cut', L => L[27].y = .995); say('10 RULA no foot warn', ''); chooseMethod('reba'); say('10 REBA', state()); chooseMethod('rula');
   await one('11 far', L => L.forEach(p => { p.x = .5 + (p.x - .5) * .45; p.y = .5 + (p.y - .5) * .45; }));
   await one('12 odd elbow', L => { L[15] = {...L[11], y: L[11].y + 5 / 480}; L[13] = {...L[11], y: L[11].y + 20 / 480}; });
   // drag to confirm a hidden joint
@@ -41,8 +41,8 @@
   [[320,100],[300,150],[300,220],[360,225],[385,225],[290,270],[300,350],[300,440]].forEach(p => { cv.dispatchEvent(new PointerEvent('pointerdown', px(...p))); });
   say('14 placed', state());
   // info items
-  await one('15 info REBA', null); $('mREBA').click(); say('15 REBA', state());
-  document.querySelector('input[name=hasLoad][value=no]').click(); $('coupling').value = '0'; $('coupling').dispatchEvent(new Event('input')); $('trunkTwist').click(); say('15 filled', state()); $('mRULA').click();
+  await one('15 info REBA', null); chooseMethod('reba'); say('15 REBA', state());
+  document.querySelector('input[name=hasLoad][value=no]').click(); $('coupling').value = '0'; $('coupling').dispatchEvent(new Event('input')); $('trunkTwist').click(); say('15 filled', state()); chooseMethod('rula');
   // two sides, one bad
   await one('16 side1', null); await add(L => L[13].visibility = .1); say('16 bad selected', state());
   say('16 sides', $('sides').textContent.replace(/\s+/g, ' ').slice(0, 200)); say('16 badges', [...$('views').querySelectorAll('.vw')].map(b => (b.querySelector('em')?.textContent || '-') + '/' + (b.querySelector('b')?.textContent || '')).join(' '));
