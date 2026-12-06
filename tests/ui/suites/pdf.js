@@ -18,7 +18,7 @@
   const card = $('rNum').textContent;
   $('pdf').click(); await sleep(800);
   const box = $('printRep'), txt = box.innerText, big = box.querySelector('.pr-score .s').firstChild.textContent.trim();
-  $('save').click(); const h = JSON.parse(localStorage.getItem('ergo2h'))[0];
+  $('save').click(); await sleep(200); const h = ergoStore.assessments()[0];
   say('card / pdf / saved', `${card} / ${big} / ${h.score}`);
   expect('เรียกหน้าต่างพิมพ์', printed === 1);
   expect('คะแนนใน PDF ตรงกับที่บันทึก (ข้างที่สูงสุด)', +big === h.score);

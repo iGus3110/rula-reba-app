@@ -12,7 +12,7 @@
   $('copy').click(); await sleep(200);
   const rep = $('rep').value.split('\n');
   say('report head', rep[0]); say('report recs', rep.slice(rep.findIndex(l => l.startsWith('ข้อเสนอแนะ'))).join(' / '));
-  $('save').click(); const h = JSON.parse(localStorage.getItem('ergo2h'))[0];
+  $('save').click(); await sleep(200); const h = ergoStore.assessments()[0];
   say('saved', h.score);
   expect('หัวรายงานใช้คะแนนเดียวกับที่บันทึก', rep[0].includes(`: ${h.score}/7`));
   expect('ข้อเสนอแนะมาจากข้างที่สูงสุด (ลำตัวก้ม)', rep.some(l => l.startsWith('- ลำตัว (70°)')));

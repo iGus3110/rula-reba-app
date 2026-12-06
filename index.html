@@ -48,6 +48,7 @@ body.rula [data-m]:not([data-m~=rula]),body.reba [data-m]:not([data-m~=reba]){di
 .mbar{background:var(--m);color:var(--bg);font-weight:600;font-size:14px;text-align:center;padding:3px 10px}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .tabs{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(4vw,14px);overflow-x:auto;scrollbar-width:none}
+.tabs.more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
 .tabs a{flex:none;padding:10px 12px 12px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;white-space:nowrap}
 .tabs a b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px;margin-right:6px}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}.tabs a[aria-current=page] b{background:var(--acc);color:var(--bg)}
@@ -810,6 +811,7 @@ function route() {
   let h = location.hash.slice(1); if (!PANELS.includes(h)) h = 'info';
   PANELS.forEach(p => $('p-'+p).classList.toggle('on', p === h));
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#'+h ? 'page' : 'false'));
+  tabsInView();
   document.body.classList.toggle('wide', h === 'result' || h === 'history' || h === 'stations' || h === 'sim');
   document.body.classList.toggle('step3', h === 'factors');
   if (h === 'result') { $('rImg').src = snapshot(); $('saveMsg').textContent = ''; }
@@ -818,6 +820,15 @@ function route() {
   window.scrollTo(0, 0); if (cam) setMiniH();
 }
 addEventListener('hashchange', route);
+// จอแคบ: แท็บเลื่อนซ้ายขวาได้ เลื่อนแท็บที่เปิดอยู่ให้เห็น และจางขอบขวาเมื่อยังมีแท็บซ่อนอยู่
+function tabsMore() { const t = document.querySelector('.tabs'); if (t) t.classList.toggle('more', t.scrollLeft + t.clientWidth < t.scrollWidth - 4); }
+function tabsInView() {
+  const t = document.querySelector('.tabs'), a = t && t.querySelector('a[aria-current=page]'); if (!a) return;
+  const tr = t.getBoundingClientRect(), ar = a.getBoundingClientRect();
+  if (ar.left < tr.left || ar.right > tr.right) t.scrollLeft += ar.left - tr.left - (tr.width - ar.width) / 2;
+  tabsMore();
+}
+document.querySelector('.tabs').addEventListener('scroll', tabsMore, {passive: true}); addEventListener('resize', tabsMore);
 
 // ---------- colours
 const probe = document.createElement('i'); probe.hidden = true; document.body.appendChild(probe);
