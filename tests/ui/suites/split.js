@@ -33,7 +33,7 @@
   $('newA').click(); await sleep(150); await go('factors'); const s0 = $('rNum').textContent; $('ws_chair').click(); $('ws_screen').click(); await sleep(200);
   log('ws', `score ${s0}->${$('rNum').textContent} recs=${[...$('recs').querySelectorAll('b')].map(b => b.textContent).join(' / ')} step3warn=${/⚠|ควรระวัง/.test($('p-factors').innerText)}`);
   await go('result'); log('rWs', $('rWs').textContent); $('copy').click(); await sleep(200); log('report', ($('rep').value.match(/.*(สถานีงาน|ไม่มีการยก).*/g) || ['clipboard']).join(' / '));
-  $('save').click(); const h = JSON.parse(localStorage.getItem('ergo2h'))[0]; log('saved', `${h.o.hasLoad}|${h.o.loadAuto}|${h.o.ws}`);
+  $('save').click(); await sleep(200); const h = ergoStore.assessments()[0]; log('saved', `${h.o.hasLoad}|${h.o.loadAuto}|${h.o.ws}`);
   const draft = JSON.parse(localStorage.getItem('ergo2')).o; log('draft', `${draft.hasLoad}|${draft.loadAuto}|${draft.ws}`);
   $('newA').click(); await sleep(150); log('cleared', `${$('ws_chair').checked}`);
   await go('history'); q('[data-open]').click(); await sleep(300); log('reopen', `${$('ws_chair').checked},${$('ws_screen').checked} ${load()} alerts=${asks.length}`);

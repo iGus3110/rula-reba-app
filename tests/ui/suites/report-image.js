@@ -10,7 +10,7 @@
   log('no image', await report());
   await load([new File([await png(640, 480)], 'a.png', {type: 'image/png'})]); log('one', await report());
   await load([new File([await png(2560, 1440)], 'b.png', {type: 'image/png'})]); log('two (second downscaled)', await report());
-  location.hash = 'result'; await sleep(400); $('save').click(); const h = JSON.parse(localStorage.getItem('ergo2h'))[0]; log('history', `res=${h.res} device=${h.device}`);
+  location.hash = 'result'; await sleep(400); $('save').click(); await sleep(200); const h = ergoStore.assessments()[0]; log('history', `res=${h.res} device=${h.device}`);
   location.hash = 'history'; await sleep(400); log('history list', $('hlist').textContent.includes('640×480'));
   $('csvBtn').click(); await sleep(300); const rows = copied.split(nl); log('csv', `cols=${rows[0].split('","').length}/${rows[1].split('","').length} head=${/ความละเอียดภาพ.*อุปกรณ์ประมวลผล/.test(rows[0])} row=${rows[1].includes('640×480') && rows[1].includes('"GPU"')}`);
   document.querySelector('[data-open]').click(); await sleep(400); log('reopen', await report());

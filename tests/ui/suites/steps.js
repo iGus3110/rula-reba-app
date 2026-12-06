@@ -23,7 +23,7 @@
   $('trunkTwist').click(); await sleep(200); say('3 with twist', txt('rNum') + ' | ' + txt('tlsum')); $('trunkTwist').click();
   $('tl').children[1].click(); await sleep(300); say('3 after bar click score', txt('rNum'));
   [...$('tl').querySelectorAll('i:not(.na)')].reduce((b, e) => parseFloat(e.style.height) > parseFloat(b.style.height) ? e : b).click(); await sleep(300); say('3 back to worst', txt('rNum'));
-  $('save').click(); const h = JSON.parse(localStorage.getItem('ergo2h'))[0];
+  $('save').click(); await sleep(200); const h = ergoStore.assessments()[0];
   say('3 saved', JSON.stringify({score: h.score, trunk: h.ang.trunk, thumb: h.thumb.slice(0, 22), len: h.thumb.length, clips: h.clips}));
   window.__shotMain = $('cv').toDataURL('image/jpeg', .5).length;
   // 4 close without record removes the live view; front type disables record

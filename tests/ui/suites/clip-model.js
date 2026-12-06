@@ -15,7 +15,7 @@
   $('clipBtn').click(); await sleep(800); for (let k = 0; k < 200 && $('clipBtn').disabled; k++) await sleep(200); await sleep(1200);
   log('1 analyzed', await line());
   await place(); log('2 manual on frame', `${await line()} | score=${$('rNum').textContent}`);
-  $('save').click(); log('2 history', JSON.parse(localStorage.getItem('ergo2h'))[0].model);
+  $('save').click(); await sleep(200); log('2 history', ergoStore.assessments()[0].model);
   $('tl').children[3].click(); await sleep(900); log('3 other frame', await line());
   __trunk = null; $('detectBtn').click(); await sleep(1500); log('4 detect fails on frame', await line());
   __trunk = 30; $('tl').children[5].click(); await sleep(900);
