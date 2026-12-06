@@ -110,6 +110,17 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
     <div class="fld"><label for="iAssessor">ผู้ประเมิน</label><input type="text" id="iAssessor"></div>
     <div class="fld"><label for="iDate">วันที่ประเมิน</label><input type="date" id="iDate"></div>
   </div>
+  <details id="orgBox" style="margin-top:14px"><summary>หัวรายงาน PDF: บริษัท โลโก้ ตำแหน่งผู้ประเมิน</summary>
+    <p class="small mut" style="margin:0 0 8px">กรอกครั้งเดียว แอปจำไว้ในเบราว์เซอร์เครื่องนี้และใช้กับรายงานทุกฉบับ</p>
+    <div class="grid2">
+      <div class="fld"><label for="oName">ชื่อบริษัท / หน่วยงาน</label><input type="text" id="oName" placeholder="เช่น บริษัท ตัวอย่าง จำกัด"></div>
+      <div class="fld"><label for="oAddr">สาขา / ที่อยู่ (ไม่บังคับ)</label><input type="text" id="oAddr" placeholder="เช่น โรงงานบางปู"></div>
+      <div class="fld"><label for="oPos">ตำแหน่งผู้ประเมิน</label><input type="text" id="oPos" placeholder="เช่น จป.วิชาชีพ"></div>
+      <div class="fld"><label for="oLogo">โลโก้ (PNG หรือ JPG)</label><input type="file" id="oLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><img id="oLogoImg" alt="โลโก้ที่ใช้ในรายงาน" style="max-height:48px;max-width:160px" hidden><button type="button" id="oLogoDel" hidden>ลบโลโก้</button></div></div>
+    </div>
+    <p class="small mut" id="oMsg" role="status" style="margin:6px 0 0"></p>
+  </details>
   <p class="small mut">RULA/REBA ประเมินทีละข้าง: ในขั้นถัดไปใส่ได้หลายภาพ เช่น ด้านข้างซ้าย ด้านข้างขวา และด้านหน้า แอปให้คะแนนแยกแต่ละข้างและบอกข้างที่เสี่ยงกว่า</p>
   <fieldset id="loadBox" style="margin-top:14px"><legend>น้ำหนักและแรง</legend>
     <p style="margin:0 0 4px;font-weight:500">งานนี้มีการยก ถือ ดัน หรือดึงของไหม</p>
@@ -353,6 +364,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
       <img class="thumb" id="rImg" alt="ภาพท่าทางที่ประเมิน">
       <div class="presets" style="margin-top:12px">
         <button class="pri" id="save">บันทึกลงประวัติ</button>
+        <button id="pdf">รายงาน PDF</button>
         <button id="copy">คัดลอกรายงาน</button>
         <button id="newA">ประเมินใหม่</button>
       </div>
@@ -442,6 +454,41 @@ body.step3 #lCaution{display:none}
 </aside>
 </div>
 <div class="mini" id="mini"><span class="n" id="mNum">1</span><span style="flex:1;line-height:1.3"><b id="mMethod">RULA</b> <span class="ctag" id="mCoup" hidden>ยังไม่ประเมินการจับ</span><br><span class="small" id="mLvl"></span></span><a class="btn pri" href="#result">ดูผล</a></div>
+
+<style>
+/* #017 รายงาน PDF: หน้าพิมพ์ A4 ให้เบราว์เซอร์ "บันทึกเป็น PDF" เบราว์เซอร์จัดวางสระและวรรณยุกต์ไทยเอง จึงแสดงถูกต้อง */
+#printRep{display:none}
+@media print{
+  @page{size:A4;margin:11mm 12mm 12mm}
+  :root{color-scheme:light!important}
+  html,body{background:#fff!important}
+  body>*:not(#printRep){display:none!important}
+  #printRep{display:block!important}
+}
+.pr{font:10pt/1.45 "IBM Plex Sans Thai","Sarabun","Leelawadee UI","Tahoma",sans-serif;color:#111;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pr h2{font-size:11.5pt;margin:10px 0 5px;padding:3px 8px;background:#eef3f8;border-left:4px solid #0b4f8a;break-after:avoid}
+.pr table{width:100%;border-collapse:collapse;font-size:9.5pt}.pr th,.pr td{border:1px solid #b9c0cc;padding:2px 6px;vertical-align:top;color:#111}
+.pr th{background:#f3f5f8;font-weight:600;text-align:left}.pr td.n,.pr th.n{text-align:right;white-space:nowrap}
+.pr-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #0b4f8a;padding-bottom:6px}
+.pr-head img{max-height:18mm;max-width:42mm;object-fit:contain}
+.pr-org{flex:1.2}.pr-org b{display:block;font-size:12.5pt}.pr-org span{font-size:9pt;color:#444}
+.pr-title{text-align:right}.pr-title b{display:block;font-size:13pt}.pr-title span{font-size:9pt;color:#444}
+.pr-info td:nth-child(odd){width:17%;background:#f8f9fb;font-weight:500}
+.pr-res{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;align-items:start;break-inside:avoid}
+.pr-shot figure{margin:0 0 6px}.pr-shot img{display:block;width:100%;max-height:80mm;object-fit:contain;border:1px solid #b9c0cc;background:#f3f5f8}
+.pr-shot figcaption{font-size:8.5pt;color:#444}
+.pr-score{border:2px solid var(--pc);border-radius:6px;padding:6px 8px;text-align:center;margin-bottom:6px}
+.pr-score .s{font-size:38pt;font-weight:700;color:var(--pc);line-height:1.05}.pr-score .s small{font-size:13pt;color:#555;font-weight:500}
+.pr-lv{display:inline-block;background:var(--pc);color:#fff;padding:1px 10px;border-radius:99px;font-weight:600}
+.pr-score p{margin:4px 0 0;font-size:9.5pt}
+.pr ul{margin:0;padding-left:18px}.pr li{margin:1px 0}
+.pr .warn{color:#8a5a00}.pr .sm{font-size:8.5pt;color:#444}
+.pr-keep{break-inside:avoid}
+.pr-sign{display:grid;grid-template-columns:1fr 1fr;gap:16mm;margin-top:14mm;text-align:center;break-inside:avoid}
+.pr-sign .ln{border-top:1px dotted #333;margin:0 6mm 3px}
+.pr-foot{margin-top:8px;padding-top:4px;border-top:1px solid #ccc;font-size:8pt;color:#555}
+</style>
+<div id="printRep" class="pr" aria-hidden="true"></div>
 
 <script src="score.js"></script>
 <script>
@@ -948,18 +995,12 @@ function update() {
   $('lMethod').textContent = `คะแนน ${r.method}${sideTxt} (สด)`; $('mMethod').textContent = r.method + sideTxt + ` ${r.score}/${r.max}`;
   renderScales(r);
   ANG.forEach(a => { const p = PARTMAP[a.k], s = r.parts[p], el = $('s_'+a.k); el.textContent = s; el.style.setProperty('--c', `var(${sev(p,s)})`); });
-  const P = r.parts, S = r.steps;
+  const P = r.parts;
   $('chips').innerHTML = $('lChips').innerHTML = Object.keys(P).map(k => `<span class="chip" style="--c:var(${k==='wristTwist'?(P[k]>1?'--warn':'--ok'):sev(k,P[k])})">${NAMES[k]} ${P[k]}</span>`).join('');
-  const row = (t, val, c='') => `<tr class="${c}"><td>${t}</td><td>${val}</td></tr>`;
-  $('steps').innerHTML = method === 'rula'
-    ? row('ตาราง A (ต้นแขน, ปลายแขน, ข้อมือ, บิดข้อมือ)', S.A) + row('+ กล้ามเนื้อ + แรง/น้ำหนัก', `+${S.muscle} +${S.force}`) + row('คะแนนแขนและข้อมือ (C)', S.C, 'sum')
-      + row('ตาราง B (คอ, ลำตัว, ขา)', S.B) + row('+ กล้ามเนื้อ + แรง/น้ำหนัก', `+${S.muscle} +${S.force}`) + row('คะแนนคอ ลำตัว ขา (D)', S.D, 'sum') + row('ตาราง C (C × D) = คะแนนสุดท้าย', r.score)
-    : row('ตาราง A (ลำตัว, คอ, ขา)', S.TA) + row('+ น้ำหนัก/แรง', '+'+S.load) + row('คะแนน A', S.A, 'sum')
-      + row('ตาราง B (ต้นแขน, ปลายแขน, ข้อมือ)', S.TB) + row('+ การจับ', '+'+S.coupling) + row('คะแนน B', S.B, 'sum')
-      + row('ตาราง C (A × B)', S.TC) + row('+ กิจกรรม', '+'+S.activity) + row('คะแนน REBA', r.score, 'sum');
+  $('steps').innerHTML = stepsHtml(r);
   renderSides(); recs(r, o); renderWs(); renderAlt(); draw(r); renderPick();
   if (blocked) showBlocked(st);
-  renderQuality(st); $('save').disabled = !!cam || !st.canSave;
+  renderQuality(st); $('save').disabled = $('pdf').disabled = !!cam || !st.canSave;
   if (cam && cam.view && V() === cam.view) { // กล้องสด: วาดส่วนที่หนักเป็นระยะ และไม่บันทึกร่างจากค่าเฉลี่ย
     const now = performance.now(); if (now - cam.slowAt > 500) { cam.slowAt = now; renderFront(); renderViews(); }
     return;
@@ -967,6 +1008,16 @@ function update() {
   renderFront(); renderViews(); renderTimeline(); renderClipSum(); save();
 }
 
+// ขั้นตอนการคิดคะแนน (แถวตาราง) ใช้ทั้งหน้าผลและรายงาน PDF
+function stepsHtml(r) {
+  const S = r.steps, row = (t, val, c='') => `<tr class="${c}"><td>${t}</td><td class="n">${val}</td></tr>`;
+  return r.method === 'RULA'
+    ? row('ตาราง A (ต้นแขน, ปลายแขน, ข้อมือ, บิดข้อมือ)', S.A) + row('+ กล้ามเนื้อ + แรง/น้ำหนัก', `+${S.muscle} +${S.force}`) + row('คะแนนแขนและข้อมือ (C)', S.C, 'sum')
+      + row('ตาราง B (คอ, ลำตัว, ขา)', S.B) + row('+ กล้ามเนื้อ + แรง/น้ำหนัก', `+${S.muscle} +${S.force}`) + row('คะแนนคอ ลำตัว ขา (D)', S.D, 'sum') + row('ตาราง C (C × D) = คะแนนสุดท้าย', r.score)
+    : row('ตาราง A (ลำตัว, คอ, ขา)', S.TA) + row('+ น้ำหนัก/แรง', '+'+S.load) + row('คะแนน A', S.A, 'sum')
+      + row('ตาราง B (ต้นแขน, ปลายแขน, ข้อมือ)', S.TB) + row('+ การจับ', '+'+S.coupling) + row('คะแนน B', S.B, 'sum')
+      + row('ตาราง C (A × B)', S.TC) + row('+ กิจกรรม', '+'+S.activity) + row('คะแนน REBA', r.score, 'sum');
+}
 function renderSides() {
   const sr = sideResults(), bad = evalState().bad;
   if (sr.length + bad.length < 2) { $('sides').innerHTML = ''; $('lSides').textContent = ''; return; }
@@ -1860,6 +1911,110 @@ $('copy').onclick = () => {
   const m = reportMain(lastRes), none = blocked && !sideResults().length;
   copyOut(reportText(lastRes, info()) + (none ? '' : `\n\nข้อเสนอแนะ${m.side ? ` (${m.side})` : ''}:\n` + recList(m.r, m.o, m.a).map(([, t, d]) => `- ${t}: ${d}`).join('\n')), $('rep'), $('saveMsg'));
 };
+// ---------- รายงาน PDF (#017)
+// สร้างหน้ารายงาน A4 ใน #printRep แล้วเรียกหน้าต่างพิมพ์ของเบราว์เซอร์ ผู้ใช้เลือก "บันทึกเป็น PDF"
+// ใช้ผลชุดเดียวกับคัดลอกรายงานและบันทึกลงประวัติ (ข้างที่คะแนนสูงสุด)
+// หัวรายงาน (บริษัท โลโก้ ตำแหน่ง) เก็บแยกใน localStorage 'ergoOrg' ไม่ปนกับข้อมูลการประเมินแต่ละครั้ง
+const ORG_KEY = 'ergoOrg', ORG = ['oName', 'oAddr', 'oPos'];
+let orgLogo = '';
+const showLogo = () => { $('oLogoImg').src = orgLogo; $('oLogoImg').hidden = $('oLogoDel').hidden = !orgLogo; };
+const saveOrg = () => { try { localStorage.setItem(ORG_KEY, JSON.stringify({...Object.fromEntries(ORG.map(k => [k, $(k).value])), logo: orgLogo})); return true; } catch (e) { return false; } };
+try { const s = JSON.parse(localStorage.getItem(ORG_KEY)) || {}; ORG.forEach(k => $(k).value = s[k] || ''); orgLogo = typeof s.logo === 'string' && s.logo.startsWith('data:image/') ? s.logo : ''; } catch (e) {}
+showLogo();
+ORG.forEach(k => $(k).addEventListener('input', saveOrg));
+$('oLogo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  try {
+    img.src = url; await img.decode();
+    const w = img.naturalWidth || 400, h = img.naturalHeight || 200, k = Math.min(1, 480 / Math.max(w, h)), c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    orgLogo = c.toDataURL('image/png');
+    $('oMsg').textContent = saveOrg() ? 'ใช้โลโก้นี้ในรายงานแล้ว' : 'เก็บโลโก้ไม่ได้: พื้นที่ในเบราว์เซอร์เต็ม ลองไฟล์ที่เล็กลง';
+  } catch (err) { $('oMsg').textContent = 'เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ PNG หรือ JPG'; }
+  URL.revokeObjectURL(url); showLogo();
+};
+$('oLogoDel').onclick = () => { orgLogo = ''; saveOrg(); showLogo(); $('oMsg').textContent = 'ลบโลโก้แล้ว'; };
+
+// วันที่แบบไทย พ.ศ. จากค่า YYYY-MM-DD
+const thDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('th-TH', {day: 'numeric', month: 'long', year: 'numeric'}) : (s || '-'); };
+// ภาพของ view ใดก็ได้พร้อมเส้นโครงกระดูกและมุม: วาดชั่วคราวแล้ววาดภาพที่เลือกอยู่กลับคืน
+function shotOf(v, w = 1100) {
+  const keep = {active, ang: {...ang}, facing}, i = views.indexOf(v);
+  if (i < 0) return snapshot(w);
+  try { active = i; if (isSide(v) && v.ang) { ang = {...v.ang}; facing = v.facing || 1; } draw(score(ang, optsFor(v))); return snapshot(w); }
+  finally { active = keep.active; ang = keep.ang; facing = keep.facing; draw(lastRes); }
+}
+// ปัจจัยปรับที่ติ๊ก/นับในผลนี้ (ข้อความจากป้ายในขั้นที่ 3 ตามวิธีที่ใช้)
+function factorTexts(o, m) {
+  const out = OPTS.filter(k => o[k] && $(k)).filter(k => { const box = $(k).closest('[data-m]'); return !box || box.dataset.m.split(' ').includes(m); }).map(k => {
+    const lab = $(k).closest('label'), sp = lab && lab.querySelector(`[data-m~=${m}]`);
+    return ((sp || lab || {}).textContent || k).trim();
+  });
+  if (m === 'reba') { const c = $('coupling'); out.push('การจับของ: ' + c.options[c.selectedIndex].text); }
+  return out;
+}
+const PRC = {'--ok': '#1d8a4c', '--warn': '#b98200', '--hi': '#d1590f', '--bad': '#c1121f', '--mut': '#5a6170'};
+function pdfReport() {
+  const inf = info(), org = Object.fromEntries(ORG.map(k => [k, $(k).value.trim()]));
+  const main = reportMain(lastRes), r = main.r, m = r.method.toLowerCase(), a = main.a, o = main.o;
+  const sr = sideResults(), F = frontInfo(), Q = allQuality(), pc = PRC[LVV[m][r.level]];
+  const worst = sr.length ? sr.reduce((x, y) => y.r.score > x.r.score ? y : x).v : null;
+  const fv = views.find(v => v.type === 'F' && v.front && v !== V());
+  const shots = worst ? [[shotOf(worst), 'ภาพที่ใช้ให้คะแนน: ' + TYPE[worst.type] + (sr.length > 1 ? ' (ข้างที่คะแนนสูงสุด)' : '')]]
+    : !views.length && histImg && histImg.thumb ? [[histImg.thumb, 'ภาพที่บันทึกไว้ในประวัติ']]
+    : [[snapshot(1100), views.length ? 'ภาพที่ประเมิน' : 'หุ่นจำลองจากมุมที่กรอก (ไม่มีภาพถ่าย)']];
+  if (F && fv) shots.push([shotOf(fv, 700), 'ภาพด้านหน้า: ใช้ตรวจการเอียงและการกางแขน']);
+  const ok = s => s && s.startsWith('data:image/');
+  const angOf = {neck: `${a.neck}°`, trunk: `${a.trunk}°`, upperArm: `${a.upperArm}°`, lowerArm: `งอศอก ${a.elbow}°`, wrist: `${a.wrist}°`, legs: m === 'reba' ? `งอเข่า ${a.knee}°` : ''};
+  const parts = Object.keys(r.parts).map(k => `<tr><td>${NAMES[k]}</td><td class="n">${angOf[k] || '-'}</td><td class="n"><b>${r.parts[k]}</b></td></tr>`).join('');
+  const recsL = recList(r, o, a), fac = factorTexts(o, m), ws = m === 'rula' ? wsText(o.ws || wsPicked()) : [];
+  const sidesT = sr.length > 1 ? `<table style="margin-top:6px"><tr><th>ภาพ</th><th class="n">คะแนน</th><th>ระดับ</th></tr>${sr.map(x => `<tr><td>ภาพ ${views.indexOf(x.v) + 1}: ${TYPE[x.v.type]}</td><td class="n">${x.r.score}</td><td>${esc(lvName(x.r))}</td></tr>`).join('')}</table>` : '';
+  const assessor = esc(inf.iAssessor || '') + (org.oPos ? ` (${esc(org.oPos)})` : '');
+  const now = new Date();
+  return `<div class="pr-head">${ok(orgLogo) ? `<img src="${orgLogo}" alt="">` : ''}
+    <div class="pr-org"><b>${esc(org.oName)}</b>${org.oAddr ? `<span>${esc(org.oAddr)}</span>` : ''}</div>
+    <div class="pr-title"><b>แบบรายงานการประเมินท่าทางการทำงาน</b><span>${r.method === 'RULA' ? 'RULA (Rapid Upper Limb Assessment)' : 'REBA (Rapid Entire Body Assessment)'}</span></div></div>
+  <h2>1. ข้อมูลทั่วไป</h2>
+  <table class="pr-info"><tr><td>ชื่องาน / ขั้นตอน</td><td colspan="3">${esc(inf.iTask || '-')}</td></tr>
+    <tr><td>แผนก / สถานีงาน</td><td>${esc(inf.iDept || '-')}</td><td>ผู้ปฏิบัติงาน</td><td>${esc(inf.iWorker || '-')}</td></tr>
+    <tr><td>ผู้ประเมิน</td><td>${assessor || '-'}</td><td>วันที่ประเมิน</td><td>${esc(thDate(inf.iDate))}</td></tr></table>
+  <h2>2. ผลการประเมิน</h2>
+  <div class="pr-res" style="--pc:${pc}">
+    <div class="pr-shot">${shots.filter(x => ok(x[0])).map(([src, cap]) => `<figure><img src="${src}" alt=""><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div>
+    <div><div class="pr-score"><div>คะแนน ${r.method}</div><div class="s">${r.score}<small> / ${r.max}</small></div><span class="pr-lv">${esc(lvName(r))}</span><p>${esc(r.levelText)}</p></div>
+      ${Q.some(q => q.level === 'warn') ? '<p class="warn" style="margin:0 0 6px">⚠ ผลนี้มีข้อควรระวังด้านคุณภาพข้อมูล ดูหัวข้อที่ 5</p>' : ''}
+      <table><tr><th>ส่วนของร่างกาย</th><th class="n">มุมที่วัด</th><th class="n">คะแนน</th></tr>${parts}</table>${sidesT}</div>
+  </div>
+  <div class="pr-keep"><h2>3. การคิดคะแนนและปัจจัยประกอบ</h2>
+  <div class="pr-res" style="grid-template-columns:1fr 1fr"><table>${stepsHtml(r)}</table>
+    <div><b>น้ำหนัก/แรง:</b> ${esc(loadText(o))}
+      <div style="margin-top:4px"><b>ปัจจัยที่นับในคะแนน:</b>${fac.length ? `<ul>${fac.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ' ไม่มี'}</div>
+      ${F ? `<div style="margin-top:4px"><b>ภาพด้านหน้า:</b> ลำตัวเอียง ${F.trunk}°, คอเอียง ${F.neck}°, กางแขน ซ้าย ${F.abdL}° / ขวา ${F.abdR}°</div>` : ''}
+      ${clipLines().map(x => `<div style="margin-top:4px">${esc(x.text)}</div>`).join('')}
+      ${m === 'rula' ? `<div style="margin-top:4px"><b>สถานีงานนั่ง</b> <span class="sm">(ข้อมูลประกอบ ไม่คิดคะแนน)</span>: ${ws.length ? esc(ws.join('; ')) : 'ไม่ได้ติ๊กข้อที่พบปัญหา'}</div>` : ''}</div></div></div>
+  <div class="pr-keep"><h2>4. ข้อเสนอแนะการปรับปรุง</h2>
+  <table><tr><th style="width:26%">ประเด็น</th><th>แนวทางปรับปรุง</th></tr>${recsL.map(([c, t, d]) => `<tr><td style="border-left:4px solid ${PRC[c] || '#999'}"><b>${esc(t)}</b></td><td>${esc(d)}</td></tr>`).join('')}</table></div>
+  <div class="pr-keep"><h2>5. คุณภาพข้อมูลและวิธีวัด</h2>
+  <ul>${Q.length ? Q.map(q => `<li${q.level === 'warn' ? ' class="warn"' : ''}>[${QC_ICON[q.level][1]}] ${q.where ? esc(q.where) + ': ' : ''}${esc(q.text)}</li>`).join('') : '<li>ไม่พบปัญหาจากการตรวจอัตโนมัติ</li>'}</ul>
+  <p class="sm" style="margin:4px 0 0">โมเดลตรวจจับท่าทาง: ${esc(modelText())} · ความละเอียดภาพ (พิกเซล): ${esc(resText())} · อุปกรณ์ประมวลผล: ${esc(deviceText())}</p></div>
+  <div class="pr-sign"><div><div class="ln"></div>ผู้ประเมิน<br>(${esc(inf.iAssessor || '.................................................')})<br>${org.oPos ? esc(org.oPos) + '<br>' : ''}วันที่ ${esc(thDate(inf.iDate))}</div>
+    <div><div class="ln"></div>ผู้ตรวจสอบ / หัวหน้างาน<br>(.................................................)<br>วันที่ ........./........./.........</div></div>
+  <div class="pr-foot">ผลนี้ใช้คัดกรองความเสี่ยงเบื้องต้น ไม่แทนการประเมินโดยผู้เชี่ยวชาญด้านการยศาสตร์ · มุมวัดจากภาพ 2 มิติด้วย AI (MediaPipe Pose Landmarker) ร่วมกับการตรวจของผู้ประเมิน ·
+    ${r.method === 'RULA' ? 'McAtamney L, Corlett EN. Applied Ergonomics 1993;24(2):91–99' : 'Hignett S, McAtamney L. Applied Ergonomics 2000;31(2):201–205'} · พิมพ์เมื่อ ${esc(now.toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}))} จากแอปประเมินท่าทาง RULA/REBA</div>`;
+}
+$('pdf').onclick = async () => {
+  if ($('pdf').disabled) return;
+  const box = $('printRep'), t = document.title, inf = info();
+  box.innerHTML = pdfReport();
+  await Promise.all([...box.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  if (document.fonts) await document.fonts.ready.catch(() => {});
+  // ชื่อหน้าเป็นชื่อไฟล์ PDF ที่เบราว์เซอร์เสนอให้
+  document.title = ['รายงาน', lastRes.method, inf.iTask, inf.iDept, inf.iDate].filter(Boolean).join(' ').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 120);
+  const back = () => { document.title = t; }; addEventListener('afterprint', back, {once: true}); setTimeout(back, 60000);
+  $('saveMsg').textContent = /\bLine\//i.test(navigator.userAgent) ? 'ถ้าไม่มีหน้าต่างพิมพ์ขึ้น ให้เปิดลิงก์นี้ใน Chrome หรือ Safari แล้วกดอีกครั้ง' : 'ในหน้าต่างพิมพ์ เลือก "บันทึกเป็น PDF" (Save as PDF) เป็นปลายทาง' + ($('oName').value.trim() ? '' : ' · ใส่ชื่อบริษัทและโลโก้ได้ที่ขั้นที่ 1 หัวข้อ "หัวรายงาน PDF"');
+  window.print();
+};
 const H_KEY = 'ergo2h';
 const loadH = () => { try { return JSON.parse(localStorage.getItem(H_KEY)) || []; } catch (e) { return []; } };
 const storeH = h => { try { localStorage.setItem(H_KEY, JSON.stringify(h)); return true; } catch (e) { return false; } };
@@ -1891,7 +2046,7 @@ $('hlist').onclick = e => {
   if (t.dataset.pick) { const id = +t.dataset.pick; picked = t.checked ? [...picked, id].slice(-2) : picked.filter(x => x !== id); renderHistory(); return; }
   if (t.dataset.del) { const id = +t.dataset.del; if (t.dataset.sure) { storeH(h.filter(x => x.id !== id)); renderHistory(); } else { t.dataset.sure = 1; t.textContent = 'ยืนยันลบ'; } return; }
   if (t.dataset.open) { const x = h.find(x => x.id === +t.dataset.open); if (!x) return;
-    clearAll(); ang = {...x.ang}; setOpts(x.o); INFO.forEach(k => $(k).value = x.info[k] || ''); syncAngles(); setMethod(x.method); histQ = x.quality || null; histModel = x.model || null; histImg = {res: x.res, device: x.device}; update(); location.hash = 'result'; }
+    clearAll(); ang = {...x.ang}; setOpts(x.o); INFO.forEach(k => $(k).value = x.info[k] || ''); syncAngles(); setMethod(x.method); histQ = x.quality || null; histModel = x.model || null; histImg = {res: x.res, device: x.device, thumb: x.thumb}; update(); location.hash = 'result'; }
 };
 $('cmpBtn').onclick = () => {
   const h = loadH(), [a, b] = picked.map(id => h.find(x => x.id === id)).sort((p, q) => p.id - q.id);
