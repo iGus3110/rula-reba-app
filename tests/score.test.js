@@ -30,6 +30,33 @@ for (const c of CASES) {
   for (const [k, v] of Object.entries(c.rebaSteps || {})) check(`${c.name} REBA ${k}`, b.steps[k], v);
 }
 
+// ขอบของช่วงมุมและช่วงระดับตามต้นฉบับ (ค่าที่ตรงขอบอยู่ในช่วงล่าง เช่น 20° = 1, 21° = 2)
+const { upperArmBase, lowerArmBase } = require(path.join(__dirname, '..', 'score.js'));
+for (const [a, v] of [[-21, 2], [-20, 1], [0, 1], [20, 1], [21, 2], [45, 2], [46, 3], [90, 3], [91, 4]]) check(`upperArm ${a}°`, upperArmBase(a), v);
+for (const [e, v] of [[59, 2], [60, 1], [100, 1], [101, 2]]) check(`lowerArm ${e}°`, lowerArmBase(e), v);
+const A0 = { neck: 5, trunk: 0, upperArm: 10, elbow: 80, wrist: 0, knee: 0 };
+const part = (fn, k, ang, o = {}) => fn({ ...A0, ...ang }, { legsSupported: true, ...o }).parts[k];
+// RULA
+for (const [n, v] of [[-6, 4], [-5, 1], [10, 1], [11, 2], [20, 2], [21, 3]]) check(`RULA neck ${n}°`, part(rula, 'neck', { neck: n }), v);
+for (const [t, v] of [[5, 1], [6, 2], [20, 2], [21, 3], [60, 3], [61, 4]]) check(`RULA trunk ${t}°`, part(rula, 'trunk', { trunk: t }), v);
+check('RULA trunk seated supported', part(rula, 'trunk', { trunk: 40 }, { seatedSupported: true }), 1);
+for (const [w, v] of [[5, 1], [6, 2], [15, 2], [16, 3], [-16, 3]]) check(`RULA wrist ${w}°`, part(rula, 'wrist', { wrist: w }), v);
+for (const [kg, st, v] of [[1.9, false, 0], [2, false, 1], [10, false, 1], [10, true, 2], [10.5, false, 2], [10.5, true, 3]]) check(`RULA force ${kg} กก.${st ? ' ค้าง' : ''}`, rula(A0, { legsSupported: true, loadKg: kg, loadStatic: st }).steps.force, v);
+check('RULA force shock', rula(A0, { legsSupported: true, shock: true }).steps.force, 3);
+// REBA
+for (const [t, v] of [[-21, 3], [-20, 2], [-6, 2], [0, 1], [6, 2], [20, 2], [21, 3], [60, 3], [61, 4]]) check(`REBA trunk ${t}°`, part(reba, 'trunk', { trunk: t }), v);
+for (const [n, v] of [[-6, 2], [20, 1], [21, 2]]) check(`REBA neck ${n}°`, part(reba, 'neck', { neck: n }), v);
+for (const [k, v] of [[29, 1], [30, 2], [60, 2], [61, 3]]) check(`REBA legs knee ${k}°`, part(reba, 'legs', { knee: k }), v);
+check('REBA legs sitting ignores knee', part(reba, 'legs', { knee: 90 }, { sitting: true }), 1);
+for (const [w, v] of [[15, 1], [16, 2]]) check(`REBA wrist ${w}°`, part(reba, 'wrist', { wrist: w }), v);
+for (const [kg, v] of [[4.9, 0], [5, 1], [10, 1], [10.5, 2]]) check(`REBA load ${kg} กก.`, reba(A0, { loadKg: kg }).steps.load, v);
+// ระดับ: RULA 1–2, 3–4, 5–6, 7 · REBA 1, 2–3, 4–7, 8–10, 11+
+const rulaLv = s => [0, 0, 1, 1, 2, 2, 3][s - 1], rebaLv = s => s <= 1 ? 0 : s <= 3 ? 1 : s <= 7 ? 2 : s <= 10 ? 3 : 4;
+for (const c of CASES) {
+  const r = rula({ ...c.ang }, { ...c.o }), b = reba({ ...c.ang }, { ...c.o });
+  check(`${c.name} RULA level`, r.level, rulaLv(r.score)); check(`${c.name} REBA level`, b.level, rebaLv(b.score));
+}
+
 // ขอบเขตคะแนน: สุ่มมุมและปัจจัยด้วยเมล็ดคงที่ (ผลซ้ำได้ทุกครั้ง)
 let seed = 12345;
 const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;

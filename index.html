@@ -998,20 +998,24 @@ function renderFront() {
   if (F) n.innerHTML = useFront ? `<b>ใช้ผลจากภาพด้านหน้าอยู่:</b> ลำตัวเอียง ${F.trunk}°, คอเอียง ${F.neck}°, กางแขน ซ้าย ${F.abdL}° / ขวา ${F.abdR}° ข้อที่เกินเกณฑ์จะถูกนับให้อัตโนมัติ แม้ไม่ได้ติ๊กด้านล่าง` : 'มีภาพด้านหน้า แต่ปิดการใช้ผลไว้ (เปิดได้ในขั้นที่ 2 เมื่อเลือกภาพด้านหน้า)';
 }
 
-function recs(r, o) {
-  const P = r.parts, L = [], isR = method === 'rula', add = (part, t, d) => L.push(`<li style="--c:var(${part ? sev(part, P[part]) : '--hi'})"><b>${t}</b>${d}</li>`);
-  if (P.neck > 1) add('neck', `คอ (${ang.neck}°)`, ang.neck < -Ergo.N ? 'เงยคอ: ลดความสูงของงานหรือจอ วางของที่ต้องมองให้อยู่ระดับสายตาหรือต่ำกว่าเล็กน้อย' : 'ก้มหรือเอียงคอ: ยกจอหรือชิ้นงานให้สูงขึ้นและอยู่ตรงหน้า ใช้ขาตั้งโน้ตบุ๊กพร้อมคีย์บอร์ดแยก หรือแท่นเอียงวางเอกสาร');
-  if (P.trunk > 1) add('trunk', `ลำตัว (${ang.trunk}°)`, ang.trunk > 20 ? 'ก้มลำตัว: ปรับความสูงพื้นที่ทำงานให้อยู่ระดับศอกถึงเอว นำของเข้ามาใกล้ตัว ใช้โต๊ะยกระดับหรือแท่นยกของ' : 'ปรับพื้นที่ทำงานให้ลำตัวตั้งตรง หลีกเลี่ยงการบิดหรือเอียงลำตัว หมุนทั้งตัวด้วยเท้าแทน');
-  if (P.upperArm > 2) add('upperArm', `ต้นแขน (${ang.upperArm}°)`, ang.upperArm > 90 ? 'ยกแขนสูงกว่าไหล่: ใช้บันไดหรือแท่นยืน ลดความสูงชั้นวาง ย้ายของที่ใช้บ่อยมาไว้ระดับเอวถึงไหล่' : 'เอื้อมหรือกางแขน: ย้ายของมาไว้ในระยะเอื้อมปกติตรงหน้าลำตัว และใช้ที่วางแขน');
-  if (P.lowerArm > 1) add('lowerArm', `ปลายแขน (${ang.elbow}°)`, 'ปรับความสูงโต๊ะหรือเก้าอี้ให้ศอกงอประมาณ 90° และทำงานด้านหน้าลำตัว ไม่ข้ามแนวกลาง');
-  if (P.wrist > 1) add('wrist', `ข้อมือ (${ang.wrist}°)`, 'ให้ข้อมืออยู่แนวตรง ใช้เครื่องมือที่ด้ามงอเหมาะกับงาน แผ่นรองข้อมือ หรือปรับตำแหน่งคีย์บอร์ด/ชิ้นงาน');
-  if (P.legs > 1) add('legs', 'ขา', isR ? 'จัดให้เท้าวางราบเต็มพื้นหรือมีที่พักเท้า ลงน้ำหนักทั้งสองขา' : (ang.knee >= 30 && !o.sitting ? 'งอเข่ามากขณะยืน: ยกชิ้นงานขึ้นจากพื้น ใช้แท่นหรือชั้นวาง ลดเวลาท่าย่อตัว' : 'จัดพื้นที่ยืนให้มั่นคง ลงน้ำหนักทั้งสองขา'));
+// ข้อเสนอแนะ [สีระดับ, หัวข้อ, รายละเอียด] จากผลและมุมชุดหนึ่ง (a = มุมที่ใช้คิดผล r)
+function recList(r, o, a = ang) {
+  const P = r.parts, L = [], isR = r.method === 'RULA', add = (part, t, d) => L.push([part ? sev(part, P[part], isR ? 'rula' : 'reba') : '--hi', t, d]);
+  if (P.neck > 1) add('neck', `คอ (${a.neck}°)`, a.neck < -Ergo.N ? 'เงยคอ: ลดความสูงของงานหรือจอ วางของที่ต้องมองให้อยู่ระดับสายตาหรือต่ำกว่าเล็กน้อย' : 'ก้มหรือเอียงคอ: ยกจอหรือชิ้นงานให้สูงขึ้นและอยู่ตรงหน้า ใช้ขาตั้งโน้ตบุ๊กพร้อมคีย์บอร์ดแยก หรือแท่นเอียงวางเอกสาร');
+  if (P.trunk > 1) add('trunk', `ลำตัว (${a.trunk}°)`, a.trunk > 20 ? 'ก้มลำตัว: ปรับความสูงพื้นที่ทำงานให้อยู่ระดับศอกถึงเอว นำของเข้ามาใกล้ตัว ใช้โต๊ะยกระดับหรือแท่นยกของ' : 'ปรับพื้นที่ทำงานให้ลำตัวตั้งตรง หลีกเลี่ยงการบิดหรือเอียงลำตัว หมุนทั้งตัวด้วยเท้าแทน');
+  if (P.upperArm > 2) add('upperArm', `ต้นแขน (${a.upperArm}°)`, a.upperArm > 90 ? 'ยกแขนสูงกว่าไหล่: ใช้บันไดหรือแท่นยืน ลดความสูงชั้นวาง ย้ายของที่ใช้บ่อยมาไว้ระดับเอวถึงไหล่' : 'เอื้อมหรือกางแขน: ย้ายของมาไว้ในระยะเอื้อมปกติตรงหน้าลำตัว และใช้ที่วางแขน');
+  if (P.lowerArm > 1) add('lowerArm', `ปลายแขน (${a.elbow}°)`, 'ปรับความสูงโต๊ะหรือเก้าอี้ให้ศอกงอประมาณ 90° และทำงานด้านหน้าลำตัว ไม่ข้ามแนวกลาง');
+  if (P.wrist > 1) add('wrist', `ข้อมือ (${a.wrist}°)`, 'ให้ข้อมืออยู่แนวตรง ใช้เครื่องมือที่ด้ามงอเหมาะกับงาน แผ่นรองข้อมือ หรือปรับตำแหน่งคีย์บอร์ด/ชิ้นงาน');
+  if (P.legs > 1) add('legs', 'ขา', isR ? 'จัดให้เท้าวางราบเต็มพื้นหรือมีที่พักเท้า ลงน้ำหนักทั้งสองขา' : (a.knee >= 30 && !o.sitting ? 'งอเข่ามากขณะยืน: ยกชิ้นงานขึ้นจากพื้น ใช้แท่นหรือชั้นวาง ลดเวลาท่าย่อตัว' : 'จัดพื้นที่ยืนให้มั่นคง ลงน้ำหนักทั้งสองขา'));
   if (o.loadKg >= (isR ? 2 : 5) || o.shock) add(null, `น้ำหนัก ${o.loadKg} กก.`, 'ลดน้ำหนักต่อครั้ง ใช้รถเข็นหรืออุปกรณ์ช่วยยก ยกสองคน และอบรมเทคนิคการยก');
   if (o.muscleStatic || o.actStatic || o.actRepeat) add(null, 'ท่าค้างหรือทำซ้ำ', 'จัดเวลาพักสั้น ๆ บ่อยขึ้น สลับหมุนเวียนงาน และยืดเหยียดกล้ามเนื้อระหว่างวัน');
   if (!isR && o.coupling >= 2) add(null, 'การจับของ', 'เพิ่มที่จับบนกล่อง/ชิ้นงาน ใช้ถุงมือที่จับกระชับ');
-  if (!L.length) L.push(`<li style="--c:var(--ok)"><b>ท่าทางอยู่ในเกณฑ์ดี</b>รักษาท่าทางนี้ไว้ และประเมินซ้ำเมื่องานหรือสถานีงานเปลี่ยน</li>`);
+  if (!L.length) L.push(['--ok', 'ท่าทางอยู่ในเกณฑ์ดี', 'รักษาท่าทางนี้ไว้ และประเมินซ้ำเมื่องานหรือสถานีงานเปลี่ยน']);
   if (isR) WS.filter(w => (o.ws || []).includes(w[0])).forEach(w => add(null, 'สถานีงาน: ' + w[1], w[2]));
-  $('recs').innerHTML = L.join('');
+  return L;
+}
+function recs(r, o) {
+  $('recs').innerHTML = recList(r, o).map(([c, t, d]) => `<li style="--c:var(${c})"><b>${t}</b>${d}</li>`).join('');
 }
 
 // ---------- drawing
@@ -1360,7 +1364,7 @@ const fig = $('fig');
 fig.addEventListener('dragover', e => { e.preventDefault(); fig.classList.add('drop'); });
 fig.addEventListener('dragleave', () => fig.classList.remove('drop'));
 fig.addEventListener('drop', e => { e.preventDefault(); fig.classList.remove('drop'); const fs = [...e.dataTransfer.files]; if (fs.length) addFiles(fs); });
-function clearAll() { if (cam) { cam.rec = null; closeCamera(); } views.forEach(v => { if (v.video) URL.revokeObjectURL(v.video.src); }); views = []; active = -1; placing = -1; histQ = null; histModel = null; histImg = null; standingPose = false; selectView(-1); }
+function clearAll() { if (cam) { cam.rec = null; closeCamera(); } views.forEach(v => { if (v.video) URL.revokeObjectURL(v.video.src); }); views = []; active = -1; placing = -1; useFront = true; histQ = null; histModel = null; histImg = null; standingPose = false; selectView(-1); }
 function toCanvas(src, w, h) { const s = Math.min(1, 1280 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w*s); c.height = Math.round(h*s); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c; }
 const loadImg = file => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(toCanvas(im, im.width, im.height)); im.onerror = no; im.src = URL.createObjectURL(file); });
 const loadVid = file => new Promise((ok, no) => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.onloadeddata = () => ok(v); v.onerror = no; v.src = URL.createObjectURL(file); });
@@ -1823,12 +1827,19 @@ cv.addEventListener('pointerup', () => drag = null);
 cv.addEventListener('pointercancel', () => drag = null);
 
 // ---------- report, save, history
+// ผลที่ใช้เป็นหัวรายงาน: ข้างที่คะแนนสูงสุด (ตรงกับที่บันทึกลงประวัติ) ถ้ามีภาพด้านข้างที่ใช้ได้ ไม่งั้นใช้ผลที่แสดงอยู่
+function reportMain(r) {
+  const sr = sideResults();
+  if (!sr.length) return {r, a: ang, o: optsFor(), side: ''};
+  const w = sr.reduce((a, b) => b.r.score > a.r.score ? b : a);
+  return {r: w.r, a: w.v.ang, o: optsFor(w.v), side: sr.length > 1 ? TYPE[w.v.type] : ''};
+}
 function reportText(r, inf) {
-  const sr = sideResults(), F = frontInfo(), st = evalState(), Q = allQuality();
-  if (blocked && sr.length) r = sr.reduce((a, b) => b.r.score > a.r.score ? b : a).r;
+  const sr = sideResults(), F = frontInfo(), st = evalState(), Q = allQuality(), main = reportMain(r);
+  r = main.r;
   const none = blocked && !sr.length;
   return [...(none ? [`ผลการประเมิน ${r.method}: – (ประเมินไม่ได้)`, st.errs.map(e => e.text).join(' · ')]
-      : [`ผลการประเมิน ${r.method}: ${r.score}/${r.max} (${lvName(r)})${Q.some(q => q.level === 'warn') ? ' · ผลนี้มีข้อควรระวัง' : ''}`, r.levelText]),
+      : [`ผลการประเมิน ${r.method}: ${r.score}/${r.max} (${lvName(r)})${main.side ? ` · ใช้ข้างที่คะแนนสูงสุด (${main.side})` : ''}${Q.some(q => q.level === 'warn') ? ' · ผลนี้มีข้อควรระวัง' : ''}`, r.levelText]),
     `งาน: ${inf.iTask || '-'} · แผนก: ${inf.iDept || '-'} · ผู้ปฏิบัติงาน: ${inf.iWorker || '-'} · ผู้ประเมิน: ${inf.iAssessor || '-'} · วันที่: ${inf.iDate || '-'}`, '',
     ...(none ? [] : sr.length ? sr.map(x => `${TYPE[x.v.type]}: ${x.r.score}/${x.r.max} (${lvName(x.r)}) · คอ ${x.v.ang.neck}°, ลำตัว ${x.v.ang.trunk}°, ต้นแขน ${x.v.ang.upperArm}°, งอศอก ${x.v.ang.elbow}°, ข้อมือ ${x.v.ang.wrist}°` + (r.method === 'REBA' ? `, งอเข่า ${x.v.ang.knee}°` : ''))
       : [`มุม: คอ ${ang.neck}°, ลำตัว ${ang.trunk}°, ต้นแขน ${ang.upperArm}°, งอศอก ${ang.elbow}°, ข้อมือ ${ang.wrist}°` + (r.method === 'REBA' ? `, งอเข่า ${ang.knee}°` : '')]),
@@ -1845,7 +1856,10 @@ async function copyOut(txt, ta, msg) {
   try { await navigator.clipboard.writeText(txt); msg.textContent = 'คัดลอกแล้ว'; ta.hidden = true; }
   catch (e) { ta.hidden = false; ta.select(); msg.textContent = 'คัดลอกจากกล่องด้านล่าง'; }
 }
-$('copy').onclick = () => copyOut(reportText(lastRes, info()) + (blocked ? '' : '\n\nข้อเสนอแนะ:\n' + [...$('recs').querySelectorAll('li')].map(li => '- ' + li.innerText.replace(/\n/g, ': ')).join('\n')), $('rep'), $('saveMsg'));
+$('copy').onclick = () => {
+  const m = reportMain(lastRes), none = blocked && !sideResults().length;
+  copyOut(reportText(lastRes, info()) + (none ? '' : `\n\nข้อเสนอแนะ${m.side ? ` (${m.side})` : ''}:\n` + recList(m.r, m.o, m.a).map(([, t, d]) => `- ${t}: ${d}`).join('\n')), $('rep'), $('saveMsg'));
+};
 const H_KEY = 'ergo2h';
 const loadH = () => { try { return JSON.parse(localStorage.getItem(H_KEY)) || []; } catch (e) { return []; } };
 const storeH = h => { try { localStorage.setItem(H_KEY, JSON.stringify(h)); return true; } catch (e) { return false; } };
