@@ -52,7 +52,7 @@
   say('17 caution', $('rCaution').textContent + ' | live ' + $('lCaution').textContent); say('17 rQc', lines('rQc'));
   navigator.clipboard.writeText = async t => { window.__clip = t; };
   $('copy').click(); await sleep(100); say('17 report', __clip.replace(/\n/g, ' / '));
-  $('save').click(); const h = JSON.parse(localStorage.getItem('ergo2h'))[0]; say('17 saved quality', h.quality.map(q => q.level).join(','));
+  $('save').click(); await sleep(200); const h = ergoStore.assessments()[0]; say('17 saved quality', h.quality.map(q => q.level).join(','));
   location.hash = 'history'; await sleep(200); say('17 history', $('hlist').querySelector('.t').textContent);
   $('csvBtn').click(); await sleep(100); say('17 csv', __clip.split('\n')[1].slice(-170));
   $('hlist').querySelector('[data-open]').click(); await sleep(200); say('17 reopened', lines('rQc') + ' | ' + $('rCaution').textContent);

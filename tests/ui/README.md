@@ -34,4 +34,4 @@ powershell -ExecutionPolicy Bypass -File tests/ui/run.ps1 -Only clip-gaps,load
 
 ชุดทดสอบที่บรรทัดแรกมี `@mobile` รันที่จอ 390×844 แบบสัมผัส ถ้าชุดทดสอบคืน `{cdp: [[method, params], ...]}` ตัวรันจะส่งคำสั่ง CDP นั้น (เช่น `Input.dispatchTouchEvent`) แล้วเรียก `window.__next()` ต่อ
 
-การคำนวณคะแนนทดสอบแยกที่ `tests/score.test.js`
+การคำนวณคะแนนทดสอบแยกที่ `tests/score.test.js` · ระบบเก็บข้อมูลและการซิงก์ Google Sheets ทดสอบที่ `tests/store.test.js` และ `tests/sheets.test.js` (รันด้วย node)

@@ -11,7 +11,7 @@
   log('initial', `yes=${R('yes').checked} no=${R('no').checked} more=${$('loadMore').offsetParent !== null} info=${info()} view=${$('loadView').textContent}`);
   R('yes').click(); set('loadKg', 12); set('loadStatic', 'repeat'); $('shock').click(); await sleep(100);
   log('yes', `more=${$('loadMore').offsetParent !== null} draft=${pick(draft())} info=${info()} view=${$('loadView').textContent} score=${$('rNum').textContent} steps=${$('steps').textContent.replace(/\s+/g,' ')}`);
-  $('save').click(); log('saved', pick(JSON.parse(localStorage.getItem('ergo2h'))[0].o));
+  $('save').click(); await sleep(200); log('saved', pick(ergoStore.assessments()[0].o));
   $('copy').click(); await sleep(200); log('report', ($('rep').value.match(/.*น้ำหนัก.*/g) || []).join(' / ') || 'clipboard');
   R('no').click(); await sleep(100);
   log('no', `draft=${pick(draft())} kg=${$('loadKg').value} shock=${$('shock').checked} info=${info()} score=${$('rNum').textContent} view=${$('loadView').textContent}`);
