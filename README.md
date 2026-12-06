@@ -68,7 +68,6 @@
 | `score.js` | ตารางคะแนนและการคำนวณ RULA/REBA ตามต้นฉบับ แยกไว้ให้ตรวจสอบง่าย |
 | `store.js` | ระบบเก็บข้อมูล: สถานีงาน ผลประเมิน ไฟล์สำรอง ซิงก์ Google Sheets (โครงสร้างข้อมูลอธิบายไว้ต้นไฟล์) |
 | `docs/google-sheets/` | สคริปต์ Apps Script สำหรับข้อมูลกลาง และคู่มือติดตั้ง |
-| `sim.js` | แท็บตัวจำลองท่าทาง: หุ่นด้านข้างที่ลาก/เลื่อนมุมได้ คะแนน RULA/REBA สด แถบสีช่วงมุม และปุ่มปรับให้ผ่านเกณฑ์ (คิดคะแนนด้วย `score.js`) |
 | `mediapipe/vision_bundle.js`, `mediapipe/wasm/` | MediaPipe Tasks Vision (npm `@mediapipe/tasks-vision` รุ่นที่ใช้จริง 1.3.0, Apache-2.0) |
 | `mediapipe/models/*.task` | โมเดล Pose Landmarker: lite (5.8 MB), full (9.4 MB), heavy (31 MB) |
 

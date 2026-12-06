@@ -22,6 +22,13 @@
   await one('12 legs only (arm joints hidden)', L => [11, 13, 15, 12, 14, 16].forEach(i => { L[i].visibility = .2; }), /num=–.*ไม่ชัด/);
   await one('13 forearm from another person (wrist far away)', L => { L[15].x = L[13].x + .45; L[15].y = L[13].y + .3; L[16].x = L[14].x + .45; L[16].y = L[14].y + .3; }, /num=–.*ไม่สมสัดส่วน/);
   await one('14 body shorter than 40% of image', L => L.forEach(p => { p.y = .45 + (p.y - .5) * .5; }), /num=–.*สูงน้อยกว่า 40%/);
+  // #017 ท่านอน: หมุนหุ่นจำลอง 90° (ภาพ 640x480) → แสดงคะแนนพร้อมคำเตือน · ไม่เห็นเข่า → ไม่ใช่คน
+  const lie = L => L.forEach(p => { const dx = p.x * 640 - 320, dy = p.y * 480 - 240; p.x = (320 + dy) / 640; p.y = (240 - dx * .6) / 480; });
+  const warnText = () => [...document.querySelectorAll('#qc li.q-warn b')].map(b => b.textContent).join(' | ') || 'no warn';
+  await one('16 lying worker (rotated 90°)', L => lie(L), /num=\d.*err=no error/);
+  say('16 warn', warnText()); if (!/ท่านอน\/คลาน/.test(warnText())) out.push('FAIL 16 no lying warning');
+  await one('17 lying, knees not visible', L => { lie(L); [25, 26].forEach(i => { L[i].visibility = .2; }); }, /num=–.*ไม่ใช่รูปร่างคน/);
+  await one('18 lying, thigh too short (object)', L => { lie(L); [25, 26].forEach(i => { L[i].x = L[i - 2].x + .01; L[i].y = L[i - 2].y; }); }, /num=–.*ไม่ใช่รูปร่างคน/);
   await one('15 side chosen but camera sees front', L => { L[11].x -= .07; L[12].x += .07; [8, 12, 14, 16, 24].forEach(i => { L[i].visibility = .9; }); }, /num=–.*ด้านหน้า\/หลัง/, 'L');
   // กล้องสด
   $('newA').click(); location.hash = 'photo'; window.__mod = null; __trunk = 10; await sleep(300);

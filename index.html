@@ -16,6 +16,7 @@
    COLOUR and TYPE: ขาว หมึกเข้ม น้ำเงินปรัสเซียน + สีระดับความเสี่ยง; IBM Plex Sans Thai
    LAYOUT: แถบขั้นตอนด้านบน, แผงทำงานซ้าย, การ์ดคะแนนสดด้านขวา (มือถือเป็นแถบล่าง) */
 :root{--s1:light-dark(#0b4f8a,#86bcff);--s2:light-dark(#c1121f,#ff7a84);--s3:light-dark(#0f8a6a,#4fd1a8);--s4:light-dark(#8a5a00,#f0bd3a);color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5a6170,#9aa1b0);--line:light-dark(#e2e5eb,#262b35);--card:light-dark(#f5f6f8,#161a21);--acc:light-dark(#0b4f8a,#86bcff);--ok:light-dark(#1d8a4c,#4cc985);--warn:light-dark(#b98200,#f0bd3a);--hi:light-dark(#d1590f,#ff8a47);--bad:light-dark(#c1121f,#ff5964)}
+:root{--doll1:light-dark(#c9cfd9,#5b6472);--doll2:light-dark(#8e97a6,#3a414d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
@@ -60,7 +61,7 @@ body.rula [data-m]:not([data-m~=rula]),body.reba [data-m]:not([data-m~=reba]){di
   </div>
   <div class="mbar" id="mbar" role="status">กำลังประเมินแบบ RULA</div>
   <nav class="tabs" aria-label="ขั้นตอน">
-    <a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#stations"><b>▦</b>สถานีงาน</a><a href="#history"><b>☰</b>ประวัติ</a><a href="#sim"><b>◐</b>ตัวจำลองท่าทาง</a>
+    <a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#stations"><b>▦</b>สถานีงาน</a><a href="#history"><b>☰</b>ประวัติ</a>
   </nav>
 </header>
 
@@ -96,6 +97,7 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
     <button type="button" class="mcard" data-pick="rula" aria-pressed="true"><b>RULA</b><span>งานใช้แขน มือ คอ ขาอยู่กับที่</span><span class="mut">ตัวอย่าง: คอมพิวเตอร์ ประกอบชิ้นงาน เย็บผ้า แคชเชียร์</span></button>
     <button type="button" class="mcard" data-pick="reba" aria-pressed="false"><b>REBA</b><span>งานใช้ทั้งตัว ก้ม ย่อ ยก เคลื่อนที่</span><span class="mut">ตัวอย่าง: ยกกล่อง ก่อสร้าง เคลื่อนย้ายผู้ป่วย</span></button>
   </div>
+  <p id="mPicked" role="status" class="small" style="margin:6px 0 0;min-height:1.2em"></p>
   <button type="button" id="helpBtn" aria-expanded="false" aria-controls="help">ช่วยเลือก</button>
   <div class="card" id="help" style="margin-top:10px" hidden>
     <fieldset><legend>1. งานใช้ส่วนไหนของร่างกายเป็นหลัก</legend><label class="ck"><input type="radio" name="h1" value="rula" autocomplete="off"> แขน มือ คอ</label><label class="ck"><input type="radio" name="h1" value="reba" autocomplete="off"> ทั้งตัว</label></fieldset>
@@ -501,57 +503,6 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
   <div id="cmp"></div>
   <div class="hlist" id="hlist"></div>
 </section>
-<style>
-/* ตัวจำลองท่าทาง (sim.js) */
-.sim{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(14px,2.4vw,28px);align-items:start;margin-top:14px}
-@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
-.simFig{position:sticky;top:calc(var(--top,0px) + 8px);z-index:2;padding:10px}
-.simFig svg{display:block;width:100%;height:auto;max-height:min(62vh,560px);touch-action:none;user-select:none}
-@media(max-width:860px){.simFig svg{max-height:38vh}}
-.sseg{cursor:grab}.sseg.on line:nth-child(2),.sseg.on circle:first-child{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--acc) 70%,transparent))}
-.sang{font:700 26px "IBM Plex Sans Thai",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
-.simTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.simTools .seg button{min-height:36px}
-#simNote{margin:10px 2px 0;font-weight:500}
-.simScores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
-.scard{border:2px solid var(--line);border-radius:14px;padding:10px 12px;border-top:6px solid var(--c)}
-.scard.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent)}
-.scard .shd{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.snum{font-size:44px;font-weight:700;line-height:1.1;color:var(--c)}
-.spass{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid var(--bad);color:var(--bad);white-space:nowrap}.spass.ok{border-color:var(--ok);color:var(--ok)}
-.srow{padding:8px 0 6px;border-bottom:1px solid var(--line)}
-.srow.on{border-left:4px solid var(--acc);padding-left:10px;margin-left:-14px}
-.srow .shd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.srow label{font-weight:600;flex:1}.srow label small{font-weight:400}
-.srow output{font-weight:700;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
-.spill{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;color:var(--bg);background:var(--c)}
-.srow input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:2px 0}
-.srow input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--band,var(--line))}
-.srow input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--band,var(--line))}
-.srow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.srow input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
-.srow input.plain{--band:var(--line)}
-.shint{color:var(--mut);min-height:1.4em}
-</style>
-<section class="panel" id="p-sim">
-  <h2>ตัวจำลองท่าทาง</h2>
-  <p class="small mut" style="margin-top:-6px">เลื่อนแถบหรือลากส่วนของหุ่น แล้วดูคะแนน RULA/REBA เปลี่ยนทันที แถบสีใต้แต่ละมุมบอกช่วงที่ปลอดภัย (เขียว) ถึงเสี่ยงมาก (แดง) ใช้อธิบายให้พนักงานเห็นว่าต้องปรับท่าแค่ไหนถึงผ่านเกณฑ์</p>
-  <div class="presets" id="simPresets"></div>
-  <div class="sim">
-    <div class="simFig card">
-      <svg id="simSvg" viewBox="0 0 640 640" role="img"></svg>
-      <div class="simTools">
-        <div class="seg" role="group" aria-label="ท่าหลัก"><button type="button" id="simStand">ยืน</button><button type="button" id="simSit">นั่ง</button></div>
-        <button type="button" class="pri" id="simFix">ปรับให้ผ่าน</button><button type="button" id="simUndo" hidden>กลับท่าเดิม</button><button type="button" id="simReset">คืนค่า</button>
-      </div>
-      <p id="simNote" class="small" role="status"></p>
-    </div>
-    <div>
-      <div class="simScores" id="simScores" aria-live="polite"></div>
-      <div id="simRows"></div>
-      <p class="small mut">คิดคะแนนจากมุมด้านข้างและน้ำหนักที่ถือเท่านั้น ไม่รวมการบิด เอียง กางแขน การจับ และลักษณะกิจกรรม ใช้เพื่อสอนและอธิบาย ไม่ใช่ผลประเมินจริง (ประเมินจริงที่ขั้นตอน 1–4) เกณฑ์ผ่าน: RULA ไม่เกิน 2, REBA ไม่เกิน 3 · สลับ RULA/REBA ได้ที่ปุ่มด้านบน</p>
-    </div>
-  </div>
-</section>
 </main>
 
 <style>
@@ -612,7 +563,6 @@ body.step3 #lCaution{display:none}
 
 <script src="score.js"></script>
 <script src="store.js"></script>
-<script src="sim.js" defer></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -802,17 +752,29 @@ $('help').addEventListener('change', () => {
   if (a.some(x => !x)) return;
   const reba = a.filter(x => x === 'reba').length, m = reba ? 'reba' : 'rula';
   $('helpOut').innerHTML = `<b>แนะนำ ${m.toUpperCase()}</b>` + (reba && reba < 3 ? ' · คำตอบปนกัน ถ้างานมีทั้งสองลักษณะ ประเมินแยกขั้นตอนงาน หรือดูผลอีกวิธีประกอบ' : '');
-  $('helpUse').hidden = false; $('helpUse').textContent = 'ใช้ ' + m.toUpperCase(); $('helpUse').onclick = () => chooseMethod(m);
+  $('helpUse').hidden = false; $('helpUse').textContent = 'ใช้ ' + m.toUpperCase(); $('helpUse').onclick = () => helpUse(m);
 });
+// กด "ใช้ ..." ในแผงช่วยเลือก: ปิดแผง พากลับไปที่การ์ดที่เลือก และยืนยันสั้น ๆ (คำตอบ 3 ข้อคงไว้)
+function helpUse(m) {
+  chooseMethod(m);
+  if (method !== m) return;   // ผู้ใช้กดยกเลิกการสลับวิธี
+  $('help').hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false');
+  const card = document.querySelector(`.mcard[data-pick="${m}"]`), s = $('mPicked');
+  card.scrollIntoView({ block: 'nearest' }); card.focus({ preventScroll: true });
+  s.textContent = `เลือก ${m.toUpperCase()} ตามคำแนะนำแล้ว`;
+  const clear = () => { clearTimeout(s._t); s.textContent = ''; document.removeEventListener('pointerdown', clear, true); };
+  clearTimeout(s._t); s._t = setTimeout(clear, 3000);
+  setTimeout(() => document.addEventListener('pointerdown', clear, true));
+}
 // ---------- routing
-const PANELS = ['info','photo','factors','result','stations','history','sim'];
+const PANELS = ['info','photo','factors','result','stations','history'];
 function route() {
   if (joinInvite()) return;
   let h = location.hash.slice(1); if (!PANELS.includes(h)) h = 'info';
   PANELS.forEach(p => $('p-'+p).classList.toggle('on', p === h));
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#'+h ? 'page' : 'false'));
   tabsInView();
-  document.body.classList.toggle('wide', h === 'result' || h === 'history' || h === 'stations' || h === 'sim');
+  document.body.classList.toggle('wide', h === 'result' || h === 'history' || h === 'stations');
   document.body.classList.toggle('step3', h === 'factors');
   if (h === 'result') { $('rImg').src = snapshot(); $('saveMsg').textContent = ''; }
   if (h === 'history') renderHistory();
@@ -904,20 +866,35 @@ function seenAs(lm, W, H) {
   return ratio <= QC.sideMax ? 'side' : ratio >= QC.frontMin ? 'front' : 'oblique';
 }
 const SEGS = [['shoulder', 'elbow', 'ต้นแขน'], ['elbow', 'wrist', 'แขนท่อนล่าง'], ['hip', 'knee', 'ต้นขา', 'reba'], ['knee', 'ankle', 'ขาท่อนล่าง', 'reba']];
+// #013 ท่อนแขน/ขาที่ยาว (หรือสั้น เฉพาะ 3 มิติ หรือ minAlways) ผิดสัดส่วนเทียบลำตัว คืนชื่อท่อนที่ผิด; skip(a, b, i, j) = ข้ามท่อนนั้น
+function segOdd(lm, wlm, W, H, sides, segs, skip, minAlways) {
+  const P = wlm || lm, sx = wlm ? 1 : W, sy = wlm ? 1 : H, d = (a, b) => Math.hypot((P[a].x - P[b].x) * sx, (P[a].y - P[b].y) * sy, wlm ? P[a].z - P[b].z : 0);
+  const torso = Math.hypot(((P[11].x + P[12].x) - (P[23].x + P[24].x)) / 2 * sx, ((P[11].y + P[12].y) - (P[23].y + P[24].y)) / 2 * sy, wlm ? ((P[11].z + P[12].z) - (P[23].z + P[24].z)) / 2 : 0) || 1;
+  const lo = wlm || minAlways ? QC.segMin : 0;
+  return segs.filter(([a, b]) => sides.some(sd => {
+    const i = JOINTS[a][sd === 'R' ? 1 : 0], j = JOINTS[b][sd === 'R' ? 1 : 0];
+    if (skip && skip(a, b, i, j)) return false;
+    const r = d(i, j) / torso; return r > QC.segMax || r < lo;
+  })).map(s => s[2]);
+}
+// #017 โครงร่างแนวนอน (สูง/กว้าง < QC.flat) = ท่านอน คลาน หรือสิ่งของวางราบ
+function isFlat(lm, W, H) {
+  const q = lm.filter(a => (a.visibility ?? 0) >= QC.minVis);
+  if (q.length < 2) return false;
+  const xs = q.map(a => a.x * W), ys = q.map(a => a.y * H);
+  return Math.max(...ys) - Math.min(...ys) < QC.flat * (Math.max(...xs) - Math.min(...xs));
+}
+const LYING_WARN = 'ท่านอน/คลาน: มุมจากภาพแนวนอนอาจคลาดเคลื่อน ตรวจมุมด้วยตา';
 // #013 ปัญหาของจุดข้อต่อที่ทำให้มุมไม่น่าเชื่อถือ (ไม่ให้คะแนน): ข้อต่อไม่ชัด, ไม่สมสัดส่วน (อาจมาจากคนละคน), ตัวเล็ก, มุมกล้องไม่ตรงกับที่เลือก
 function lmBlock(lm, wlm, type, m, W, H, fixed) {
   const miss = qcMissing(lm, type, m, fixed);
   if (miss.length) return {t: `มองเห็น${miss.join(', ')}ไม่ชัด`, f: 'ปรับมุมกล้องหรือถ่ายใหม่ไม่ให้ตัวหรือสิ่งของบังข้อต่อ', k: 'miss'};
-  const P = wlm || lm, sx = wlm ? 1 : W, sy = wlm ? 1 : H, d = (a, b) => Math.hypot((P[a].x - P[b].x) * sx, (P[a].y - P[b].y) * sy, wlm ? P[a].z - P[b].z : 0);
-  const torso = Math.hypot(((P[11].x + P[12].x) - (P[23].x + P[24].x)) / 2 * sx, ((P[11].y + P[12].y) - (P[23].y + P[24].y)) / 2 * sy, wlm ? ((P[11].z + P[12].z) - (P[23].z + P[24].z)) / 2 : 0) || 1;
-  const sides = type === 'F' ? ['L', 'R'] : [type[0]], lo = wlm ? QC.segMin : 0;
-  const odd = SEGS.filter(s => !s[3] || s[3] === m).filter(([a, b]) => sides.some(sd => {
-    if (fixed && (fixed.has(a) || fixed.has(b))) return false;
-    const r = d(JOINTS[a][sd === 'R' ? 1 : 0], JOINTS[b][sd === 'R' ? 1 : 0]) / torso; return r > QC.segMax || r < lo;
-  })).map(s => s[2]);
+  const sides = type === 'F' ? ['L', 'R'] : [type[0]];
+  const odd = segOdd(lm, wlm, W, H, sides, SEGS.filter(s => !s[3] || s[3] === m), (a, b) => fixed && (fixed.has(a) || fixed.has(b)));
   if (odd.length) return {t: `จุดข้อต่อไม่สมสัดส่วน (${odd.join(', ')}) อาจมาจากคนละคนหรือสิ่งของ`, f: 'ให้เห็นคนที่ประเมินชัด ๆ ไม่มีคนหรือพนักเก้าอี้บัง หรือกด "วางจุดเอง"'};
-  const ys = lm.filter(p => (p.visibility ?? 0) >= QC.minVis).map(p => Math.max(0, Math.min(1, p.y)));
-  if (ys.length && Math.max(...ys) - Math.min(...ys) < QC.minHeight) return {t: `ตัวคนสูงน้อยกว่า ${Math.round(QC.minHeight * 100)}% ของภาพ จุดข้อต่ออาจคลาดเคลื่อน`, f: 'ขยับกล้องเข้าใกล้ (ประมาณ 2–3 ม.) ครอปภาพ หรือกด "วางจุดเอง"'};
+  const q = lm.filter(p => (p.visibility ?? 0) >= QC.minVis), flat = isFlat(lm, W, H), cl = a => Math.max(0, Math.min(1, a));
+  const span = a => a.length ? Math.max(...a) - Math.min(...a) : 1, len = flat ? span(q.map(p => cl(p.x))) : span(q.map(p => cl(p.y)));
+  if (q.length && len < QC.minHeight) return {t: flat ? `ตัวคนยาวน้อยกว่า ${Math.round(QC.minHeight * 100)}% ของความกว้างภาพ จุดข้อต่ออาจคลาดเคลื่อน` : `ตัวคนสูงน้อยกว่า ${Math.round(QC.minHeight * 100)}% ของภาพ จุดข้อต่ออาจคลาดเคลื่อน`, f: 'ขยับกล้องเข้าใกล้ (ประมาณ 2–3 ม.) ครอปภาพ หรือกด "วางจุดเอง"'};
   const seen = seenAs(lm, W, H);
   if ((type === 'L' || type === 'R') && seen === 'front') return {t: `เลือก "${TYPE[type]}" แต่ตรวจพบว่าเป็นด้านหน้า/หลัง`, f: 'ตั้งกล้องด้านข้างให้ตั้งฉากกับตัวคน หรือเปลี่ยนช่องมุมกล้องใต้ภาพเป็น "ด้านหน้า / ด้านหลัง"'};
   if ((type === 'L' || type === 'R') && seen === 'side') {
@@ -999,6 +976,7 @@ function checkQuality(view, m, o) {
   if (v && v.lm && v.img) {
     const lm = v.lm, W = v.img.width, H = v.img.height;
     // ด้านหน้าแทนด้านข้าง เลือกข้างผิด ตัวเล็ก เป็น error ใน lmBlock (#013) ที่นี่เหลือมุมเฉียงอย่างเดียว ไม่ซ้ำกัน
+    if (isFlat(lm, W, H)) warn(LYING_WARN, 'ดูภาพจริงเทียบกับมุมที่วัดได้ ถ้าไม่ตรงให้ลากจุดหรือแก้ค่ามุม');
     if ((v.type === 'L' || v.type === 'R') && seenAs(lm, W, H) === 'oblique') warn('มุมกล้องเฉียง มุมที่วัดได้อาจต่ำกว่าจริง', 'ตั้งกล้องด้านข้างให้ตั้งฉากกับตัวคน แล้วถ่ายใหม่');
     if (v.pts) {
       const out = needKeys(v.type, m).filter(k => { const p = v.pts[k]; return p && (p.x / W < QC.edge || p.x / W > 1 - QC.edge || p.y / H < QC.edge || p.y / H > 1 - QC.edge); });
@@ -1035,7 +1013,7 @@ const qcLi = q => `<li class="q-${q.level}"><i role="img" aria-label="${QC_ICON[
 let qcOpen = false;
 const qcHtml = (list, fold) => list.length ? '<ul class="qcl">' + list.slice(0, fold ? QC.qcShow : undefined).map(qcLi).join('') + '</ul>' +
   (fold && list.length > QC.qcShow ? `<details class="qcmore"${qcOpen ? ' open' : ''}><summary>ดูอีก ${list.length - QC.qcShow} ข้อ</summary><ul class="qcl">${list.slice(QC.qcShow).map(qcLi).join('')}</ul></details>` : '') : '<p class="small" style="margin:0">✓ ไม่พบปัญหาคุณภาพข้อมูลจากการตรวจอัตโนมัติ</p>';
-const qcNote = () => `เกณฑ์ตรวจคุณภาพเป็นเกณฑ์ของแอป ไม่ใช่ของ RULA/REBA: ด่านกรองว่าเป็นคน: ความมั่นใจของโมเดล ≥ ${QC.poseConf}, โครงร่างสูง ≥ ${QC.bodyMin * 100}% ของภาพ, สูง/กว้าง ≥ ${QC.flat}, ลำตัวยาวกว่าความกว้างไหล่ × ${QC.torsoShoulder} · ข้อต่อที่ใช้ให้คะแนนต้องมี visibility ≥ ${QC.needVis} (จุดอื่นใช้ ${QC.minVis}) · กล้องสด: ผ่านติดกัน ${QC.liveOkN} เฟรมก่อนแสดงคะแนน แสดงคะแนนที่พบบ่อยที่สุดใน ${QC.liveModeSec} วินาที หลุดไม่ถึง ${QC.liveHoldSec} วินาทีคงผลเดิม · ไม่แสดงคะแนนเมื่อ: ตัวคนสูง < ${QC.minHeight * 100}% ของภาพ, มุมกล้องไม่ตรงกับที่เลือก (ไหล่/ลำตัว ≤ ${QC.sideMax} = ด้านข้าง, ≥ ${QC.frontMin} = ด้านหน้า, เลือกข้างผิดเมื่อ visibility ต่างกัน > ${QC.sideVisDiff}), ท่อนแขน/ขายาวเกิน ${QC.segMax} เท่าของลำตัว (หรือสั้นกว่า ${QC.segMin} เท่าเมื่อมีพิกัด 3 มิติ) · ขอบภาพ ${QC.edge * 100}% · ศอก/เข่างอ > ${QC.fold}° ร่วมกับท่อนสั้นกว่า ${QC.shortSeg} เท่าของลำตัว · มุมกระโดด > ${QC.jump}° · เฟรมวัดไม่ได้ > ${QC.missPct}% หรือวัดไม่ได้ต่อเนื่อง > ${QC.gapSec} วินาที · ติดตามคนเดิมเมื่อขยับไม่เกิน ${QC.track} เท่าของลำตัวต่อช่วงเฟรม`;
+const qcNote = () => `เกณฑ์ตรวจคุณภาพเป็นเกณฑ์ของแอป ไม่ใช่ของ RULA/REBA: ด่านกรองว่าเป็นคน: ความมั่นใจของโมเดล ≥ ${QC.poseConf}, โครงร่างสูง ≥ ${QC.bodyMin * 100}% ของภาพ, สูง/กว้าง ≥ ${QC.flat} (ต่ำกว่านี้ = ท่านอน/คลาน ยอมรับเมื่อเห็นไหล่ สะโพก เข่า อย่างน้อยข้างละ 1 และสัดส่วนแขนขาผ่าน แล้วเตือนให้ตรวจมุมด้วยตา; ความสูงโครงร่างวัดตามแนวนอนแทน), ลำตัวยาวกว่าความกว้างไหล่ × ${QC.torsoShoulder} · ข้อต่อที่ใช้ให้คะแนนต้องมี visibility ≥ ${QC.needVis} (จุดอื่นใช้ ${QC.minVis}) · กล้องสด: ผ่านติดกัน ${QC.liveOkN} เฟรมก่อนแสดงคะแนน แสดงคะแนนที่พบบ่อยที่สุดใน ${QC.liveModeSec} วินาที หลุดไม่ถึง ${QC.liveHoldSec} วินาทีคงผลเดิม · ไม่แสดงคะแนนเมื่อ: ตัวคนสูง < ${QC.minHeight * 100}% ของภาพ (ท่านอนวัดความยาวเทียบความกว้างภาพ), มุมกล้องไม่ตรงกับที่เลือก (ไหล่/ลำตัว ≤ ${QC.sideMax} = ด้านข้าง, ≥ ${QC.frontMin} = ด้านหน้า, เลือกข้างผิดเมื่อ visibility ต่างกัน > ${QC.sideVisDiff}), ท่อนแขน/ขายาวเกิน ${QC.segMax} เท่าของลำตัว (หรือสั้นกว่า ${QC.segMin} เท่าเมื่อมีพิกัด 3 มิติ) · ขอบภาพ ${QC.edge * 100}% · ศอก/เข่างอ > ${QC.fold}° ร่วมกับท่อนสั้นกว่า ${QC.shortSeg} เท่าของลำตัว · มุมกระโดด > ${QC.jump}° · เฟรมวัดไม่ได้ > ${QC.missPct}% หรือวัดไม่ได้ต่อเนื่อง > ${QC.gapSec} วินาที · ติดตามคนเดิมเมื่อขยับไม่เกิน ${QC.track} เท่าของลำตัวต่อช่วงเฟรม`;
 // รวมของทุกภาพ ใช้ในหน้าผล รายงาน และประวัติ
 function allQuality() {
   if (!views.length) return histQ || checkQuality(null, method, optsFor());
@@ -1217,6 +1195,7 @@ function mannequin() {
   const fa = ua + ang.elbow*D2R; p.wrist = dir(fa, L.fa, p.elbow); p.hand = dir(fa + ang.wrist*D2R, L.hd, p.wrist);
   if (sitting) { p.knee = {x: p.hip.x + f*L.th, y: p.hip.y}; p.ankle = dir((90-knee)*D2R, L.sh, p.knee); }
   else { const k = ang.knee*D2R; p.knee = dir(k/2, L.th, p.hip); p.ankle = dir(-k/2, L.sh, p.knee); }
+  p.toe = {x: p.ankle.x + f*38*sc, y: p.ankle.y};
   return {p, sitting, sc};
 }
 function draw(r) {
@@ -1226,8 +1205,11 @@ function draw(r) {
   else {
     cv.width = 720; cv.height = 600; const m = mannequin(); p = m.p; sc = m.sc;
     ctx.fillStyle = css('--card'); ctx.fillRect(0, 0, 720, 600);
+    ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.beginPath(); // กริดพื้นหลัง
+    for (let g = 30; g < 720; g += 30) { ctx.moveTo(g + .5, 0); ctx.lineTo(g + .5, 600); if (g < 600) { ctx.moveTo(0, g + .5); ctx.lineTo(720, g + .5); } }
+    ctx.stroke();
     const base = Math.max(p.ankle.y, m.sitting ? p.hip.y + 8 : 0) + 6;
-    ctx.strokeStyle = css('--line'); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(20, base); ctx.lineTo(700, base); ctx.stroke();
+    ctx.fillStyle = css('--line'); ctx.beginPath(); ctx.ellipse(p.ankle.x + facing*15*sc, base, 110*sc, 10*sc, 0, 0, 7); ctx.fill(); // เงาที่พื้น
     if (m.sitting) { ctx.fillStyle = css('--line'); ctx.fillRect(p.hip.x - facing*60 - 50, p.hip.y + 8, 140, 12); }
     if (m.sitting && method === 'rula') { // โต๊ะทำงาน
       const y = p.hip.y - 42, x0 = p.hip.x + facing*75, x1 = p.hip.x + facing*250; ctx.fillStyle = css('--mut');
@@ -1239,7 +1221,7 @@ function draw(r) {
   if (!p) return;
   const keys = v ? keysOf(v) : PN;
   const seg = (a, b, c, w) => { if (!a || !b) return; ctx.strokeStyle = c; ctx.lineWidth = w*sc; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
-  const dot = q => { if (!q) return; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#10131a'; ctx.lineWidth = 2*sc; ctx.beginPath(); ctx.arc(q.x, q.y, (v ? 7 : 5)*sc, 0, 7); ctx.fill(); ctx.stroke(); };
+  const dot = q => { if (!q) return; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#10131a'; ctx.lineWidth = 2*sc; ctx.beginPath(); ctx.arc(q.x, q.y, 7*sc, 0, 7); ctx.fill(); ctx.stroke(); };
   const lab = (q, t, dx, dy = -12) => { if (!q) return; ctx.font = `600 ${15*sc}px "IBM Plex Sans Thai",sans-serif`; const w = ctx.measureText(t).width + 10*sc;
     const x = q.x + dx*sc*f - (f < 0 ? w : 0), y = q.y + dy*sc; ctx.fillStyle = 'rgba(16,19,26,.82)'; ctx.fillRect(x, y - 16*sc, w, 22*sc); ctx.fillStyle = '#fff'; ctx.fillText(t, x + 5*sc, y); };
   if (placing >= 0) {
@@ -1260,8 +1242,19 @@ function draw(r) {
   }
   const S = [['hip','knee','legs',12],['knee','ankle','legs',12],['hip','shoulder','trunk',16],['shoulder','ear','neck',10],['shoulder','elbow','upperArm',11],['elbow','wrist','lowerArm',10],['wrist','hand','wrist',8]];
   if (v) S.forEach(s => seg(p[s[0]], p[s[1]], 'rgba(0,0,0,.45)', s[3] + 5));
-  S.forEach(s => seg(p[s[0]], p[s[1]], col(s[2]), s[3]));
-  if (!v) { ctx.fillStyle = col('neck'); ctx.beginPath(); ctx.arc(p.ear.x + facing*6*sc, p.ear.y - 8*sc, 26*sc, 0, 7); ctx.fill(); }
+  if (v) S.forEach(s => seg(p[s[0]], p[s[1]], col(s[2]), s[3]));
+  else { // หุ่น: ตัวสีเทาหนา แถบสีระดับความเสี่ยงตรงกลาง ขาข้างหลังจาง
+    const body = ctx.createLinearGradient(120*sc, 120*sc, 520*sc, 600*sc); body.addColorStop(0, css('--doll1')); body.addColorStop(1, css('--doll2'));
+    const W = {legs:34, trunk:48, neck:18, upperArm:26, lowerArm:22, wrist:16};
+    ctx.save(); ctx.globalAlpha = .45; ctx.translate(-facing*14*sc, 0);
+    [['hip','knee',32],['knee','ankle',26],['ankle','toe',18]].forEach(s => seg(p[s[0]], p[s[1]], body, s[2]));
+    ctx.restore();
+    seg(p.ankle, p.toe, body, 20);
+    S.forEach((s, i) => { const w = i === 1 ? 28 : W[s[2]]; seg(p[s[0]], p[s[1]], body, w); seg(p[s[0]], p[s[1]], col(s[2]), Math.max(5, w*.28)); });
+    const hx = p.ear.x + facing*6*sc, hy = p.ear.y - 8*sc;
+    ctx.fillStyle = body; ctx.beginPath(); ctx.arc(hx, hy, 30*sc, 0, 7); ctx.fill();
+    ctx.strokeStyle = col('neck'); ctx.lineWidth = 4*sc; ctx.beginPath(); ctx.arc(hx, hy, 26*sc, 0, 7); ctx.stroke();
+  }
   keys.forEach(k => dot(p[k]));
   lab(p.ear, `${ang.neck}°`, 18); lab(p.hip, `${ang.trunk}°`, -70); lab(p.shoulder, `${ang.upperArm}°`, 16); lab(p.elbow, `${ang.elbow}°`, 14);
   if (method === 'reba') lab(p.knee, `${ang.knee}°`, 14);
@@ -1385,8 +1378,13 @@ function notPerson(p, W, H) {
   const L = p.lm, q = L.filter(a => (a.visibility ?? 0) >= QC.minVis);
   if (q.length < 6) return 'small';
   const xs = q.map(a => a.x * W), ys = q.map(a => a.y * H), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
-  if (h < QC.flat * w) return 'shape';
-  if (h < QC.bodyMin * H) return 'small';
+  // #017 แนวนอน (นอน คลาน): เป็นคนเมื่อเห็นไหล่ สะโพก เข่า (ข้างละ 1) และสัดส่วนแขนขาผ่าน
+  // ขาต้องยาวอย่างน้อย QC.segMin เท่าของลำตัวแม้เป็นภาพ 2 มิติ (คนนอนมักเหยียดขาตามลำตัว) กันสิ่งของที่จุดเรียงเป็นแนว
+  const flat = h < QC.flat * w, seen = (a, b, i, j) => (L[i].visibility ?? 0) < QC.minVis || (L[j].visibility ?? 0) < QC.minVis;
+  if (flat && !([[11, 12], [23, 24], [25, 26]].every(ab => ab.some(i => (L[i].visibility ?? 0) >= QC.needVis))
+    && !segOdd(L, p.wlm, W, H, ['L', 'R'], SEGS.slice(0, 2), seen).length
+    && !segOdd(L, p.wlm, W, H, ['L', 'R'], SEGS.slice(2), seen, true).length)) return 'shape';
+  if (flat ? w < QC.bodyMin * W : h < QC.bodyMin * H) return 'small';
   const P = p.wlm || L, k = p.wlm ? 1 : 0, sx = k ? 1 : W, sy = k ? 1 : H; // 3 มิติ (เมตร) ไม่หดตามมุมกล้อง
   const d = (a, b) => Math.hypot((a.x - b.x) * sx, (a.y - b.y) * sy, k ? (a.z - b.z) : 0), mid = (a, b) => ({x: (P[a].x + P[b].x) / 2, y: (P[a].y + P[b].y) / 2, z: (P[a].z + P[b].z) / 2});
   return d(mid(11, 12), mid(23, 24)) > d(P[11], P[12]) * QC.torsoShoulder ? '' : 'shape';
