@@ -2,8 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<!-- ห้ามหน้าแอปเชื่อมต่อออกนอกเครื่อง: ไลบรารี MediaPipe Tasks มีการส่งสถิติการใช้งานไป Google บรรทัดนี้บล็อกไว้ -->
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+<!-- ห้ามหน้าแอปเชื่อมต่อออกนอกเครื่อง: ไลบรารี MediaPipe Tasks มีการส่งสถิติการใช้งานไป Google บรรทัดนี้บล็อกไว้
+     ยกเว้น Google Apps Script สำหรับซิงก์ข้อมูลกลาง (ส่งเฉพาะเมื่อผู้ใช้ตั้งค่าลิงก์สคริปต์ของตัวเอง ไม่ส่งภาพเต็ม) -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ประเมินท่าทาง RULA REBA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,7 +26,7 @@ button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid
 button:hover,.btn:hover{border-color:var(--acc)}.pri{background:var(--acc)!important;color:var(--bg)!important;border-color:var(--acc)!important;font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-select,input[type=number],input[type=text],input[type=date]{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;width:100%}
+select,textarea,input[type=number],input[type=text],input[type=date],input[type=search],input[type=url]{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;width:100%}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-weight:600}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
@@ -58,7 +59,7 @@ body.rula [data-m]:not([data-m~=rula]),body.reba [data-m]:not([data-m~=reba]){di
   </div>
   <div class="mbar" id="mbar" role="status">กำลังประเมินแบบ RULA</div>
   <nav class="tabs" aria-label="ขั้นตอน">
-    <a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#history"><b>☰</b>ประวัติ</a>
+    <a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#stations"><b>▦</b>สถานีงาน</a><a href="#history"><b>☰</b>ประวัติ</a>
   </nav>
 </header>
 
@@ -121,6 +122,22 @@ body.wide .app{grid-template-columns:minmax(0,1fr)}body.wide #live{display:none}
     </div>
     <p class="small mut" id="oMsg" role="status" style="margin:6px 0 0"></p>
   </details>
+  <div class="card" id="stBox" style="margin-top:14px">
+    <div class="grid2">
+      <div class="fld"><label for="iStation">สถานีงานในทะเบียน</label><select id="iStation" autocomplete="off"><option value="">— ไม่ผูกกับสถานีงาน —</option></select></div>
+      <div class="fld"><label for="iPhase">ครั้งนี้เป็นการประเมิน</label><select id="iPhase" autocomplete="off"><option value="before">ครั้งแรก / ก่อนปรับปรุง</option><option value="after">หลังปรับปรุง</option><option value="follow">ติดตามผล</option></select></div>
+    </div>
+    <div class="fld" id="improveBox" style="margin-top:10px" hidden><label for="iImprove">สิ่งที่ปรับปรุงไปแล้ว</label><textarea id="iImprove" rows="2" placeholder="เช่น ยกระดับโต๊ะขึ้น 10 ซม. ใช้รถเข็นแทนการยก"></textarea></div>
+    <div id="newSt" style="margin-top:10px" hidden>
+      <div class="grid2">
+        <div class="fld"><label for="nsDept">แผนก</label><input type="text" id="nsDept" placeholder="เช่น คลังสินค้า"></div>
+        <div class="fld"><label for="nsName">ชื่อสถานีงาน</label><input type="text" id="nsName" placeholder="เช่น ไลน์ 2 จุดวางพาเลท"></div>
+        <div class="fld"><label for="nsTask">งานหลักของสถานี</label><input type="text" id="nsTask" placeholder="เช่น ยกกล่องลงพาเลท"></div>
+      </div>
+      <div class="presets" style="margin-top:8px"><button type="button" class="pri" id="nsSave">เพิ่มสถานีงาน</button><button type="button" id="nsCancel">ยกเลิก</button></div>
+    </div>
+    <p class="small mut" id="stHint" style="margin:8px 0 0">ผูกผลประเมินกับสถานีงาน เพื่อดูคะแนนก่อนและหลังปรับปรุงในแท็บสถานีงาน</p>
+  </div>
   <p class="small mut">RULA/REBA ประเมินทีละข้าง: ในขั้นถัดไปใส่ได้หลายภาพ เช่น ด้านข้างซ้าย ด้านข้างขวา และด้านหน้า แอปให้คะแนนแยกแต่ละข้างและบอกข้างที่เสี่ยงกว่า</p>
   <fieldset id="loadBox" style="margin-top:14px"><legend>น้ำหนักและแรง</legend>
     <p style="margin:0 0 4px;font-weight:500">งานนี้มีการยก ถือ ดัน หรือดึงของไหม</p>
@@ -423,9 +440,61 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 .cmp{margin-top:16px}.cmp td:not(:first-child),.cmp th:not(:first-child){text-align:right}
 .delta{font-size:clamp(34px,5vw,48px);font-weight:700}
 </style>
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 16px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:13px;color:var(--mut)}
+.stl{display:grid;gap:10px}
+.stc{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stc .hd{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+.stc .nm{font-weight:600;font-size:17px}
+.stc .s{font-size:26px;font-weight:700;color:var(--c);line-height:1}.stc .s small{font-size:12px;font-weight:500;color:var(--mut)}
+.trend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:14px}
+.trend i{font-style:normal;display:inline-flex;flex-direction:column;align-items:center;min-width:46px;padding:2px 6px;border-radius:8px;border-top:4px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.trend i b{font-size:17px}.trend i small{font-size:11px;color:var(--mut);white-space:nowrap}
+.chg{font-weight:700}.chg.dn{color:var(--ok)}.chg.up{color:var(--bad)}
+.stc .a{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.stc .a button{min-height:36px;padding:4px 12px;font-size:14px}
+.stc ul{margin:8px 0 0;padding-left:20px;font-size:14px}
+#syncMsg.err{color:var(--bad)}
+</style>
+<section class="panel" id="p-stations">
+  <h2>ทะเบียนสถานีงาน</h2>
+  <p class="small mut" style="margin-top:-6px">รวมผลประเมินของแต่ละสถานีงาน ดูคะแนนก่อนและหลังปรับปรุง · <span id="stWhere"></span></p>
+  <div class="stats" id="stSum"></div>
+  <div class="presets" style="margin-bottom:12px;align-items:center"><button class="pri" id="stAdd">+ เพิ่มสถานีงาน</button><input type="search" id="stFind" placeholder="ค้นหาแผนก สถานีงาน งาน" aria-label="ค้นหาสถานีงาน" style="max-width:320px"></div>
+  <form class="card" id="stForm" style="margin-bottom:12px" hidden>
+    <h3 id="stFormT">เพิ่มสถานีงาน</h3>
+    <div class="grid2">
+      <div class="fld"><label for="sfDept">แผนก</label><input type="text" id="sfDept" required></div>
+      <div class="fld"><label for="sfName">ชื่อสถานีงาน</label><input type="text" id="sfName" required></div>
+      <div class="fld"><label for="sfTask">งานหลักของสถานี</label><input type="text" id="sfTask"></div>
+      <div class="fld"><label for="sfNote">หมายเหตุ</label><input type="text" id="sfNote" placeholder="เช่น จำนวนพนักงาน กะการทำงาน"></div>
+    </div>
+    <div class="presets" style="margin-top:10px"><button type="submit" class="pri">บันทึก</button><button type="button" id="sfCancel">ยกเลิก</button><span class="small mut" id="sfMsg" role="status"></span></div>
+  </form>
+  <div id="stList"></div>
+
+  <h2 style="margin-top:28px">ข้อมูลกลาง (Google Sheets)</h2>
+  <div class="card">
+    <p class="small" style="margin:0 0 10px">ซิงก์สถานีงานและผลประเมินกับ Google Sheets ของทีม เพื่อนที่มีลิงก์เชิญบันทึกและดูข้อมูลชุดเดียวกันได้ ภาพเต็มเก็บในเครื่องที่ถ่ายเท่านั้น ส่งเฉพาะภาพย่อ · <a href="https://github.com/igus3110/rula-reba-app/blob/main/docs/google-sheets/README.md" target="_blank" rel="noopener">วิธีติดตั้ง</a></p>
+    <div class="grid2">
+      <div class="fld"><label for="syUrl">ลิงก์สคริปต์ (Web app URL)</label><input type="url" id="syUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+      <div class="fld"><label for="syKey">รหัสทีม</label><input type="text" id="syKey" autocomplete="off"></div>
+    </div>
+    <div class="presets" style="margin-top:10px;align-items:center"><button class="pri" id="syNow">ซิงก์ตอนนี้</button><button id="syInvite">คัดลอกลิงก์เชิญเพื่อน</button><button id="syOff">เลิกเชื่อมต่อ</button></div>
+    <p class="small" id="syncMsg" role="status" style="margin:8px 0 0"></p>
+    <textarea id="syLink" hidden readonly style="min-height:70px;font-size:13px;margin-top:8px"></textarea>
+  </div>
+
+  <h2 style="margin-top:28px">ไฟล์สำรอง</h2>
+  <div class="card">
+    <p class="small" style="margin:0 0 10px">ดาวน์โหลดข้อมูลทั้งหมด (รวมภาพ) เก็บไว้ หรือส่งให้เพื่อนรวมเข้าเครื่องของเขา รายการที่ซ้ำกันใช้ฉบับที่แก้ล่าสุด</p>
+    <div class="presets" style="align-items:center"><button id="bkOut">ดาวน์โหลดไฟล์สำรอง</button><label class="btn" for="bkIn">นำเข้า / รวมไฟล์</label><input type="file" id="bkIn" accept=".json,application/json" hidden><span class="small mut" id="bkMsg" role="status"></span></div>
+  </div>
+</section>
+
 <section class="panel" id="p-history">
   <h2>ประวัติการประเมิน</h2>
-  <p class="small mut" style="margin-top:-6px">เก็บไว้ในเบราว์เซอร์ของเครื่องนี้เท่านั้น ติ๊กเลือก 2 รายการเพื่อเปรียบเทียบก่อน/หลังปรับปรุง</p>
+  <p class="small mut" style="margin-top:-6px">ผลประเมินทุกครั้ง ติ๊กเลือก 2 รายการเพื่อเปรียบเทียบก่อน/หลังปรับปรุง ดูภาพรวมรายสถานีที่แท็บ <a href="#stations">สถานีงาน</a></p>
   <div class="presets" style="margin-bottom:12px"><button id="cmpBtn" disabled>เปรียบเทียบที่เลือก</button><button id="csvBtn">คัดลอกเป็น CSV</button><span class="small mut" id="csvMsg"></span></div>
   <textarea id="csv" hidden readonly style="width:100%;min-height:120px;font-size:13px;margin-bottom:12px"></textarea>
   <div id="cmp"></div>
@@ -490,6 +559,7 @@ body.step3 #lCaution{display:none}
 <div id="printRep" class="pr" aria-hidden="true"></div>
 
 <script src="score.js"></script>
+<script src="store.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -502,7 +572,7 @@ const ANG = [
   {k:'knee', t:'เข่า', s:'มุมงอเข่า (REBA)', min:0, max:160}
 ];
 const OPTS = ['shoulderRaised','abducted','armSupported','acrossMidline','wristDeviated','wristTwistEnd','neckTwist','neckSide','trunkTwist','trunkSide','seatedSupported','legsSupported','legUnstable','sitting','shock','muscleStatic','actStatic','actRepeat','actRapid'];
-const INFO = ['iTask','iDept','iWorker','iAssessor','iDate'];
+const INFO = ['iTask','iDept','iWorker','iAssessor','iDate','iImprove'];
 const PRESETS = [
   {n:'ใช้โน้ตบุ๊กบนโต๊ะ', m:'rula', a:{neck:35,trunk:15,upperArm:15,elbow:95,wrist:20,knee:90}, o:{legsSupported:1,muscleStatic:1,sitting:1,actStatic:1}},
   {n:'ใช้คอมพิวเตอร์ จอระดับสายตา', m:'rula', a:{neck:5,trunk:0,upperArm:10,elbow:90,wrist:5,knee:90}, o:{legsSupported:1,seatedSupported:1,armSupported:1,sitting:1,muscleStatic:1,actStatic:1}},
@@ -682,15 +752,17 @@ $('help').addEventListener('change', () => {
   $('helpUse').hidden = false; $('helpUse').textContent = 'ใช้ ' + m.toUpperCase(); $('helpUse').onclick = () => chooseMethod(m);
 });
 // ---------- routing
-const PANELS = ['info','photo','factors','result','history'];
+const PANELS = ['info','photo','factors','result','stations','history'];
 function route() {
+  if (joinInvite()) return;
   let h = location.hash.slice(1); if (!PANELS.includes(h)) h = 'info';
   PANELS.forEach(p => $('p-'+p).classList.toggle('on', p === h));
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#'+h ? 'page' : 'false'));
-  document.body.classList.toggle('wide', h === 'result' || h === 'history');
+  document.body.classList.toggle('wide', h === 'result' || h === 'history' || h === 'stations');
   document.body.classList.toggle('step3', h === 'factors');
   if (h === 'result') { $('rImg').src = snapshot(); $('saveMsg').textContent = ''; }
   if (h === 'history') renderHistory();
+  if (h === 'stations') renderStations();
   window.scrollTo(0, 0); if (cam) setMiniH();
 }
 addEventListener('hashchange', route);
@@ -1890,7 +1962,7 @@ function reportText(r, inf) {
   const none = blocked && !sr.length;
   return [...(none ? [`ผลการประเมิน ${r.method}: – (ประเมินไม่ได้)`, st.errs.map(e => e.text).join(' · ')]
       : [`ผลการประเมิน ${r.method}: ${r.score}/${r.max} (${lvName(r)})${main.side ? ` · ใช้ข้างที่คะแนนสูงสุด (${main.side})` : ''}${Q.some(q => q.level === 'warn') ? ' · ผลนี้มีข้อควรระวัง' : ''}`, r.levelText]),
-    `งาน: ${inf.iTask || '-'} · แผนก: ${inf.iDept || '-'} · ผู้ปฏิบัติงาน: ${inf.iWorker || '-'} · ผู้ประเมิน: ${inf.iAssessor || '-'} · วันที่: ${inf.iDate || '-'}`, '',
+    `งาน: ${inf.iTask || '-'} · แผนก: ${inf.iDept || '-'} · ผู้ปฏิบัติงาน: ${inf.iWorker || '-'} · ผู้ประเมิน: ${inf.iAssessor || '-'} · วันที่: ${inf.iDate || '-'}`, ...phaseLines(inf), '',
     ...(none ? [] : sr.length ? sr.map(x => `${TYPE[x.v.type]}: ${x.r.score}/${x.r.max} (${lvName(x.r)}) · คอ ${x.v.ang.neck}°, ลำตัว ${x.v.ang.trunk}°, ต้นแขน ${x.v.ang.upperArm}°, งอศอก ${x.v.ang.elbow}°, ข้อมือ ${x.v.ang.wrist}°` + (r.method === 'REBA' ? `, งอเข่า ${x.v.ang.knee}°` : ''))
       : [`มุม: คอ ${ang.neck}°, ลำตัว ${ang.trunk}°, ต้นแขน ${ang.upperArm}°, งอศอก ${ang.elbow}°, ข้อมือ ${ang.wrist}°` + (r.method === 'REBA' ? `, งอเข่า ${ang.knee}°` : '')]),
     ...(F ? [`ภาพด้านหน้า: ลำตัวเอียง ${F.trunk}°, คอเอียง ${F.neck}°, กางแขน ซ้าย ${F.abdL}° / ขวา ${F.abdR}°`] : []),
@@ -1936,7 +2008,7 @@ $('oLogo').onchange = async e => {
 $('oLogoDel').onclick = () => { orgLogo = ''; saveOrg(); showLogo(); $('oMsg').textContent = 'ลบโลโก้แล้ว'; };
 
 // วันที่แบบไทย พ.ศ. จากค่า YYYY-MM-DD
-const thDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('th-TH', {day: 'numeric', month: 'long', year: 'numeric'}) : (s || '-'); };
+const thDateL = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('th-TH', {day: 'numeric', month: 'long', year: 'numeric'}) : (s || '-'); };
 // ภาพของ view ใดก็ได้พร้อมเส้นโครงกระดูกและมุม: วาดชั่วคราวแล้ววาดภาพที่เลือกอยู่กลับคืน
 function shotOf(v, w = 1100) {
   const keep = {active, ang: {...ang}, facing}, i = views.indexOf(v);
@@ -1977,7 +2049,7 @@ function pdfReport() {
   <h2>1. ข้อมูลทั่วไป</h2>
   <table class="pr-info"><tr><td>ชื่องาน / ขั้นตอน</td><td colspan="3">${esc(inf.iTask || '-')}</td></tr>
     <tr><td>แผนก / สถานีงาน</td><td>${esc(inf.iDept || '-')}</td><td>ผู้ปฏิบัติงาน</td><td>${esc(inf.iWorker || '-')}</td></tr>
-    <tr><td>ผู้ประเมิน</td><td>${assessor || '-'}</td><td>วันที่ประเมิน</td><td>${esc(thDate(inf.iDate))}</td></tr></table>
+    <tr><td>ผู้ประเมิน</td><td>${assessor || '-'}</td><td>วันที่ประเมิน</td><td>${esc(thDateL(inf.iDate))}</td></tr>${phaseLines(inf).map(t => `<tr><td>สถานีงาน / รอบประเมิน</td><td colspan="3">${esc(t)}</td></tr>`).join('')}</table>
   <h2>2. ผลการประเมิน</h2>
   <div class="pr-res" style="--pc:${pc}">
     <div class="pr-shot">${shots.filter(x => ok(x[0])).map(([src, cap]) => `<figure><img src="${src}" alt=""><figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div>
@@ -1997,7 +2069,7 @@ function pdfReport() {
   <div><h2>5. คุณภาพข้อมูลและวิธีวัด</h2>
   <div>${Q.length ? Q.map(q => `<span${q.level === 'warn' ? ' class="warn"' : ''}>[${QC_ICON[q.level][1]}] ${q.where ? esc(q.where) + ': ' : ''}${esc(q.text)}</span>`).join(' · ') : 'ไม่พบปัญหาจากการตรวจอัตโนมัติ'}</div>
   <p class="sm" style="margin:2px 0 0">โมเดลตรวจจับท่าทาง: ${esc(modelText())} · ความละเอียดภาพ (พิกเซล): ${esc(resText())} · อุปกรณ์ประมวลผล: ${esc(deviceText())}</p></div>
-  <div class="pr-sign"><div><div class="ln"></div>ผู้ประเมิน<br>(${esc(inf.iAssessor || '.................................................')})<br>${org.oPos ? esc(org.oPos) + '<br>' : ''}วันที่ ${esc(thDate(inf.iDate))}</div>
+  <div class="pr-sign"><div><div class="ln"></div>ผู้ประเมิน<br>(${esc(inf.iAssessor || '.................................................')})<br>${org.oPos ? esc(org.oPos) + '<br>' : ''}วันที่ ${esc(thDateL(inf.iDate))}</div>
     <div><div class="ln"></div>ผู้ตรวจสอบ / หัวหน้างาน<br>(.................................................)<br>วันที่ ........./........./.........</div></div>
   <div class="pr-foot">ผลนี้ใช้คัดกรองความเสี่ยงเบื้องต้น ไม่แทนการประเมินโดยผู้เชี่ยวชาญด้านการยศาสตร์ · มุมวัดจากภาพ 2 มิติด้วย AI (MediaPipe Pose Landmarker) ร่วมกับการตรวจของผู้ประเมิน ·
     ${r.method === 'RULA' ? 'McAtamney L, Corlett EN. Applied Ergonomics 1993;24(2):91–99' : 'Hignett S, McAtamney L. Applied Ergonomics 2000;31(2):201–205'} · พิมพ์เมื่อ ${esc(now.toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}))} จากแอปประเมินท่าทาง RULA/REBA</div>`;
@@ -2026,61 +2098,242 @@ $('pdf').onclick = async () => {
   $('saveMsg').textContent = /\bLine\//i.test(navigator.userAgent) ? 'ถ้าไม่มีหน้าต่างพิมพ์ขึ้น ให้เปิดลิงก์นี้ใน Chrome หรือ Safari แล้วกดอีกครั้ง' : 'ในหน้าต่างพิมพ์ เลือก "บันทึกเป็น PDF" (Save as PDF) เป็นปลายทาง' + ($('oName').value.trim() ? '' : ' · ใส่ชื่อบริษัทและโลโก้ได้ที่ขั้นที่ 1 หัวข้อ "หัวรายงาน PDF"');
   window.print();
 };
-const H_KEY = 'ergo2h';
-const loadH = () => { try { return JSON.parse(localStorage.getItem(H_KEY)) || []; } catch (e) { return []; } };
-const storeH = h => { try { localStorage.setItem(H_KEY, JSON.stringify(h)); return true; } catch (e) { return false; } };
-$('save').onclick = () => {
-  const h = loadH(), sr = sideResults();
-  if (!evalState().canSave) return;
+// ---------- ระบบเก็บข้อมูล (store.js): ทะเบียนสถานีงาน ผลประเมิน ซิงก์ Google Sheets
+const H_KEY = 'ergo2h', SY_KEY = 'ergoSync', S = window.ErgoStore, PHASE = S.PHASES, PHASE_S = {before: 'ก่อน', after: 'หลัง', follow: 'ติดตาม'};
+let store = null, syncing = false, draftSt = '';
+const loadH = () => store ? store.assessments() : [];
+const thDate = d => { const t = new Date(d + 'T00:00:00'); return isNaN(t) ? (d || '-') : t.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit'}); };
+const aDate = x => (x.info && x.info.iDate) || String(x.at).slice(0, 10);
+const stLabel = st => st ? `${st.dept} / ${st.name}` : '';
+const stOf = x => store && x.stationId ? store.station(x.stationId) : null;
+const highRisk = x => x.level >= (x.method === 'rula' ? 2 : 3); // RULA 5 ขึ้นไป, REBA 8 ขึ้นไป
+const syCfg = () => { try { return JSON.parse(localStorage.getItem(SY_KEY)) || {}; } catch (e) { return {}; } };
+const setSy = c => { try { if (c) localStorage.setItem(SY_KEY, JSON.stringify(c)); else localStorage.removeItem(SY_KEY); } catch (e) {} };
+function phaseLines(inf) {
+  const st = store && store.station($('iStation').value), ph = $('iPhase').value;
+  if (!st && ph === 'before') return [];
+  return [[st ? 'สถานีงาน: ' + stLabel(st) : '', 'ครั้งนี้: ' + PHASE[ph], ph !== 'before' && inf.iImprove ? 'สิ่งที่ปรับปรุง: ' + inf.iImprove : ''].filter(Boolean).join(' · ')];
+}
+
+// สถานีงานในหน้าข้อมูลงาน
+function fillStations() {
+  const sel = $('iStation'), cur = sel.value, list = store ? store.stations() : [], depts = [...new Set(list.map(s => s.dept))];
+  sel.innerHTML = '<option value="">— ไม่ผูกกับสถานีงาน —</option>' + depts.map(d => `<optgroup label="${esc(d || 'ไม่ระบุแผนก')}">${list.filter(s => s.dept === d).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('') + '<option value="__new">+ เพิ่มสถานีงานใหม่…</option>';
+  sel.value = list.some(s => s.id === cur) ? cur : '';
+  stHint();
+}
+function stHint() {
+  const st = store && store.station($('iStation').value), ph = $('iPhase').value;
+  $('improveBox').hidden = ph === 'before';
+  if (!st) { $('stHint').textContent = 'ผูกผลประเมินกับสถานีงาน เพื่อดูคะแนนก่อนและหลังปรับปรุงในแท็บสถานีงาน'; return; }
+  const prev = store.assessments().filter(x => x.stationId === st.id), p = prev[0];
+  $('stHint').textContent = p ? `สถานีนี้ประเมินแล้ว ${prev.length} ครั้ง ล่าสุด ${thDate(aDate(p))} ${String(p.method).toUpperCase()} ${+p.score}/${+p.max}` + (ph === 'before' ? ' · ถ้าปรับปรุงแล้ว เลือก "หลังปรับปรุง"' : '') : 'สถานีนี้ยังไม่เคยประเมิน';
+}
+function pickStation(id) {
+  const st = store && store.station(id);
+  $('iStation').value = st ? id : ''; $('newSt').hidden = true;
+  if (st) { $('iDept').value = stLabel(st); if (!$('iTask').value && st.task) $('iTask').value = st.task; }
+  stHint(); save();
+}
+$('iStation').onchange = () => { if ($('iStation').value === '__new') { $('newSt').hidden = false; $('nsDept').value = $('nsDept').value || $('iDept').value; $('nsDept').focus(); return; } pickStation($('iStation').value); };
+$('iPhase').onchange = () => { stHint(); save(); };
+$('nsCancel').onclick = () => { $('newSt').hidden = true; $('iStation').value = ''; stHint(); save(); };
+$('nsSave').onclick = async () => {
+  const f = {dept: $('nsDept').value, name: $('nsName').value, task: $('nsTask').value};
+  if (!f.dept.trim() || !f.name.trim()) { $('stHint').textContent = 'ใส่ชื่อแผนกและชื่อสถานีงาน'; return; }
+  if (!store) return;
+  const st = S.findStation(store.db.stations, f.dept, f.name) || await store.saveStation(S.newStation(f));
+  ['nsDept','nsName','nsTask'].forEach(k => $(k).value = '');
+  fillStations(); pickStation(st.id); autoSync();
+};
+
+// บันทึกผลประเมิน
+let saving = false;
+$('save').onclick = async () => {
+  const sr = sideResults();
+  if (!evalState().canSave || saving) return;
+  if (!store) { $('saveMsg').textContent = 'ระบบเก็บข้อมูลยังไม่พร้อม ลองอีกครั้งในอีกสักครู่'; return; }
   const items = sr.length ? sr.map(x => ({side: TYPE[x.v.type], ang: {...x.v.ang}, o: optsFor(x.v), r: x.r})) : [{side: '', ang: {...ang}, o: optsFor(), r: lastRes}];
   const w = items.reduce((a, b) => b.r.score > a.r.score ? b : a);
-  h.unshift({id: Date.now(), at: new Date().toISOString(), method, info: info(), ang: w.ang, o: w.o, score: w.r.score, max: w.r.max, level: w.r.level, parts: w.r.parts, side: w.side, model: modelText(), res: resText(), device: deviceText(),
-    sides: items.map(x => ({side: x.side, score: x.r.score, level: x.r.level})), front: frontInfo(), clips: clipLines().map(x => x.text), thumb: blocked && sr.length ? sr.reduce((a, b) => b.r.score > a.r.score ? b : a).v.thumb : snapshot(), quality: allQuality().map(({go, frame, ...q}) => q)});
-  while (h.length > 40) h.pop();
-  $('saveMsg').textContent = storeH(h) ? 'บันทึกแล้ว ดูได้ที่แท็บประวัติ' + (items.length > 1 ? ` (เก็บ ${items.length} ข้าง ใช้คะแนนข้างที่สูงสุด)` : '') : 'บันทึกไม่ได้: เบราว์เซอร์นี้ไม่อนุญาตให้เก็บข้อมูล หรือพื้นที่เต็ม ลองลบประวัติเก่า';
+  const st = store.station($('iStation').value), phase = $('iPhase').value, inf = info();
+  const rec = {id: S.uid(), stationId: st ? st.id : null, phase, improvement: phase === 'before' ? '' : inf.iImprove.trim(),
+    at: new Date().toISOString(), method, info: inf, ang: w.ang, o: w.o, score: w.r.score, max: w.r.max, level: w.r.level, levelName: lvName(w.r), parts: w.r.parts, side: w.side, model: modelText(), res: resText(), device: deviceText(),
+    sides: items.map(x => ({side: x.side, score: x.r.score, level: x.r.level})), front: frontInfo(), clips: clipLines().map(x => x.text),
+    thumb: blocked && sr.length ? sr.reduce((a, b) => b.r.score > a.r.score ? b : a).v.thumb : snapshot(),
+    photo: blocked || store.kind !== 'indexeddb' ? '' : snapshot(1280), quality: allQuality().map(({go, frame, ...q}) => q)};
+  saving = true;
+  try { await store.saveAssessment(rec); }
+  catch (e) { $('saveMsg').textContent = 'บันทึกไม่ได้: เบราว์เซอร์นี้ไม่อนุญาตให้เก็บข้อมูล หรือพื้นที่เต็ม ลองดาวน์โหลดไฟล์สำรองแล้วลบรายการเก่า'; return; }
+  finally { saving = false; }
+  $('saveMsg').innerHTML = (st ? `บันทึกเข้าสถานี ${esc(stLabel(st))} แล้ว · <a href="#stations">ดูก่อน/หลังปรับปรุง</a>` : 'บันทึกแล้ว ดูได้ที่แท็บ<a href="#history">ประวัติ</a>') + (items.length > 1 ? ` (เก็บ ${items.length} ข้าง ใช้คะแนนข้างที่สูงสุด)` : '');
+  stHint(); autoSync();
 };
-$('newA').onclick = () => { clearAll(); ang = {neck:5,trunk:0,upperArm:10,elbow:80,wrist:0,knee:0}; setOpts({legsSupported:1}); ['iTask','iWorker'].forEach(k => $(k).value = ''); syncAngles(); update(); location.hash = 'info'; };
+function newAssessment() { clearAll(); ang = {neck:5,trunk:0,upperArm:10,elbow:80,wrist:0,knee:0}; setOpts({legsSupported:1}); ['iTask','iWorker'].forEach(k => $(k).value = ''); syncAngles(); update(); }
+$('newA').onclick = () => { newAssessment(); location.hash = 'info'; };
+
+// ประวัติ
 let picked = [];
 function renderHistory() {
   const h = loadH();
   picked = picked.filter(id => h.some(x => x.id === id)); $('cmpBtn').disabled = picked.length !== 2;
+  if (!store) { $('hlist').innerHTML = '<p class="mut">กำลังโหลดข้อมูล…</p>'; return; }
   if (!h.length) { $('hlist').innerHTML = '<p class="mut">ยังไม่มีการบันทึก ทำการประเมินแล้วกด "บันทึกลงประวัติ" ในหน้าผลประเมิน</p>'; return; }
-  $('hlist').innerHTML = h.map(x => `<div class="hi">
-    <input type="checkbox" data-pick="${x.id}" aria-label="เลือกเพื่อเปรียบเทียบ" ${picked.includes(x.id) ? 'checked' : ''}>
+  const stOpts = store.stations().map(s => `<option value="${esc(s.id)}">${esc(stLabel(s))}</option>`).join('');
+  $('hlist').innerHTML = h.map(x => { const st = stOf(x); return `<div class="hi">
+    <input type="checkbox" data-pick="${esc(x.id)}" aria-label="เลือกเพื่อเปรียบเทียบ" ${picked.includes(x.id) ? 'checked' : ''}>
     <img src="${x.thumb && x.thumb.startsWith('data:image/') ? x.thumb : ''}" alt="">
-    <div><div class="t">${esc(x.info.iTask || 'ไม่ระบุงาน')}${(x.quality || []).some(q => q.level === 'warn') ? ' <span class="caution small">⚠ มีข้อควรระวัง</span>' : ''}</div><div class="d">${esc(String(x.method).toUpperCase())} · ${esc(x.info.iDept || '-')} · ${esc(x.info.iDate || x.at.slice(0,10))}${x.sides && x.sides.length > 1 ? ' · ' + x.sides.map(s => esc(s.side) + ' ' + (+s.score)).join(' / ') : x.side ? ' · ' + esc(x.side) : ''}${x.model ? ' · AI: ' + esc(x.model) : ''}${x.res && x.res !== '-' ? ' · ภาพ ' + esc(x.res) : ''}</div></div>
+    <div><div class="t">${esc(x.info.iTask || 'ไม่ระบุงาน')}${(x.quality || []).some(q => q.level === 'warn') ? ' <span class="caution small">⚠ มีข้อควรระวัง</span>' : ''}</div><div class="d">${esc(String(x.method).toUpperCase())} · ${st ? '<b>' + esc(stLabel(st)) + '</b> · ' + esc(PHASE[x.phase] || '') : esc(x.info.iDept || '-')} · ${esc(aDate(x))}${x.sides && x.sides.length > 1 ? ' · ' + x.sides.map(s => esc(s.side) + ' ' + (+s.score)).join(' / ') : x.side ? ' · ' + esc(x.side) : ''}${x.info.iAssessor ? ' · ผู้ประเมิน ' + esc(x.info.iAssessor) : ''}${x.model ? ' · AI: ' + esc(x.model) : ''}${x.res && x.res !== '-' ? ' · ภาพ ' + esc(x.res) : ''}${x.improvement ? '<br>ปรับปรุง: ' + esc(x.improvement) : ''}</div></div>
     <div class="s" style="--c:var(${LVV[x.method][x.level]})">${+x.score}<small>/ ${+x.max}</small></div>
-    <div class="a"><button data-open="${x.id}">เปิด</button><button data-del="${x.id}">ลบ</button></div></div>`).join('');
+    <div class="a"><button data-open="${esc(x.id)}">เปิด</button><button data-del="${esc(x.id)}">ลบ</button>${st || !stOpts ? '' : `<select data-link="${esc(x.id)}" aria-label="ผูกกับสถานีงาน" style="width:auto;min-height:36px;font-size:14px"><option value="">ผูกกับสถานีงาน…</option>${stOpts}</select>`}</div></div>`; }).join('');
 }
-$('hlist').onclick = e => {
+$('hlist').onchange = async e => {
+  const t = e.target;
+  if (t.dataset.link && t.value && store) { const x = loadH().find(x => x.id === t.dataset.link); if (x) { await store.saveAssessment({...x, stationId: t.value}); renderHistory(); autoSync(); } }
+};
+$('hlist').onclick = async e => {
   const t = e.target, h = loadH();
-  if (t.dataset.pick) { const id = +t.dataset.pick; picked = t.checked ? [...picked, id].slice(-2) : picked.filter(x => x !== id); renderHistory(); return; }
-  if (t.dataset.del) { const id = +t.dataset.del; if (t.dataset.sure) { storeH(h.filter(x => x.id !== id)); renderHistory(); } else { t.dataset.sure = 1; t.textContent = 'ยืนยันลบ'; } return; }
-  if (t.dataset.open) { const x = h.find(x => x.id === +t.dataset.open); if (!x) return;
-    clearAll(); ang = {...x.ang}; setOpts(x.o); INFO.forEach(k => $(k).value = x.info[k] || ''); syncAngles(); setMethod(x.method); histQ = x.quality || null; histModel = x.model || null; histImg = {res: x.res, device: x.device, thumb: x.thumb}; update(); location.hash = 'result'; }
+  if (t.dataset.pick) { const id = t.dataset.pick; picked = t.checked ? [...picked, id].slice(-2) : picked.filter(x => x !== id); renderHistory(); return; }
+  if (t.dataset.del) { const id = t.dataset.del; if (t.dataset.sure) { await store.remove('assessments', id); renderHistory(); autoSync(); } else { t.dataset.sure = 1; t.textContent = 'ยืนยันลบ'; } return; }
+  if (t.dataset.open) { const x = h.find(x => x.id === t.dataset.open); if (!x) return;
+    clearAll(); ang = {...x.ang}; setOpts(x.o); INFO.forEach(k => $(k).value = x.info[k] || ''); $('iStation').value = stOf(x) ? x.stationId : ''; $('iPhase').value = x.phase || 'before'; stHint();
+    syncAngles(); setMethod(x.method); histQ = x.quality || null; histModel = x.model || null; histImg = {res: x.res, device: x.device, thumb: x.thumb}; update(); location.hash = 'result'; }
 };
 $('cmpBtn').onclick = () => {
-  const h = loadH(), [a, b] = picked.map(id => h.find(x => x.id === id)).sort((p, q) => p.id - q.id);
+  const h = loadH(), [a, b] = picked.map(id => h.find(x => x.id === id)).sort(S.byDate);
   if (!a || !b) return;
   if (a.method !== b.method) { $('cmp').innerHTML = '<p class="card">เลือก 2 รายการที่ใช้วิธีเดียวกัน (RULA กับ RULA หรือ REBA กับ REBA)</p>'; return; }
   const pct = a.score ? Math.round((a.score - b.score) / a.score * 100) : 0, d = (x, y) => x - y > 0 ? '↓ ' + (x - y) : x === y ? '–' : '↑ ' + (y - x);
   const rows = Object.keys(a.parts).map(k => `<tr><td>${NAMES[k]}</td><td>${+a.parts[k]}</td><td>${+b.parts[k]}</td><td>${d(a.parts[k], b.parts[k])}</td></tr>`).join('');
+  const sa = stOf(a), sb = stOf(b);
   $('cmp').innerHTML = `<div class="card cmp"><h3>ก่อน vs หลังปรับปรุง (${esc(String(a.method).toUpperCase())})</h3>
     <div class="big"><span class="delta" style="color:var(${pct > 0 ? '--ok' : pct < 0 ? '--bad' : '--mut'})">${pct > 0 ? 'ลดลง ' + pct : pct < 0 ? 'เพิ่มขึ้น ' + (-pct) : 'เท่าเดิม 0'}%</span><span class="mut">คะแนน ${+a.score} → ${+b.score}</span></div>
-    <p class="small mut">ก่อน: ${esc(a.info.iTask || '-')} (${esc(a.info.iDate || a.at.slice(0,10))}) · หลัง: ${esc(b.info.iTask || '-')} (${esc(b.info.iDate || b.at.slice(0,10))}) · ใช้คะแนนข้างที่สูงสุดของแต่ละครั้ง</p>
+    <p class="small mut">ก่อน: ${esc(a.info.iTask || '-')} (${esc(aDate(a))}) · หลัง: ${esc(b.info.iTask || '-')} (${esc(aDate(b))}) · ใช้คะแนนข้างที่สูงสุดของแต่ละครั้ง${sa && sb && sa.id !== sb.id ? ' · ⚠ คนละสถานีงาน' : ''}${b.improvement ? '<br>สิ่งที่ปรับปรุง: ' + esc(b.improvement) : ''}</p>
     ${[a, b].some(x => (x.quality || []).some(q => q.level === 'warn')) ? '<p class="caution small">⚠ มีรายการที่ผลมีข้อควรระวัง ตรวจคุณภาพข้อมูลก่อนสรุปการเปลี่ยนแปลง</p>' : ''}
     <div class="scroll"><table><tr><th>ส่วน</th><th>ก่อน</th><th>หลัง</th><th>เปลี่ยน</th></tr>${rows}<tr><td><b>คะแนนสุดท้าย</b></td><td><b>${+a.score}</b></td><td><b>${+b.score}</b></td><td><b>${d(a.score, b.score)}</b></td></tr></table></div></div>`;
 };
 $('csvBtn').onclick = () => {
   const h = loadH(), q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
-  const head = ['วันที่','งาน','แผนก','ผู้ปฏิบัติงาน','ผู้ประเมิน','วิธี','ข้างที่สูงสุด','คะแนน','ระดับ','คะแนนแยกข้าง','คอ°','ลำตัว°','ต้นแขน°','งอศอก°','ข้อมือ°','งอเข่า°','มีการยก/ถือ/ดัน/ดึง','น้ำหนัก กก.','สถานีงานนั่ง','โมเดล AI','ความละเอียดภาพ (px)','อุปกรณ์ประมวลผล','คุณภาพข้อมูล'];
-  const lines = h.map(x => [x.info.iDate || x.at.slice(0,10), x.info.iTask, x.info.iDept, x.info.iWorker, x.info.iAssessor, String(x.method).toUpperCase(), x.side, x.score, x.level + 1, (x.sides || []).map(s => s.side + ' ' + s.score).join(' / '), x.ang.neck, x.ang.trunk, x.ang.upperArm, x.ang.elbow, x.ang.wrist, x.ang.knee, ({yes:'มี', no:'ไม่มี'})[x.o.hasLoad] || 'ไม่ได้ระบุ', x.o.loadKg, wsText(x.o.ws).join('; '), x.model || '', x.res || '', x.device || '', (x.quality || []).map(i => (i.where ? i.where + ': ' : '') + i.text).join(' | ')].map(q).join(','));
+  const head = ['วันที่','งาน','แผนก','สถานีงาน (ทะเบียน)','ครั้งนี้','สิ่งที่ปรับปรุง','ผู้ปฏิบัติงาน','ผู้ประเมิน','วิธี','ข้างที่สูงสุด','คะแนน','ระดับ','คะแนนแยกข้าง','คอ°','ลำตัว°','ต้นแขน°','งอศอก°','ข้อมือ°','งอเข่า°','มีการยก/ถือ/ดัน/ดึง','น้ำหนัก กก.','สถานีงานนั่ง','โมเดล AI','ความละเอียดภาพ (px)','อุปกรณ์ประมวลผล','คุณภาพข้อมูล'];
+  const lines = h.map(x => [aDate(x), x.info.iTask, x.info.iDept, stLabel(stOf(x)), PHASE[x.phase] || '', x.improvement || '', x.info.iWorker, x.info.iAssessor, String(x.method).toUpperCase(), x.side, x.score, x.level + 1, (x.sides || []).map(s => s.side + ' ' + s.score).join(' / '), x.ang.neck, x.ang.trunk, x.ang.upperArm, x.ang.elbow, x.ang.wrist, x.ang.knee, ({yes:'มี', no:'ไม่มี'})[x.o.hasLoad] || 'ไม่ได้ระบุ', x.o.loadKg, wsText(x.o.ws).join('; '), x.model || '', x.res || '', x.device || '', (x.quality || []).map(i => (i.where ? i.where + ': ' : '') + i.text).join(' | ')].map(q).join(','));
   copyOut([head.map(q).join(','), ...lines].join('\n'), $('csv'), $('csvMsg'));
 };
 
+// ทะเบียนสถานีงาน
+let stEdit = null;
+function renderStations() {
+  const c = syCfg();
+  $('stWhere').textContent = !store ? 'กำลังโหลด…' : c.url ? 'ซิงก์กับ Google Sheets ของทีม' : 'เก็บในเครื่องนี้ (ยังไม่เชื่อมข้อมูลกลาง)';
+  if (!store) return;
+  if (c.url && !syncing && Date.now() - Date.parse(c.lastAt || 0) > 60000) runSync(true);
+  const q = S.norm($('stFind').value), all = store.stations(), A = store.assessments();
+  const rows = all.map(st => ({st, prog: S.progress(A, st.id)})), assessed = rows.filter(r => r.prog.length);
+  const high = assessed.filter(r => r.prog.some(p => highRisk(p.last)));
+  const pending = high.filter(r => !r.prog.some(p => p.list.some(x => x.phase !== 'before')));
+  const better = assessed.filter(r => r.prog.some(p => p.change && p.change.diff < 0));
+  $('stSum').innerHTML = [[all.length, 'สถานีงานทั้งหมด'], [assessed.length, 'ประเมินแล้ว'], [high.length, 'ยังเสี่ยงสูง (ครั้งล่าสุด)', '--bad'], [pending.length, 'เสี่ยงสูง ยังไม่ประเมินหลังปรับปรุง', '--hi'], [better.length, 'คะแนนลดลงหลังปรับปรุง', '--ok']]
+    .map(([n, t, v]) => `<div class="stat"><b${v && n ? ` style="color:var(${v})"` : ''}>${n}</b><span>${t}</span></div>`).join('');
+  const shown = rows.filter(r => !q || S.norm([r.st.dept, r.st.name, r.st.task, r.st.note].join(' ')).includes(q));
+  if (!all.length) { $('stList').innerHTML = '<p class="mut">ยังไม่มีสถานีงาน กด "+ เพิ่มสถานีงาน" หรือเพิ่มจากหน้าข้อมูลงานตอนประเมิน</p>'; return; }
+  if (!shown.length) { $('stList').innerHTML = '<p class="mut">ไม่พบสถานีงานที่ค้นหา</p>'; return; }
+  $('stList').innerHTML = [...new Set(shown.map(r => r.st.dept))].map(d => { const g = shown.filter(r => r.st.dept === d);
+    return `<h3 class="grp" style="margin-top:14px">${esc(d || 'ไม่ระบุแผนก')} <span class="mut small">${g.length} สถานี</span></h3><div class="stl">${g.map(stCard).join('')}</div>`; }).join('');
+}
+function stCard({st, prog}) {
+  const last = prog.map(p => p.last).sort(S.byDate).pop();
+  const head = last ? `<div class="s" style="--c:var(${LVV[last.method][last.level]})">${+last.score}<small> / ${+last.max} ${esc(String(last.method).toUpperCase())} ล่าสุด</small></div>` : '<span class="mut small">ยังไม่ได้ประเมิน</span>';
+  const chg = c => !c ? '' : ` <span class="chg ${c.diff < 0 ? 'dn' : c.diff > 0 ? 'up' : ''}">${c.diff < 0 ? 'ลดลง ' + c.pct + '%' : c.diff > 0 ? 'เพิ่มขึ้น ' + (-c.pct) + '%' : 'เท่าเดิม'}</span>`;
+  const trends = prog.map(p => `<div class="trend"><b>${esc(p.method.toUpperCase())}</b>${p.list.map(x => `<i style="--c:var(${LVV[x.method][x.level]})" title="${esc((PHASE[x.phase] || '') + (x.info.iAssessor ? ' · ' + x.info.iAssessor : ''))}"><b>${+x.score}</b><small>${esc(PHASE_S[x.phase] || '')} ${esc(thDate(aDate(x)))}</small></i>`).join('<span class="mut" aria-hidden="true">›</span>')}${chg(p.change)}</div>`).join('');
+  const imp = prog.flatMap(p => p.list).filter(x => x.improvement).sort(S.byDate);
+  return `<div class="stc"><div class="hd"><div><div class="nm">${esc(st.name)}</div><div class="small mut">${esc(st.task || '')}${st.note ? ' · ' + esc(st.note) : ''}</div></div>${head}</div>${trends}
+    ${imp.length ? `<ul>${imp.map(x => `<li>${esc(thDate(aDate(x)))} ปรับปรุง: ${esc(x.improvement)}</li>`).join('')}</ul>` : ''}
+    <div class="a"><button data-st-go="${esc(st.id)}">${last ? 'ประเมินซ้ำ' : 'ประเมินสถานีนี้'}</button><button data-st-edit="${esc(st.id)}">แก้ไข</button><button data-st-del="${esc(st.id)}">ลบ</button></div></div>`;
+}
+$('stList').onclick = async e => {
+  const t = e.target.closest('button'); if (!t || !store) return;
+  const {stGo, stEdit: ed, stDel} = t.dataset;
+  if (stGo) { newAssessment(); $('iImprove').value = ''; $('iPhase').value = store.assessments().some(x => x.stationId === stGo) ? 'after' : 'before'; $('iTask').value = ''; pickStation(stGo); location.hash = 'info'; }
+  if (ed) openStForm(store.station(ed));
+  if (stDel) { if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'ยืนยันลบ (ผลประเมินยังอยู่ในประวัติ)'; return; } await store.remove('stations', stDel); fillStations(); renderStations(); autoSync(); }
+};
+function openStForm(st) {
+  stEdit = st || null; $('stForm').hidden = false; $('stFormT').textContent = st ? 'แก้ไขสถานีงาน' : 'เพิ่มสถานีงาน'; $('sfMsg').textContent = '';
+  [['sfDept','dept'],['sfName','name'],['sfTask','task'],['sfNote','note']].forEach(([id, k]) => $(id).value = st ? st[k] || '' : '');
+  $('sfDept').focus();
+}
+$('stAdd').onclick = () => openStForm(null);
+$('sfCancel').onclick = () => { $('stForm').hidden = true; };
+$('stFind').oninput = renderStations;
+$('stForm').onsubmit = async e => {
+  e.preventDefault(); if (!store) return;
+  const f = {dept: $('sfDept').value.trim(), name: $('sfName').value.trim(), task: $('sfTask').value.trim(), note: $('sfNote').value.trim()};
+  const dup = S.findStation(store.db.stations, f.dept, f.name);
+  if (dup && (!stEdit || dup.id !== stEdit.id)) { $('sfMsg').textContent = 'มีสถานีงานนี้ในแผนกนี้แล้ว'; return; }
+  await store.saveStation(stEdit ? {...stEdit, ...f} : S.newStation(f));
+  $('stForm').hidden = true; fillStations(); renderStations(); autoSync();
+};
+
+// ข้อมูลกลาง Google Sheets
+function syncMsg(t, err) { $('syncMsg').textContent = t; $('syncMsg').classList.toggle('err', !!err); }
+function syncFields() { const c = syCfg(); $('syUrl').value = c.url || ''; $('syKey').value = c.key || ''; }
+function refreshData() { const h = location.hash.slice(1); if (h === 'stations') renderStations(); if (h === 'history') renderHistory(); stHint(); }
+async function runSync(quiet) {
+  const c = syCfg(); if (!store || !c.url || !c.key || syncing) return;
+  syncing = true; if (!quiet) syncMsg('กำลังซิงก์…');
+  try {
+    const r = await S.sync(store, c, fetch.bind(window));
+    setSy({...c, pushedAt: r.pushedAt, pulledAt: r.pulledAt || c.pulledAt, lastAt: new Date().toISOString()});
+    syncMsg(`ซิงก์แล้ว ${new Date().toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'})} น. · ส่ง ${r.pushed} รับ ${r.pulled} รายการ`);
+    if (r.pulled) { fillStations(); refreshData(); }
+  } catch (e) { syncMsg('ซิงก์ไม่สำเร็จ: ' + e.message + ' · ข้อมูลยังอยู่ในเครื่องนี้', true); }
+  finally { syncing = false; }
+}
+const autoSync = () => setTimeout(() => runSync(true), 300);
+addEventListener('online', () => runSync(true));
+$('syNow').onclick = () => {
+  const url = $('syUrl').value.trim(), key = $('syKey').value.trim();
+  if (!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(url)) { syncMsg('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec', true); return; }
+  if (!key) { syncMsg('ใส่รหัสทีม (ดูได้จาก Execution log ตอนรัน setup ในสคริปต์)', true); return; }
+  const c = syCfg(); if (c.url !== url || c.key !== key) setSy({url, key}); // เปลี่ยนชีต: ส่งทั้งหมดใหม่
+  renderStations(); runSync(false);
+};
+$('syInvite').onclick = () => {
+  const c = syCfg(); if (!c.url) { syncMsg('เชื่อมต่อข้อมูลกลางก่อน แล้วค่อยคัดลอกลิงก์เชิญ', true); return; }
+  copyOut(location.origin + location.pathname + '#' + S.inviteHash(c), $('syLink'), $('syncMsg'));
+  setTimeout(() => { if ($('syncMsg').textContent) $('syncMsg').textContent += ' · ส่งลิงก์นี้ให้เพื่อนในทีมเท่านั้น ใครมีลิงก์นี้อ่านและเพิ่มข้อมูลได้'; }, 50);
+};
+$('syOff').onclick = e => {
+  const t = e.target; if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'ยืนยันเลิกเชื่อมต่อ (ข้อมูลในเครื่องยังอยู่)'; return; }
+  delete t.dataset.sure; t.textContent = 'เลิกเชื่อมต่อ'; setSy(null); syncFields(); $('syLink').hidden = true; syncMsg('เลิกเชื่อมต่อแล้ว'); renderStations();
+};
+function joinInvite() {
+  const inv = S.readInvite(location.hash); if (!inv) return false;
+  setSy({url: inv.url, key: inv.key}); window.history.replaceState(null, '', location.pathname + location.search + '#stations');
+  syncFields(); route(); syncMsg('เชื่อมต่อข้อมูลกลางของทีมแล้ว กำลังดึงข้อมูล…'); runSync(false); return true;
+}
+
+// ไฟล์สำรอง
+$('bkOut').onclick = () => {
+  if (!store) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S.exportData(store.db))], {type: 'application/json'}));
+  a.download = `rula-reba-backup-${today()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $('bkMsg').textContent = `ดาวน์โหลดแล้ว: ${store.stations().length} สถานี ${store.assessments().length} ผลประเมิน`;
+};
+$('bkIn').onchange = async () => {
+  const f = $('bkIn').files[0]; if (!f || !store) return;
+  try { const m = await store.importData(S.parseImport(await f.text())); $('bkMsg').textContent = `รวมแล้ว: เพิ่ม ${m.stationsAdded} สถานี ${m.assessmentsAdded} ผลประเมิน · อัปเดต ${m.updated} รายการ`; fillStations(); refreshData(); autoSync(); }
+  catch (e) { $('bkMsg').textContent = 'นำเข้าไม่ได้: ' + e.message; }
+  $('bkIn').value = '';
+};
+
 // ---------- persistence of the current draft
-function save() { try { localStorage.setItem('ergo2', JSON.stringify({method, ang, o: opts(), info: info()})); } catch (e) {} }
-try { const s = JSON.parse(localStorage.getItem('ergo2')); if (s) { ang = {...ang, ...s.ang}; setOpts(s.o || {legsSupported:1}); INFO.forEach(k => { if (s.info && s.info[k]) $(k).value = s.info[k]; }); method = s.method || 'rula'; } } catch (e) {}
+function save() { try { localStorage.setItem('ergo2', JSON.stringify({method, ang, o: opts(), info: info(), st: store ? $('iStation').value : draftSt, ph: $('iPhase').value})); } catch (e) {} }
+try { const s = JSON.parse(localStorage.getItem('ergo2')); if (s) { ang = {...ang, ...s.ang}; setOpts(s.o || {legsSupported:1}); INFO.forEach(k => { if (s.info && s.info[k]) $(k).value = s.info[k]; }); method = s.method || 'rula'; draftSt = s.st || ''; if (PHASE[s.ph]) $('iPhase').value = s.ph; } } catch (e) {}
+stHint(); syncFields();
+S.openStore({legacy: () => { try { return JSON.parse(localStorage.getItem(H_KEY)) || []; } catch (e) { return []; } }}).then(s => {
+  store = window.ergoStore = s; fillStations(); if (store.station(draftSt)) $('iStation').value = draftSt; stHint(); refreshData();
+  if (s.migratedCount) $('saveMsg').textContent = `ย้ายประวัติเดิม ${s.migratedCount} รายการเข้าระบบเก็บข้อมูลใหม่แล้ว`;
+  if (syCfg().url) runSync(true);
+}).catch(e => { $('stHint').textContent = 'เปิดระบบเก็บข้อมูลไม่ได้: ' + e.message; });
 if (!$('iDate').value) $('iDate').value = today();
 document.querySelectorAll('[data-qcnote]').forEach(el => el.textContent = qcNote());
 syncAngles(); setMethod(method); selectView(-1); route();

@@ -35,7 +35,7 @@
   log('jump', `before=${before} now=${$('rNum').textContent} hash=${location.hash} sel="${q('#tl i.sel')?.title}" lvl="${$('rLvl').textContent}"`);
   q('#tl i:not(.na)').click(); await sleep(900); log('back', `score=${$('rNum').textContent}`);
   navigator.clipboard.writeText = async () => {}; $('copy').click(); await sleep(300); log('report', $('rep').value.split(String.fromCharCode(10)).filter(l => /โมเดล|วัดไม่ได้/.test(l)).join(' // ') || (await navigator.clipboard.readText().catch(e => 'noclip')));
-  $('save').click(); const h = JSON.parse(localStorage.getItem('ergo2h'))[0];
+  $('save').click(); await sleep(200); const h = ergoStore.assessments()[0];
   log('history', `model=${h.model} gapItems=${h.quality.filter(x => x.text.includes('วัดไม่ได้')).length} hasGo=${h.quality.some(x => 'go' in x || 'frame' in x)}`);
   await go('history'); q('[data-open]').click(); await sleep(400);
   log('reopen', `buttons=${document.querySelectorAll('#rQc [data-go]').length}`);
