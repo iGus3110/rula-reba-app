@@ -59,7 +59,7 @@ body.rula [data-m]:not([data-m~=rula]),body.reba [data-m]:not([data-m~=reba]){di
   </div>
   <div class="mbar" id="mbar" role="status">กำลังประเมินแบบ RULA</div>
   <nav class="tabs" aria-label="ขั้นตอน">
-    <a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#stations"><b>▦</b>สถานีงาน</a><a href="#history"><b>☰</b>ประวัติ</a>
+    <a href="#info"><b>1</b>ข้อมูลงาน</a><a href="#photo"><b>2</b>ภาพและมุม</a><a href="#factors"><b>3</b>ปัจจัยปรับ</a><a href="#result"><b>4</b>ผลประเมิน</a><a href="#stations"><b>▦</b>สถานีงาน</a><a href="#history"><b>☰</b>ประวัติ</a><a href="#sim"><b>◐</b>ตัวจำลองท่าทาง</a>
   </nav>
 </header>
 
@@ -500,6 +500,57 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
   <div id="cmp"></div>
   <div class="hlist" id="hlist"></div>
 </section>
+<style>
+/* ตัวจำลองท่าทาง (sim.js) */
+.sim{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(14px,2.4vw,28px);align-items:start;margin-top:14px}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.simFig{position:sticky;top:calc(var(--top,0px) + 8px);z-index:2;padding:10px}
+.simFig svg{display:block;width:100%;height:auto;max-height:min(62vh,560px);touch-action:none;user-select:none}
+@media(max-width:860px){.simFig svg{max-height:38vh}}
+.sseg{cursor:grab}.sseg.on line:nth-child(2),.sseg.on circle:first-child{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--acc) 70%,transparent))}
+.sang{font:700 26px "IBM Plex Sans Thai",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.simTools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.simTools .seg button{min-height:36px}
+#simNote{margin:10px 2px 0;font-weight:500}
+.simScores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.scard{border:2px solid var(--line);border-radius:14px;padding:10px 12px;border-top:6px solid var(--c)}
+.scard.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,transparent)}
+.scard .shd{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.snum{font-size:44px;font-weight:700;line-height:1.1;color:var(--c)}
+.spass{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid var(--bad);color:var(--bad);white-space:nowrap}.spass.ok{border-color:var(--ok);color:var(--ok)}
+.srow{padding:8px 0 6px;border-bottom:1px solid var(--line)}
+.srow.on{border-left:4px solid var(--acc);padding-left:10px;margin-left:-14px}
+.srow .shd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.srow label{font-weight:600;flex:1}.srow label small{font-weight:400}
+.srow output{font-weight:700;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.spill{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;color:var(--bg);background:var(--c)}
+.srow input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:2px 0}
+.srow input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--band,var(--line))}
+.srow input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--band,var(--line))}
+.srow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.srow input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.srow input.plain{--band:var(--line)}
+.shint{color:var(--mut);min-height:1.4em}
+</style>
+<section class="panel" id="p-sim">
+  <h2>ตัวจำลองท่าทาง</h2>
+  <p class="small mut" style="margin-top:-6px">เลื่อนแถบหรือลากส่วนของหุ่น แล้วดูคะแนน RULA/REBA เปลี่ยนทันที แถบสีใต้แต่ละมุมบอกช่วงที่ปลอดภัย (เขียว) ถึงเสี่ยงมาก (แดง) ใช้อธิบายให้พนักงานเห็นว่าต้องปรับท่าแค่ไหนถึงผ่านเกณฑ์</p>
+  <div class="presets" id="simPresets"></div>
+  <div class="sim">
+    <div class="simFig card">
+      <svg id="simSvg" viewBox="0 0 640 640" role="img"></svg>
+      <div class="simTools">
+        <div class="seg" role="group" aria-label="ท่าหลัก"><button type="button" id="simStand">ยืน</button><button type="button" id="simSit">นั่ง</button></div>
+        <button type="button" class="pri" id="simFix">ปรับให้ผ่าน</button><button type="button" id="simUndo" hidden>กลับท่าเดิม</button><button type="button" id="simReset">คืนค่า</button>
+      </div>
+      <p id="simNote" class="small" role="status"></p>
+    </div>
+    <div>
+      <div class="simScores" id="simScores" aria-live="polite"></div>
+      <div id="simRows"></div>
+      <p class="small mut">คิดคะแนนจากมุมด้านข้างและน้ำหนักที่ถือเท่านั้น ไม่รวมการบิด เอียง กางแขน การจับ และลักษณะกิจกรรม ใช้เพื่อสอนและอธิบาย ไม่ใช่ผลประเมินจริง (ประเมินจริงที่ขั้นตอน 1–4) เกณฑ์ผ่าน: RULA ไม่เกิน 2, REBA ไม่เกิน 3 · สลับ RULA/REBA ได้ที่ปุ่มด้านบน</p>
+    </div>
+  </div>
+</section>
 </main>
 
 <style>
@@ -560,6 +611,7 @@ body.step3 #lCaution{display:none}
 
 <script src="score.js"></script>
 <script src="store.js"></script>
+<script src="sim.js" defer></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -752,13 +804,13 @@ $('help').addEventListener('change', () => {
   $('helpUse').hidden = false; $('helpUse').textContent = 'ใช้ ' + m.toUpperCase(); $('helpUse').onclick = () => chooseMethod(m);
 });
 // ---------- routing
-const PANELS = ['info','photo','factors','result','stations','history'];
+const PANELS = ['info','photo','factors','result','stations','history','sim'];
 function route() {
   if (joinInvite()) return;
   let h = location.hash.slice(1); if (!PANELS.includes(h)) h = 'info';
   PANELS.forEach(p => $('p-'+p).classList.toggle('on', p === h));
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#'+h ? 'page' : 'false'));
-  document.body.classList.toggle('wide', h === 'result' || h === 'history' || h === 'stations');
+  document.body.classList.toggle('wide', h === 'result' || h === 'history' || h === 'stations' || h === 'sim');
   document.body.classList.toggle('step3', h === 'factors');
   if (h === 'result') { $('rImg').src = snapshot(); $('saveMsg').textContent = ''; }
   if (h === 'history') renderHistory();
